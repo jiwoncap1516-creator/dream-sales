@@ -5,7 +5,7 @@
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./live.html",
-  "scope": "./",
+  "scope": "./live.html",
   "id": "./live.html",
   "display": "standalone",
   "orientation": "portrait",

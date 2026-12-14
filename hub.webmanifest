@@ -5,7 +5,7 @@
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./hub.html",
-  "scope": "./",
+  "scope": "./hub.html",
   "id": "./hub.html",
   "display": "standalone",
   "orientation": "portrait",

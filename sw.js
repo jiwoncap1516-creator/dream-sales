@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    데이터는 기기(localStorage)에 먼저 저장되고, 공용 저장소(Firebase Firestore) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-sales-v19';
+const CACHE = 'dream-sales-v20';   /* v20: 허브 럭셔리 아이콘 교체 · 허브 설치 범위(scope) 분리 */
 const ASSETS = [
   './',
   './index.html',
@@ -14,9 +14,11 @@ const ASSETS = [
   './hub.html',
   './hub.webmanifest',
   './hub-icon-192.png',
+  './hub-icon-512.png',
   './live.html',
   './live.webmanifest',
-  './live-icon-192.png'
+  './live-icon-192.png',
+  './live-icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
