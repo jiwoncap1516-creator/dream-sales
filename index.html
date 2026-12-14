@@ -103,6 +103,32 @@
       gap: 10px;
     }
 
+    /* 🧪 독립 테스트 모드 banner */
+    .testbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px dashed var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .testbar[hidden] { display: none; }
+    .tb-txt { flex: 1 1 160px; font-size: 11px; font-weight: 800; line-height: 1.3; }
+    .tb-clear {
+      border: 1px solid var(--amber);
+      background: transparent;
+      color: var(--amber);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     /* ── 머리 ─────────────────────────────────── */
     .topbar {
       display: flex;
@@ -1375,6 +1401,194 @@
     /* ── 셀러 추가 ─────────────────────────────── */
     .seller-add { display: flex; justify-content: flex-end; }
 
+    /* ── 🎤 방송 음성 입력 (미니멀 · 큰 버튼 2개) ────── */
+    #voiceCard {
+      padding: 10px;
+      border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
+    }
+    .vc-body { display: flex; flex-direction: column; gap: 8px; }
+    .vc-mode {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.2px;
+      text-align: center;
+    }
+    .vc-btns { display: flex; gap: 8px; }
+    .vc-big {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 13px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-big .vc-ic { font-size: 26px; line-height: 1; }
+    .vc-big:active { transform: scale(0.985); }
+    .vc-big[hidden] { display: none; }
+    .vc-big.on { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .vc-big.on .vc-ic { animation: vcPulse 1.1s ease-in-out infinite; }
+    .vc-big.live { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    @keyframes vcPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .vc-state {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      text-align: center;
+      line-height: 1.3;
+      min-height: 14px;
+    }
+    .vc-state.rec { color: var(--red); }
+    .vc-state.err { color: var(--red); }
+    .vc-meter {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--head);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .vc-meter[hidden] { display: none; }
+    .vc-meter i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), #f59e0b);
+      transition: width 0.08s linear;
+    }
+    .vc-live {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.3;
+      word-break: break-all;
+      min-height: 14px;
+    }
+    .vc-live[hidden] { display: none; }
+    .vc-stop {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+    }
+    .vc-stop[hidden] { display: none; }
+    .vc-stop:active { filter: brightness(0.95); }
+    .vc-banner {
+      border: 1px solid var(--line);
+      background: var(--head);
+      border-radius: 10px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .vc-banner[hidden] { display: none; }
+    .vc-banner.ok { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--accent-soft); }
+    .vc-banner.warn { border-color: color-mix(in srgb, var(--amber) 35%, var(--line)); background: var(--amber-soft); }
+    .vb-top { display: flex; align-items: flex-start; gap: 6px; }
+    .vb-title { flex: 1 1 auto; font-size: 12px; font-weight: 800; line-height: 1.3; }
+    .vb-x { border: 0; background: transparent; color: var(--sub); font-size: 12px; cursor: pointer; padding: 0 2px; }
+    .vb-raw { font-size: 10.5px; color: var(--sub); line-height: 1.3; word-break: break-all; }
+    .vb-acts { display: flex; gap: 6px; }
+    .vb-acts[hidden] { display: none; }
+    .vb-acts .btn { flex: 1 1 0; font-size: 11px; }
+    #voiceVideo {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .photocol { width: 34px; text-align: center; }
+    .row-item {
+      display: inline-block;
+      max-width: 64px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    /* 🎤 음성으로 들어온 미확인 줄 */
+    tr.voice-sub td.voice-cell {
+      padding: 3px 7px 6px;
+      background: var(--amber-soft);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--sans);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vbadge { font-size: 10px; margin-right: 4px; }
+    .vraw {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-right: 6px;
+    }
+    .vbtn {
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 10px;
+      line-height: 1.5;
+      cursor: pointer;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .vbtn.ok { color: var(--accent); font-weight: 800; border-color: var(--accent); }
+    button.thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--line-2);
+      background-size: cover;
+      background-position: center;
+      background-color: var(--head);
+      padding: 0;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    button.thumb-add {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px dashed var(--line-2);
+      background: transparent;
+      color: var(--sub);
+      font-size: 12px;
+      padding: 0;
+      cursor: pointer;
+    }
+    #photoImg { max-width: 100%; max-height: 68vh; border-radius: 8px; display: block; }
+
     /* ── A4 미리보기 모달 ──────────────────────── */
     .modal {
       position: fixed;
@@ -2199,6 +2413,10 @@
     </div>
   </div>
   <div class="app">
+    <div class="testbar" id="testBar" hidden>
+      <span class="tb-txt" data-i18n="test_banner">🧪 독립 테스트 모드 — 실제 정산서·직원과 분리됨</span>
+      <button type="button" class="tb-clear" id="testClearBtn" data-i18n="test_clear">🧹 테스트 비우기</button>
+    </div>
     <header class="topbar">
       <h1 class="brand" data-i18n="app_title">🏪 드림 정산</h1>
       <div class="lang" role="group" aria-label="Language / ภาษา">
@@ -2260,6 +2478,40 @@
       <section class="dayclose" id="dayClose">
         <button type="button" class="dc-main" id="dayCloseBtn">🌙 오늘 일과 마감 저장</button>
         <div class="dc-row" id="dayCloseRow"></div>
+      </section>
+
+      <!-- 🎤 방송 음성 입력 (혼자 방송할 때 · 버튼 2개) -->
+      <section class="card clip" id="voiceCard">
+        <div class="vc-body">
+          <div class="vc-mode" data-i18n="voice_mode">🎤 나혼자 방송모드</div>
+          <div class="vc-btns">
+            <button type="button" class="vc-big" id="voiceMicBtn" aria-label="마이크">
+              <span class="vc-ic">🎤</span>
+              <span class="vc-lb" data-i18n="voice_mic_short">마이크</span>
+            </button>
+            <button type="button" class="vc-big" id="voiceScreenBtn" hidden aria-label="화면">
+              <span class="vc-ic">🖥️</span>
+              <span class="vc-lb" data-i18n="voice_screen_short">화면</span>
+            </button>
+          </div>
+          <div class="vc-state" id="voiceState" data-i18n="voice_state_idle">번호 · 손님 · 가격</div>
+          <div class="vc-meter" id="voiceMeter" hidden><i id="voiceMeterFill"></i></div>
+          <div class="vc-live" id="voiceLive" hidden></div>
+          <button type="button" class="vc-stop" id="voiceStopBtn" hidden data-i18n="voice_stop_btn">⏹️ 끝 · 등록</button>
+          <div class="vc-banner" id="voiceBanner" hidden>
+            <div class="vb-top">
+              <span class="vb-title" id="voiceBannerTitle"></span>
+              <button type="button" class="vb-x" id="voiceBannerX" aria-label="닫기">✕</button>
+            </div>
+            <div class="vb-raw" id="voiceBannerRaw"></div>
+            <div class="vb-acts" id="voiceBannerActs" hidden>
+              <button type="button" class="btn" id="voiceUndoBtn" data-i18n="voice_undo">↩️ 취소</button>
+              <button type="button" class="btn" id="voiceEditBtn" data-i18n="voice_edit">✏️ 수정</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="voiceAttachInput" accept="image/*" hidden />
+        <video id="voiceVideo" muted playsinline></video>
       </section>
 
       <!-- 판매 입력 -->
@@ -2332,6 +2584,7 @@
                 <th data-i18n="h_fb">페북ID</th>
                 <th class="num" data-i18n="h_price">가격</th>
                 <th data-i18n="h_seller">셀러</th>
+                <th class="photocol" aria-label="사진">📷</th>
                 <th class="delcol"></th>
               </tr>
             </thead>
@@ -2578,6 +2831,20 @@
     </div>
   </div>
 
+  <!-- 📸 정산 사진 확대 -->
+  <div id="photoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="photoTitle" data-i18n="voice_photo_title">📸 정산 사진</span>
+        <button type="button" class="btn small" id="photoCloseBtn" data-i18n="btn_close">닫기</button>
+      </div>
+      <div class="modal-body"><img id="photoImg" alt="정산 사진" /></div>
+      <div class="modal-acts">
+        <button type="button" class="btn red" id="photoDelBtn" data-i18n="voice_photo_del">🗑 사진 지우기</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="bar">
     <div class="bar-in">
       <button type="button" class="btn" id="syncInfoBtn" data-i18n="btn_sync">☁️ 동기화 상태</button>
@@ -2586,6 +2853,28 @@
   </footer>
 
   <script>
+    /* ══════════════════════════════════════════════════════════════════
+       🧪 독립 테스트 모드 (?test=1)
+       · 실제 정산서(Firestore shops/dream-sales/**)는 읽지도 쓰지도 않음
+       · 이 기기 저장도 sb_* → ds_test_sb_* 로 따로 넣어 실제 장부와 1바이트도 안 섞임
+       · 공용 OpenAI 키(shops/common/config/openai)만 읽기 허용
+       · 주소: .../dream-sales/?test=1
+       ══════════════════════════════════════════════════════════════════ */
+    const TEST = /(?:^|[?&])test=1(?:&|$)/.test(location.search);
+    const TEST_P = 'ds_test_';
+    if (TEST) {
+      (function () {
+        var proto = window.Storage.prototype;
+        var o = { g: proto.getItem, s: proto.setItem, r: proto.removeItem };
+        function mk(st, k) {
+          return (st === window.localStorage && typeof k === 'string' && k.indexOf('sb_') === 0) ? TEST_P + k : k;
+        }
+        proto.getItem = function (k) { return o.g.call(this, mk(this, k)); };
+        proto.setItem = function (k, v) { return o.s.call(this, mk(this, k), v); };
+        proto.removeItem = function (k) { return o.r.call(this, mk(this, k)); };
+      })();
+    }
+
     const K = {
       sellers: 'sb_sellers',
       saleIds: 'sb_sale_ids',
@@ -2662,6 +2951,49 @@
         entry_note: 'Enter로 바로 등록',
         auto_no: '번호 자동(+1)',
         btn_add: '＋ 등록',
+        /* 🎤 나혼자 방송모드 · 🖥️ 화면 캡처 · 📸 사진 (미니멀 UI) */
+        voice_mode: '🎤 나혼자 방송모드',
+        voice_check: '음성 등록 확인',
+        voice_checked: '확인했어요',
+        test_banner: '🧪 독립 테스트 모드 — 실제 정산서·직원과 분리됨',
+        test_clear: '🧹 테스트 비우기',
+        test_cleared: '테스트 자료를 비우고 1~5번 샘플로 다시 채웠어요',
+        cloud_test: '🧪 독립 테스트 · 이 기기에만',
+        voice_mic_short: '마이크',
+        voice_stop: '그만',
+        voice_stop_btn: '⏹️ 끝 · 등록',
+        voice_screen_short: '화면',
+        voice_screen_on_short: '연결됨',
+        voice_state_idle: '번호 · 손님 · 가격',
+        voice_listening_short: '듣는 중',
+        voice_transcribing: '받아 적는 중…',
+        voice_parsing: '나누는 중…',
+        voice_fill: '칸에 채웠어요 · 확인하고 ＋등록',
+        voice_undo: '↩️ 취소',
+        voice_edit: '✏️ 수정',
+        voice_undone: '등록을 취소했어요',
+        voice_deleted: '{no}번 삭제 완료',
+        voice_del_none: '{no}번이 없어요',
+        voice_del_need: '몇 번을 지울지 같이 말해 주세요',
+        voice_photo_title: '📸 정산 사진',
+        voice_photo_add: '사진 붙이기',
+        voice_photo_view: '사진 보기',
+        voice_photo_saved: '사진을 붙였어요',
+        voice_photo_deleted: '사진을 지웠어요',
+        voice_photo_fail: '사진을 붙이지 못했어요',
+        voice_photo_del: '🗑 사진 지우기',
+        voice_screen_ready: '화면 연결됨 · 등록할 때 화면이 사진으로 붙어요',
+        voice_screen_cancel: '화면 연결을 취소했어요',
+        voice_no_display: '폰에서는 화면 자동 캡처가 안 돼요 · 줄의 📸로 사진을 붙여 주세요',
+        voice_no_mic: '이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리 최신으로 열어 주세요',
+        voice_mic_deny: '마이크를 허락해 주세요 · 주소창 옆 자물쇠에서 허용',
+        voice_heard_none: '말을 못 알아들었어요 · 다시 말해 주세요',
+        voice_err_key: 'AI 키가 맞지 않아요 · 잠시 뒤 다시 해 주세요',
+        voice_err_many: '요청이 많아요 · 잠시 뒤 다시 해 주세요',
+        voice_err_slow: 'AI 응답이 늦어요 · 다시 해 주세요',
+        voice_err_nokey: '매장 공용 AI 키를 불러오지 못했어요 · 인터넷을 확인해 주세요',
+        voice_err_net: '인터넷이 끊겼어요 · 연결을 확인해 주세요',
+        voice_ai_fail: 'AI가 정리하지 못했어요 · 다시 말해 주세요',
         h_no: '상품번호',
         h_tt: '틱톡ID',
         h_fb: '페북ID',
@@ -2926,6 +3258,49 @@
         entry_note: 'กด Enter เพื่อบันทึก',
         auto_no: 'เลขรันอัตโนมัติ',
         btn_add: '＋ บันทึก',
+        /* 🎤 โหมดไลฟ์คนเดียว · 🖥️ แคปหน้าจอ · 📸 รูป (เมนูเรียบง่าย) */
+        voice_mode: '🎤 โหมดไลฟ์คนเดียว',
+        voice_check: 'ยืนยันรายการจากเสียง',
+        voice_checked: 'ยืนยันแล้ว',
+        test_banner: '🧪 โหมดทดสอบแยกอิสระ — ไม่ปนกับยอดจริงและพนักงาน',
+        test_clear: '🧹 ล้างข้อมูลทดสอบ',
+        test_cleared: 'ล้างข้อมูลทดสอบและใส่ตัวอย่างเบอร์ 1~5 ใหม่แล้ว',
+        cloud_test: '🧪 ทดสอบอิสระ · เครื่องนี้เท่านั้น',
+        voice_mic_short: 'ไมค์',
+        voice_stop: 'หยุด',
+        voice_stop_btn: '⏹️ จบ · บันทึก',
+        voice_screen_short: 'หน้าจอ',
+        voice_screen_on_short: 'เชื่อมแล้ว',
+        voice_state_idle: 'เลข · ชื่อ · ราคา',
+        voice_listening_short: 'กำลังฟัง',
+        voice_transcribing: 'กำลังถอดเสียง…',
+        voice_parsing: 'กำลังแยกข้อมูล…',
+        voice_fill: 'ใส่ในช่องแล้ว · ตรวจแล้วกด ＋บันทึก',
+        voice_undo: '↩️ ยกเลิก',
+        voice_edit: '✏️ แก้ไข',
+        voice_undone: 'ยกเลิกการบันทึกแล้ว',
+        voice_deleted: 'ลบเบอร์ {no} แล้ว',
+        voice_del_none: 'ไม่พบเบอร์ {no}',
+        voice_del_need: 'พูดด้วยว่าจะลบเบอร์ไหน',
+        voice_photo_title: '📸 รูปในรายการ',
+        voice_photo_add: 'แนบรูป',
+        voice_photo_view: 'ดูรูป',
+        voice_photo_saved: 'แนบรูปแล้ว',
+        voice_photo_deleted: 'ลบรูปแล้ว',
+        voice_photo_fail: 'แนบรูปไม่สำเร็จ',
+        voice_photo_del: '🗑 ลบรูป',
+        voice_screen_ready: 'เชื่อมหน้าจอแล้ว · ตอนบันทึกจะเก็บภาพหน้าจอเป็นรูป',
+        voice_screen_cancel: 'ยกเลิกการเชื่อมหน้าจอ',
+        voice_no_display: 'มือถือแคปหน้าจออัตโนมัติไม่ได้ · ใช้ 📸 ในแถวนั้นแนบรูป',
+        voice_no_mic: 'เบราว์เซอร์นี้บันทึกเสียงไม่ได้ · เปิด Chrome/Safari เวอร์ชันล่าสุด',
+        voice_mic_deny: 'กรุณาอนุญาตไมโครโฟน',
+        voice_heard_none: 'ฟังไม่ชัด · พูดอีกครั้ง',
+        voice_err_key: 'คีย์ AI ไม่ถูกต้อง · ลองใหม่ภายหลัง',
+        voice_err_many: 'มีคำขอมาก · ลองใหม่ภายหลัง',
+        voice_err_slow: 'AI ตอบช้า · ลองอีกครั้ง',
+        voice_err_nokey: 'โหลดคีย์ AI ของร้านไม่ได้ · ตรวจอินเทอร์เน็ต',
+        voice_err_net: 'อินเทอร์เน็ตขาด · ตรวจการเชื่อมต่อ',
+        voice_ai_fail: 'AI จัดให้ไม่ได้ · พูดอีกครั้ง',
         h_no: 'รหัสสินค้า',
         h_tt: 'TikTok',
         h_fb: 'Facebook',
@@ -4982,7 +5357,7 @@
       if (!list.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 6;
+        td.colSpan = 7;
         td.className = 'empty';
         td.textContent = clsRoundsOf(todayStr()).length ? t('empty_live_new') : t('empty_live');
         if (hasRestorable()) {
@@ -5003,13 +5378,43 @@
 
       list.forEach(x => {
         const tr = document.createElement('tr');
-        addCell(tr, x.no || '-', 'mono');
+        const cNo = addCell(tr, x.no || '-', 'mono');
+        if (x.item) {
+          cNo.appendChild(document.createElement('br'));
+          const it = document.createElement('span');
+          it.className = 'row-item';
+          it.textContent = x.item;
+          it.title = x.item;
+          cNo.appendChild(it);
+        }
         const cTt = addCell(tr, x.tt || '-', 'ell');
         cTt.title = x.tt || '';
         const cFb = addCell(tr, x.fb || '-', 'ell');
         cFb.title = x.fb || '';
         addCell(tr, num(x.amount), 'num');
         addCell(tr, x.sellerName || sellerName(x, s));
+
+        /* 📸 음성·화면 캡처로 붙은 사진 (누르면 크게 보기) */
+        const cPh = document.createElement('td');
+        cPh.className = 'photocol';
+        if (x.photo) {
+          const th = document.createElement('button');
+          th.type = 'button';
+          th.className = 'thumb';
+          th.style.backgroundImage = 'url("' + x.photo + '")';
+          th.setAttribute('aria-label', t('voice_photo_view'));
+          th.addEventListener('click', () => vViewPhoto(x.id));
+          cPh.appendChild(th);
+        } else if (!archiveRec) {
+          const ab = document.createElement('button');
+          ab.type = 'button';
+          ab.className = 'thumb-add';
+          ab.textContent = '📸';
+          ab.setAttribute('aria-label', t('voice_photo_add'));
+          ab.addEventListener('click', () => vAttachPick(x.id));
+          cPh.appendChild(ab);
+        }
+        tr.appendChild(cPh);
 
         const td = document.createElement('td');
         td.className = 'delcol';
@@ -5020,10 +5425,7 @@
           b.textContent = '✕';
           b.setAttribute('aria-label', t('btn_delete'));
           b.addEventListener('click', () => {
-            pushBackup([x]);
-            keepDropSales([x.id]);
-            lsRemove(K.salePrefix + x.id);
-            setJSON(K.saleIds, getJSON(K.saleIds, []).filter(i => i !== x.id));
+            dsRemoveSale(x.id);
             renderAll();
             flashMsg(t('msg_deleted'));
           });
@@ -5031,10 +5433,103 @@
         }
         tr.appendChild(td);
         body.appendChild(tr);
+
+        /* 🎤 음성으로 들어온 미확인 줄 — 원문 1줄 + ✏️ 수정 + ✓ 확인 */
+        if (x.byVoice && !x.voiceChecked) {
+          const trv = document.createElement('tr');
+          trv.className = 'voice-sub';
+          const tdv = document.createElement('td');
+          tdv.colSpan = 7;
+          tdv.className = 'voice-cell';
+          const bg = document.createElement('span');
+          bg.className = 'vbadge';
+          bg.textContent = '🎤';
+          const rw = document.createElement('span');
+          rw.className = 'vraw';
+          rw.textContent = x.voiceRaw || '';
+          rw.title = x.voiceRaw || '';
+          tdv.appendChild(bg);
+          tdv.appendChild(rw);
+          if (!archiveRec) {
+            const ed = document.createElement('button');
+            ed.type = 'button';
+            ed.className = 'vbtn';
+            ed.textContent = '✏️';
+            ed.setAttribute('aria-label', t('voice_edit'));
+            ed.addEventListener('click', () => vEditRow(x.id));
+            const ok = document.createElement('button');
+            ok.type = 'button';
+            ok.className = 'vbtn ok';
+            ok.textContent = '✓';
+            ok.setAttribute('aria-label', t('voice_check'));
+            ok.addEventListener('click', () => vConfirmVoice(x.id));
+            tdv.appendChild(ed);
+            tdv.appendChild(ok);
+          }
+          trv.appendChild(tdv);
+          body.appendChild(trv);
+        }
       });
     }
 
     /* ── 등록 ───────────────────────────────────── */
+    /* 정산서 한 줄 저장 — 손으로 등록·음성 등록·사진 등록이 모두 여기를 지나감 */
+    function dsCommitSale(o) {
+      o = o || {};
+      const no = String(o.no == null ? '' : o.no).trim();
+      const tt = String(o.tt == null ? '' : o.tt).trim();
+      const fb = String(o.fb == null ? '' : o.fb).trim();
+      const amount = normalizePrice(o.amount || 0);
+      if (!amount && !tt) return '';
+      learnCustomer(tt, fb);
+      const id = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const rec = {
+        id,
+        seller: o.seller || document.getElementById('saleSeller').value,
+        paid: 'unpaid',
+        no, tt, fb, amount,
+        date: o.date || todayStr()
+      };
+      /* 📸 작은 JPEG dataURL (80KB 이하) — Firestore sales 문서에 함께 저장 */
+      if (o.photo) rec.photo = o.photo;
+      /* 🏷️ 목걸이 번호표 · 상품명 (예: A046 칼하트 맨투맨) */
+      if (o.item) rec.item = String(o.item).slice(0, 60);
+      /* 🎤 음성으로 들어온 줄 — 어드민/직원이 나중에 확인할 수 있게 표시 */
+      if (o.voiceRaw) {
+        rec.byVoice = true;
+        rec.voiceRaw = String(o.voiceRaw).slice(0, 120);
+        rec.voiceChecked = false;
+      }
+      setJSON(K.salePrefix + id, rec);
+      /* 포장완료 전까지는 킵 장부에도 함께 남겨 둠 */
+      keepAdd(rec);
+      const ids = getJSON(K.saleIds, []);
+      ids.push(id);
+      setJSON(K.saleIds, ids);
+      return id;
+    }
+
+    /* 등록 취소·수정 공통 — 백업해 두고 지움 (행 ✕ 와 같은 동작) */
+    function dsRemoveSale(id) {
+      const rec = getJSON(K.salePrefix + id, null);
+      if (!rec) return false;
+      pushBackup([rec]);
+      keepDropSales([id]);
+      lsRemove(K.salePrefix + id);
+      setJSON(K.saleIds, getJSON(K.saleIds, []).filter(i => i !== id));
+      return true;
+    }
+
+    /* 번호 자동(+1) — 손 등록과 음성 등록이 같은 규칙 */
+    function bumpAutoNo(no) {
+      if (document.getElementById('autoNoToggle').checked) {
+        const m = String(no || '').match(/^(.*?)(\d+)$/);
+        noInput.value = m ? (m[1] + (parseInt(m[2], 10) + 1)) : '1';
+      } else {
+        noInput.value = '';
+      }
+    }
+
     function addSale() {
       const no = noInput.value.trim();
       const tt = ttInput.value.trim();
@@ -5044,32 +5539,14 @@
       const date = dateEl.value || todayStr();
       /* 번호만 남은 빈 Enter로 0원 줄이 쌓이지 않게: 금액이나 틱톡ID가 있어야 저장 */
       if (!amount && !tt) { flashMsg(t('msg_need')); return; }
-      learnCustomer(tt, fb);
-      const id = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const rec = {
-        id,
-        seller: document.getElementById('saleSeller').value,
-        paid: 'unpaid',
-        no, tt, fb, amount, date
-      };
-      setJSON(K.salePrefix + id, rec);
-      /* 포장완료 전까지는 킵 장부에도 함께 남겨 둠 */
-      keepAdd(rec);
-      const ids = getJSON(K.saleIds, []);
-      ids.push(id);
-      setJSON(K.saleIds, ids);
+      dsCommitSale({ no, tt, fb, amount, date });
       amountInput.value = '';
       ttInput.value = '';
       fbInput.value = '';
       ttAc.classList.remove('open');
       fbAc.classList.remove('open');
       fbMulti.style.display = 'none';
-      if (document.getElementById('autoNoToggle').checked) {
-        const m = no.match(/^(.*?)(\d+)$/);
-        noInput.value = m ? (m[1] + (parseInt(m[2], 10) + 1)) : '1';
-      } else {
-        noInput.value = '';
-      }
+      bumpAutoNo(no);
       renderAll();
       ttInput.focus();
       flashMsg(t('msg_saved').replace('{amt}', num(amount)));
@@ -7368,7 +7845,7 @@
     var CL = {
       on: false, db: null, fs: null, dev: '', applying: false,
       state: 'boot', q: new Map(), timer: 0, pending: 0, lastAt: 0, fails: 0,
-      pinHash: '', cfgRef: null, keepShadow: null, trashShadow: null,
+      pinHash: '', cfgRef: null, keepShadow: null, trashShadow: null, aiKey: '',
       gone: {}, seenSales: null, seenMap: { keep: null, trash: null }, booted: false
     };
 
@@ -7413,13 +7890,13 @@
       CL.state = st;
       var txt = {
         boot: t('cloud_boot'), live: t('cloud_live'), save: t('cloud_save'),
-        err: t('cloud_err'), local: t('cloud_local'), locked: t('cloud_locked')
+        err: t('cloud_err'), local: t('cloud_local'), locked: t('cloud_locked'), test: t('cloud_test')
       }[st] || t('cloud_boot');
       var dot = document.getElementById('cloudDot');
       var el = document.getElementById('cloudText');
       var sp = document.getElementById('cloudSp');
       var setEl = document.getElementById('cloudSetText');
-      var col = { boot: '#d9a441', live: '#0f7b4c', save: '#d9a441', err: '#b42318', local: '#6f746f', locked: '#6f746f' }[st] || '#6f746f';
+      var col = { boot: '#d9a441', live: '#0f7b4c', save: '#d9a441', err: '#b42318', local: '#6f746f', locked: '#6f746f', test: '#96600a' }[st] || '#6f746f';
       if (dot) dot.style.background = col;
       if (el) el.textContent = txt;
       if (sp) {
@@ -7741,6 +8218,12 @@
           : authMod.signInAnonymously(auth).then(function (c) { return c.user; });
         return signed.then(function () {
           CL.cfgRef = fsMod.doc.apply(null, [CL.db].concat(SHOP_PATH, ['config', 'main']));
+          /* 🎤 음성·📸 사진에 쓰는 매장 공용 OpenAI 키 (읽기만) */
+          fsMod.getDoc(fsMod.doc.apply(null, [CL.db, 'shops', 'common', 'config', 'openai'])).then(function (d) {
+            var o = (d && d.exists && d.exists()) ? (d.data() || {}) : {};
+            var k = String(o.apiKey || o.key || o.value || '').trim();
+            if (k) CL.aiKey = k;
+          }).catch(function () {});
           return fsMod.getDoc(CL.cfgRef);
         }).then(function (snap) {
           var cfg = snap && snap.exists ? snap.data() : null;
@@ -8217,7 +8700,828 @@
     }
 
 
-    /* ── 새 버튼 · 잠금 화면 연결 ─────────────────────── */
+    /* ══════════════════════════════════════════════════════════════════
+       🎤 방송 음성 입력 · 🖥️ 화면 캡처 · 📸 사진
+       · 혼자 라이브하면서 "15번 나미 팔천원" 처럼 말하면
+         Whisper(받아쓰기) → gpt-4o-mini(번호·손님·가격 나누기) → 정산서에 한 줄 등록
+       · 마이크를 켜 두면 말이 끝날 때마다(무음 1.2초) 스스로 끊고 계속 듣는다
+       · PC 크롬에서 방송 창을 🖥️ 화면으로 연결해 두면 등록되는 순간의 화면이
+         그 줄의 사진으로 함께 저장됨 (폰은 OS 보안상 화면 자동 캡처 불가 → 줄의 📸)
+       · 사진은 480px JPEG 로 줄여 80KB 이하만 저장 (Firestore 문서 1MB 제한 안전)
+       · AI 키는 Firestore shops/common/config/openai 의 공용 키를 읽기만 함
+       ══════════════════════════════════════════════════════════════════ */
+    var AI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
+    var AI_STT_URL = 'https://api.openai.com/v1/audio/transcriptions';
+    var AI_MODEL = 'gpt-4o-mini';
+    var LS_AIKEY = 'ds_openai_key';
+    var VOICE_MAX_SEC = 12;
+    var PHOTO_MAX_BYTES = 81920;   /* 80KB */
+
+    var V = {
+      on: false, busy: false, rec: null, stream: null, chunks: [], tick: 0, sec: 0,
+      ctx: null, an: null, vad: 0, spokeAt: 0, beganAt: 0,
+      screen: null, screenOn: false,
+      lastId: '', lastFields: null, lastRaw: '',
+      viewId: '', attachId: '', bannerTimer: 0
+    };
+
+    /* ── AI 키 (공용 키 읽기 · 이 기기 저장분이 있으면 그것부터) ── */
+    function vAIKeyLocal() {
+      try { return String(localStorage.getItem(LS_AIKEY) || '').trim(); } catch (e) { return ''; }
+    }
+    function vAIKeyGet() {
+      var local = vAIKeyLocal();
+      if (local) return Promise.resolve(local);
+      if (CL.aiKey) return Promise.resolve(CL.aiKey);
+      if (CL.fs && CL.db) {
+        return CL.fs.getDoc(CL.fs.doc.apply(null, [CL.db, 'shops', 'common', 'config', 'openai'])).then(function (d) {
+          var o = (d && d.exists && d.exists()) ? (d.data() || {}) : {};
+          var k = String(o.apiKey || o.key || o.value || '').trim();
+          if (!k) throw new Error('nokey');
+          CL.aiKey = k;
+          return k;
+        }, function () { throw new Error('nokey'); });
+      }
+      return Promise.reject(new Error('nokey'));
+    }
+    function vAIChat(messages, maxTokens) {
+      return vAIKeyGet().then(function (key) {
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 45000) : null;
+        return fetch(AI_CHAT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+          body: JSON.stringify({
+            model: AI_MODEL,
+            response_format: { type: 'json_object' },
+            temperature: 0.2,
+            max_tokens: maxTokens || 400,
+            messages: messages
+          }),
+          signal: ctl ? ctl.signal : undefined
+        }).then(function (res) {
+          if (timer) clearTimeout(timer);
+          if (!res.ok) { var e = new Error('http-' + res.status); e.status = res.status; throw e; }
+          return res.json();
+        }, function (e) { if (timer) clearTimeout(timer); throw e; }).then(function (data) {
+          var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+          try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+        });
+      });
+    }
+    function vAIErr(err, fb) {
+      var st = err && err.status;
+      if (st === 401 || st === 403) return t('voice_err_key');
+      if (st === 429) return t('voice_err_many');
+      if (err && err.name === 'AbortError') return t('voice_err_slow');
+      if (err && err.message === 'nokey') return t('voice_err_nokey');
+      if (err && /Failed to fetch|Load failed|NetworkError|TypeError/i.test(String(err.message || ''))) return t('voice_err_net');
+      return fb || t('voice_ai_fail');
+    }
+
+    /* ── 화면 표시 ───────────────────────────────── */
+    function vState(txt, kind) {
+      var el = document.getElementById('voiceState');
+      if (!el) return;
+      el.textContent = txt || t('voice_state_idle');
+      el.className = 'vc-state' + (kind === 'rec' ? ' rec' : (kind === 'err' ? ' err' : ''));
+    }
+    function vBanner(kind, title, raw, acts) {
+      var b = document.getElementById('voiceBanner');
+      if (!b) return;
+      b.hidden = false;
+      b.className = 'vc-banner' + (kind ? ' ' + kind : '');
+      document.getElementById('voiceBannerTitle').textContent = title || '';
+      document.getElementById('voiceBannerRaw').textContent = raw ? ('“' + raw + '”') : '';
+      document.getElementById('voiceBannerActs').hidden = !acts;
+      if (V.bannerTimer) clearTimeout(V.bannerTimer);
+      V.bannerTimer = setTimeout(function () { b.hidden = true; }, 8000);
+    }
+    function vPaintMic(on) {
+      var b = document.getElementById('voiceMicBtn');
+      if (!b) return;
+      b.classList.toggle('on', !!on);
+      var lb = b.querySelector('.vc-lb');
+      lb.setAttribute('data-i18n', on ? 'voice_stop' : 'voice_mic_short');
+      lb.textContent = t(on ? 'voice_stop' : 'voice_mic_short');
+    }
+    function vPaintScreen(on) {
+      var b = document.getElementById('voiceScreenBtn');
+      if (!b) return;
+      b.classList.toggle('live', !!on);
+      var lb = b.querySelector('.vc-lb');
+      lb.setAttribute('data-i18n', on ? 'voice_screen_on_short' : 'voice_screen_short');
+      lb.textContent = t(on ? 'voice_screen_on_short' : 'voice_screen_short');
+    }
+
+    /* ── 듣는 동안 보이는 것 (볼륨미터 · 실시간 자막 · 끝 버튼) ── */
+    function vListenUI(on) {
+      var m = document.getElementById('voiceMeter');
+      var l = document.getElementById('voiceLive');
+      var s = document.getElementById('voiceStopBtn');
+      if (m) m.hidden = !on;
+      if (s) s.hidden = !on;
+      if (l) { l.hidden = !on; if (!on) l.textContent = ''; }
+      if (!on) {
+        var f = document.getElementById('voiceMeterFill');
+        if (f) f.style.width = '0%';
+      }
+    }
+    function vLive(text) {
+      var l = document.getElementById('voiceLive');
+      if (!l) return;
+      l.textContent = text || '';
+      l.hidden = !text;
+    }
+
+    /* ── 브라우저 실시간 받아쓰기 (있으면 자막 · "끝" 즉시 감지) ── */
+    var SR = { rec: null, on: false, stop: false };
+    function vSRStart() {
+      var C = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!C) return;
+      try {
+        if (!SR.rec) SR.rec = new C();
+        var r = SR.rec;
+        r.lang = (LANG === 'th') ? 'th-TH' : 'ko-KR';
+        r.continuous = true;
+        r.interimResults = true;
+        r.maxAlternatives = 1;
+        r.onresult = function (e) {
+          var text = '';
+          for (var i = e.resultIndex; i < e.results.length; i++) text += e.results[i][0].transcript;
+          text = String(text || '').trim();
+          if (text) vLive(text);
+          if (/(끝|다음|캡처|완료|จบ|แคป)/.test(text)) vStopRec();
+        };
+        r.onerror = function (e) {
+          if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { SR.stop = true; SR.on = false; vLive(''); }
+        };
+        r.onend = function () {
+          SR.on = false;
+          if (V.on && !SR.stop) { try { r.start(); SR.on = true; } catch (e) {} }
+        };
+        SR.stop = false;
+        if (!SR.on) { r.start(); SR.on = true; }
+      } catch (e) {}
+    }
+    function vSRStop() {
+      SR.stop = true;
+      if (SR.rec && SR.on) { try { SR.rec.stop(); } catch (e) {} }
+      SR.on = false;
+      vLive('');
+    }
+
+    /* ── 사진 줄이기 (480px · JPEG · 80KB 이하) ───────── */
+    function vBytes(url) {
+      if (!url) return 0;
+      var i = url.indexOf(',');
+      return Math.round((url.length - i - 1) * 3 / 4);
+    }
+    var V_PHOTO_SIZES = [[480, 0.6], [420, 0.55], [360, 0.5], [300, 0.45], [260, 0.4]];
+    function vGrab(v, maxSide, q) {
+      var w = v.videoWidth || 0, h = v.videoHeight || 0;
+      if (!w || !h) return '';
+      var sc = Math.min(1, maxSide / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * sc));
+      c.height = Math.max(1, Math.round(h * sc));
+      try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); } catch (e) { return ''; }
+      return c.toDataURL('image/jpeg', q);
+    }
+    function vShrinkFile(file) {
+      return new Promise(function (res, rej) {
+        var url = '';
+        try { url = URL.createObjectURL(file); } catch (e) { rej(e); return; }
+        var img = new Image();
+        img.onload = function () {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var out = '';
+          for (var i = 0; i < V_PHOTO_SIZES.length; i++) {
+            var sc = Math.min(1, V_PHOTO_SIZES[i][0] / Math.max(w, h));
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * sc));
+            c.height = Math.max(1, Math.round(h * sc));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            out = c.toDataURL('image/jpeg', V_PHOTO_SIZES[i][1]);
+            if (vBytes(out) <= PHOTO_MAX_BYTES) break;
+          }
+          res(out);
+        };
+        img.onerror = function () {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          rej(new Error('img'));
+        };
+        img.src = url;
+      });
+    }
+
+    /* ── 손님 이름 맞추기 (기존 고객 DB · 오늘 주문자) ── */
+    function vNorm(s) {
+      return String(s == null ? '' : s).toLowerCase().replace(/[\s._\-~!@#$%^&*()\[\]{}'"`,:;|\\/]+/g, '');
+    }
+    function vLev(a, b) {
+      var m = a.length, n = b.length, i, j;
+      if (!m) return n;
+      if (!n) return m;
+      var prev = [], cur = [];
+      for (j = 0; j <= n; j++) prev[j] = j;
+      for (i = 1; i <= m; i++) {
+        cur[0] = i;
+        for (j = 1; j <= n; j++) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        }
+        prev = cur.slice();
+      }
+      return prev[n];
+    }
+    function vCandidates() {
+      var out = [], seen = {};
+      function add(tt, fb) {
+        tt = String(tt || '').trim(); fb = String(fb || '').trim();
+        if (!tt && !fb) return;
+        var k = tt + '|' + fb;
+        if (seen[k]) return;
+        seen[k] = 1;
+        out.push({ tt: tt, fb: fb });
+      }
+      var d = todayStr();
+      var all = getSales();
+      all.filter(function (x) { return (x.date || d) === d; }).forEach(function (x) { add(x.tt, x.fb); });
+      all.slice(-90).reverse().forEach(function (x) { add(x.tt, x.fb); });
+      var map = buildMap();
+      Object.keys(map).forEach(function (tt) { (map[tt] || []).forEach(function (fb) { add(tt, fb); }); });
+      Object.keys(map).forEach(function (tt) { add(tt, ''); });
+      return out.slice(0, 140);
+    }
+    function vMatch(name) {
+      var n = vNorm(name);
+      if (!n || n.length < 2) return null;
+      var best = null, bs = 0;
+      vCandidates().forEach(function (c) {
+        [c.tt, c.fb].forEach(function (v) {
+          var cn = vNorm(v);
+          if (!cn) return;
+          var s = 0;
+          if (cn === n) s = 100;
+          else if (cn.length >= 2 && cn.indexOf(n) >= 0) s = 80 - Math.min(20, cn.length - n.length);
+          else if (n.indexOf(cn) >= 0) s = 78 - Math.min(20, n.length - cn.length);
+          else {
+            var d = vLev(n, cn);
+            if (d <= 1) s = 60;
+            else if (d <= 2 && Math.min(n.length, cn.length) >= 4) s = 40;
+          }
+          if (s > bs) { bs = s; best = c; }
+        });
+      });
+      return bs >= 40 ? best : null;
+    }
+
+    /* ── 마이크 (무음 1.2초 자동 정지 · 최대 12초 · 계속 듣기) ── */
+    function vOpenStream() {
+      if (V.stream) return Promise.resolve(V.stream);
+      return navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      }).then(function (st) { V.stream = st; return st; });
+    }
+    function vStreamOff() {
+      if (V.vad) { clearInterval(V.vad); V.vad = 0; }
+      V.an = null;
+      if (V.stream) {
+        try { V.stream.getTracks().forEach(function (x) { x.stop(); }); } catch (e) {}
+        V.stream = null;
+      }
+    }
+    function vMeterStart() {
+      try {
+        if (!V.ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          V.ctx = new AC();
+        }
+        if (V.ctx.state === 'suspended' && V.ctx.resume) V.ctx.resume().catch(function () {});
+        if (!V.an) {
+          var src = V.ctx.createMediaStreamSource(V.stream);
+          V.an = V.ctx.createAnalyser();
+          V.an.fftSize = 1024;
+          src.connect(V.an);
+        }
+        var buf = new Uint8Array(V.an.fftSize);
+        if (V.vad) clearInterval(V.vad);
+        V.vad = setInterval(function () {
+          if (!V.rec) return;
+          V.an.getByteTimeDomainData(buf);
+          var sum = 0;
+          for (var i = 0; i < buf.length; i++) { var d = (buf[i] - 128) / 128; sum += d * d; }
+          var rms = Math.sqrt(sum / buf.length);
+          var now = Date.now();
+          if (rms > 0.02) V.spokeAt = now;
+          var fill = document.getElementById('voiceMeterFill');
+          if (fill) fill.style.width = Math.min(100, Math.round(rms * 340)) + '%';
+          if (V.spokeAt && now - V.spokeAt > 1800 && now - V.beganAt > 1800) vStopRec();
+        }, 100);
+      } catch (e) {}
+    }
+    function vStartRec() {
+      if (!V.stream || V.busy || !V.on) return;
+      var rec = null, mime = '';
+      try {
+        if (window.MediaRecorder.isTypeSupported) {
+          var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg'];
+          for (var i = 0; i < cands.length; i++) {
+            if (MediaRecorder.isTypeSupported(cands[i])) { mime = cands[i]; break; }
+          }
+        }
+        rec = mime ? new MediaRecorder(V.stream, { mimeType: mime }) : new MediaRecorder(V.stream);
+      } catch (e) {
+        try { rec = new MediaRecorder(V.stream); } catch (e2) { rec = null; }
+      }
+      if (!rec) { vState(t('voice_no_mic'), 'err'); vMicOff(); return; }
+      V.rec = rec;
+      V.chunks = [];
+      V.busy = true;
+      V.spokeAt = 0;
+      V.beganAt = Date.now();
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) V.chunks.push(e.data); };
+      rec.onstop = function () {
+        V.rec = null;
+        if (V.vad) { clearInterval(V.vad); V.vad = 0; }
+        if (!V.chunks.length) { vDone(); return; }
+        var blob = new Blob(V.chunks, { type: rec.mimeType || mime || 'audio/webm' });
+        vTranscribe(blob);
+      };
+      try { rec.start(); } catch (e) {
+        V.rec = null;
+        V.busy = false;
+        vState(t('voice_no_mic'), 'err');
+        vMicOff();
+        return;
+      }
+      vMeterStart();
+      var t0 = Date.now();
+      vLive('');
+      vListenUI(true);
+      vState('🎤 0s', 'rec');
+      if (V.tick) clearInterval(V.tick);
+      V.tick = setInterval(function () {
+        V.sec = Math.round((Date.now() - t0) / 1000);
+        if (V.sec >= VOICE_MAX_SEC) { vStopRec(); return; }
+        vState('🎤 ' + V.sec + 's', 'rec');
+      }, 500);
+    }
+    function vStopRec() {
+      if (V.tick) { clearInterval(V.tick); V.tick = 0; }
+      if (V.rec && V.rec.state !== 'inactive') {
+        try { V.rec.stop(); } catch (e) {}
+      }
+    }
+    function vNextRec() {
+      if (!V.on || V.busy || document.hidden) return;
+      setTimeout(function () {
+        if (!V.on || V.busy || document.hidden) return;
+        vOpenStream().then(function () { vStartRec(); }).catch(function () { vMicOff(); });
+      }, 600);
+    }
+    function vDone(msg, isErr) {
+      V.busy = false;
+      if (V.tick) { clearInterval(V.tick); V.tick = 0; }
+      if (msg) vState(msg, isErr ? 'err' : '');
+      else if (!V.on) vState(t('voice_state_idle'));
+      if (V.on) vNextRec();
+      else { vStreamOff(); vSRStop(); vListenUI(false); }
+    }
+    function vMicOn() {
+      if (V.on) return;
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
+        vState(t('voice_no_mic'), 'err');
+        flashMsg(t('voice_no_mic'));
+        return;
+      }
+      V.on = true;
+      vPaintMic(true);
+      vListenUI(true);
+      vState(t('voice_listening_short'), 'rec');
+      vSRStart();
+      vAIKeyGet().then(function () {
+        return vOpenStream();
+      }).then(function () {
+        vStartRec();
+      }).catch(function (err) {
+        var nm = err && err.name;
+        if (err && err.message === 'nokey') { flashMsg(t('voice_err_nokey')); vState(t('voice_err_nokey'), 'err'); }
+        else if (nm === 'NotAllowedError' || nm === 'SecurityError') { flashMsg(t('voice_mic_deny')); vState(t('voice_mic_deny'), 'err'); }
+        else { flashMsg(t('voice_no_mic')); vState(t('voice_no_mic'), 'err'); }
+        V.on = false;
+        vPaintMic(false);
+        vStreamOff();
+        vSRStop();
+        vListenUI(false);
+      });
+    }
+    function vMicOff() {
+      V.on = false;
+      vPaintMic(false);
+      if (V.rec) vStopRec();
+      else {
+        if (V.tick) { clearInterval(V.tick); V.tick = 0; }
+        vStreamOff();
+        vSRStop();
+        vListenUI(false);
+        vState(t('voice_state_idle'));
+      }
+    }
+
+    /* ── 받아쓰기 (Whisper) ───────────────────────── */
+    function vTranscribe(blob) {
+      vState(t('voice_transcribing'));
+      var mt = String(blob.type || '');
+      var ext = /mp4|m4a|aac/.test(mt) ? 'm4a' : (/mpeg/.test(mt) ? 'mp3' : (/ogg/.test(mt) ? 'ogg' : 'webm'));
+      var fd = new FormData();
+      fd.append('file', blob, 'voice.' + ext);
+      fd.append('model', 'whisper-1');
+      fd.append('response_format', 'json');
+      fd.append('prompt', '라이브 방송 정산. 번호, 손님 이름, 가격. 예: 15번 나미 팔천원, เบอร์ 15 แปดพัน');
+      vAIKeyGet().then(function (key) {
+        return fetch(AI_STT_URL, { method: 'POST', headers: { 'Authorization': 'Bearer ' + key }, body: fd });
+      }).then(function (res) {
+        if (!res.ok) { var e = new Error('http-' + res.status); e.status = res.status; throw e; }
+        return res.json();
+      }).then(function (d) {
+        var text = String((d && d.text) || '').trim();
+        if (!text) { vDone(t('voice_heard_none'), true); return; }
+        vHandleText(text);
+      }).catch(function (e) {
+        vDone(vAIErr(e, t('voice_heard_none')), true);
+      });
+    }
+
+    /* ── 말 → 번호 · 손님 · 가격 · 상품명 ───────────── */
+    function vHandleText(text) {
+      vState(t('voice_parsing'));
+      var cands = vCandidates().slice(0, 90).map(function (c) {
+        return (c.tt || '') + ' | ' + (c.fb || '');
+      }).join('\n');
+      var sys = [
+        '너는 한국 빈티지 의류 라이브 방송의 정산 입력 도우미다.',
+        '판매자가 말한 한 문장에서 할 일(action), 상품번호(no), 손님 이름(name), 가격(price), 상품명(item)을 뽑는다.',
+        '- action: 번호와 함께 "삭제", "취소", "ลบ", "ยกเลิก" 이 오면 "delete". 그 밖에는 "add".',
+        '- no: "15번", "번호 15", "เบอร์ 15" → "15". 숫자만.',
+        '- name: 손님이 부른 사람 이름·아이디. 손님 목록에 없어도 들린 대로 적는다. 숫자·금액·"원/วอน"이 붙은 말은 name이 아니다.',
+        '- price: "팔천원"→8000, "8천"→8000, "만오천원"→15000, "แปดพัน"→8000, "8000원"→8000. 없으면 0.',
+        '- item: 옷 상품명만(예: "칼하트 맨투맨", "폴로 니트"). 사람 이름은 상품명이 아니다. 없으면 "".',
+        '마침말("끝", "다음", "캡처", "완료", "จบ", "แคป")은 값이 아니니 무시한다.',
+        '없는 값은 "" 또는 0. 지어내지 않는다. JSON만 답한다.',
+        '{"action":"add","no":"","name":"","price":0,"item":""}'
+      ].join('\n');
+      vAIChat([
+        { role: 'system', content: sys },
+        { role: 'user', content: '손님 목록(틱톡ID | 페북ID):\n' + (cands || '(없음)') + '\n\n말한 내용: ' + text }
+      ], 260).then(function (out) {
+        out = out || {};
+        var no = String(out.no || '').replace(/[^0-9]/g, '').slice(0, 6);
+        var name = vCleanName(out.name);
+        var price = parseInt(String(out.price || '').replace(/[^0-9]/g, ''), 10) || 0;
+        if (price > 0 && price < 1000) price = price * 1000;
+        vApply(text, no, name, price, String(out.action || '').toLowerCase(), String(out.item || '').trim());
+      }).catch(function (e) {
+        vDone(vAIErr(e, t('voice_ai_fail')), true);
+      });
+    }
+    /* 손님 이름에서 금액이 섞여 들어온 것을 떼어 냄 ("이주원" 같은 이름은 그대로) */
+    function vCleanName(n) {
+      n = String(n || '').trim();
+      if (!n) return '';
+      var money = /^(만|천|백)?[일이삼사오육칠팔구십]*\s*(만|천|백)?\s*(원|วอน)$/;
+      var parts = n.split(/\s+/);
+      while (parts.length && (money.test(parts[parts.length - 1]) || /^[\d,]+(원|วอน)?$/.test(parts[parts.length - 1]))) parts.pop();
+      n = parts.join(' ').trim();
+      return /^[\d,]*$/.test(n) ? '' : n;
+    }
+    function vFillEntry(f) {
+      if (!f) return;
+      if (f.no != null && String(f.no) !== '') noInput.value = String(f.no);
+      if (f.tt) ttInput.value = f.tt;
+      if (f.fb) fbInput.value = f.fb;
+      if (f.amount) amountInput.value = String(f.amount);
+    }
+    function vApply(raw, no, name, price, action, item) {
+      if (!no) { var m1 = /(\d{1,4})\s*(?:번|เบอร์)/.exec(raw); if (m1) no = m1[1]; }
+      /* 🗑 "15번 삭제" · "15번 취소" · "ลบเบอร์ 15" → 그 번호 줄을 지움 */
+      if (action === 'delete' || ((/삭제|취소|ลบ|ยกเลิก/.test(String(raw))) && no)) {
+        vDeleteByNo(no, raw);
+        return;
+      }
+      if (!price) { var m2 = /(\d{3,6})\s*(?:원|วอน)?/.exec(String(raw).replace(/,/g, '')); if (m2) price = parseInt(m2[1], 10); }
+      if (!no && !name && !price && !item) {
+        vBanner('warn', t('voice_heard_none'), raw, false);
+        vDone(t('voice_heard_none'), true);
+        return;
+      }
+      var m = vMatch(name);
+      var fields = {
+        /* 번호를 안 불렀으면 마지막 번호 다음 자동 순번 */
+        no: no || vNextNo(),
+        tt: m ? (m.tt || '') : (name || ''),
+        fb: m ? (m.fb || '') : '',
+        amount: price || 0,
+        item: item || ''
+      };
+      vFillEntry(fields);
+      var ready = price > 0 && (!!fields.tt || !!fields.no);
+      var snap = (ready && V.screenOn) ? vSnap() : Promise.resolve('');
+      snap.then(function (ph) {
+        if (ready) {
+          var id = dsCommitSale({ no: fields.no, tt: fields.tt, fb: fields.fb, amount: fields.amount, item: fields.item, voiceRaw: raw, photo: ph });
+          if (id) { vAfterSave(id, raw, fields, !!ph, ph); return; }
+        }
+        if (fields.tt || fields.no) {
+          vBanner('warn', t('voice_fill'), raw, false);
+          vDone(t('voice_fill'), false);
+        } else {
+          vBanner('warn', t('voice_heard_none'), raw, false);
+          vDone(t('voice_heard_none'), true);
+        }
+      });
+    }
+
+    /* 마지막 번호 + 1 (오늘 판매표 기준) */
+    function vNextNo() {
+      var d = todayStr(), last = '';
+      var list = getSales().filter(function (x) { return (x.date || d) === d; });
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (String(list[i].no || '').trim() !== '') { last = String(list[i].no).trim(); break; }
+      }
+      var m = /^(.*?)(\d+)$/.exec(last);
+      return m ? (m[1] + (parseInt(m[2], 10) + 1)) : '1';
+    }
+
+    /* 🗑 음성 삭제 — 오늘 정산서에서 No. 가 같은 줄(가장 최근)을 지움 */
+    function vDeleteByNo(no, raw) {
+      var n = String(no || '').replace(/[^0-9]/g, '');
+      if (!n) {
+        vBanner('warn', t('voice_del_need'), raw, false);
+        vDone(t('voice_del_need'), true);
+        return;
+      }
+      var d = todayStr();
+      var list = getSales().filter(function (x) { return (x.date || d) === d; });
+      var found = null;
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (String(list[i].no || '').replace(/[^0-9]/g, '') === n) { found = list[i]; break; }
+      }
+      if (!found) {
+        var msg = t('voice_del_none').replace('{no}', n);
+        vBanner('warn', msg, raw, false);
+        vState(msg, 'err');
+        flashMsg(msg);
+        vDone(msg, true);
+        return;
+      }
+      dsRemoveSale(found.id);
+      renderAll();
+      var done = t('voice_deleted').replace('{no}', n);
+      vBanner('ok', done, raw, false);
+      vState(done, '');
+      flashMsg(done);
+      vDone(done, false);
+    }
+    function vAfterSave(id, raw, fields, captured, photo) {
+      V.lastId = id;
+      V.lastFields = fields;
+      V.lastRaw = raw || '';
+      bumpAutoNo(fields.no);
+      amountInput.value = '';
+      ttInput.value = '';
+      fbInput.value = '';
+      renderAll();
+      var who = fields.fb || fields.tt || '';
+      var title = '✅ ' + (fields.no ? fields.no + '번 ' : '') + (who ? who + ' ' : '') + num(fields.amount) + t('won');
+      vBanner('ok', title, raw, true);
+      vState(title + (captured ? ' · 📸' : ''), '');
+      flashMsg(title);
+      /* 🏷️ 화면·사진에서 목걸이 번호표를 읽어 상품명으로 붙임 */
+      if (captured && photo) {
+        vReadTag(photo).then(function (o) {
+          var tag = vCleanTag(o && o.tag);
+          var nm = String((o && o.name) || '').trim();
+          if (!tag && !nm) return;
+          vMergeItem(id, tag, fields.item || nm);
+          var full = (tag ? tag + ' ' : '') + String(fields.item || nm || '').trim();
+          vBanner('ok', title + (full ? ' · 🏷️ ' + full : ''), raw, true);
+          flashMsg('🏷️ ' + full);
+        }).catch(function () {});
+      }
+    }
+
+    /* ── 🖥️ 화면 캡처 (PC 크롬) ───────────────────── */
+    function vSnap() {
+      if (!V.screen || !V.screenOn) return Promise.resolve('');
+      return new Promise(function (res) {
+        try {
+          var v = document.getElementById('voiceVideo');
+          if (!v || !v.videoWidth) { res(''); return; }
+          var out = '';
+          for (var i = 0; i < V_PHOTO_SIZES.length; i++) {
+            out = vGrab(v, V_PHOTO_SIZES[i][0], V_PHOTO_SIZES[i][1]);
+            if (out && vBytes(out) <= PHOTO_MAX_BYTES) break;
+          }
+          if (!out || vBytes(out) > PHOTO_MAX_BYTES) { res(''); return; }
+          res(out);
+        } catch (e) { res(''); }
+      });
+    }
+    function vScreenStop() {
+      if (V.screen) { try { V.screen.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
+      V.screen = null;
+      V.screenOn = false;
+      var v = document.getElementById('voiceVideo');
+      if (v) { try { v.srcObject = null; } catch (e) {} }
+      vPaintScreen(false);
+    }
+    function vScreenToggle() {
+      if (V.screenOn) { vScreenStop(); return; }
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) {
+        flashMsg(t('voice_no_display'));
+        return;
+      }
+      navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false }).then(function (st) {
+        V.screen = st;
+        V.screenOn = true;
+        var v = document.getElementById('voiceVideo');
+        v.srcObject = st;
+        v.muted = true;
+        v.playsInline = true;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+        st.getVideoTracks().forEach(function (tr) {
+          tr.addEventListener('ended', function () { vScreenStop(); });
+        });
+        vPaintScreen(true);
+        flashMsg(t('voice_screen_ready'));
+      }).catch(function (err) {
+        if (err && err.name === 'NotAllowedError') flashMsg(t('voice_screen_cancel'));
+      });
+    }
+
+    /* ── 🏷️ 목걸이 번호표 · 상품명 읽기 (사진·화면) ── */    function vCleanTag(s) {
+      var v = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return /^[A-Z]{0,2}\d{2,5}$/.test(v) ? v : '';
+    }
+    function vReadTag(dataUrl) {
+      var sys = [
+        '너는 한국 빈티지 의류 라이브 방송 화면·사진을 읽는 도우미다.',
+        '가장 먼저 옷 목 부분이나 옷걸이에 달린 목걸이 번호표(neck tag)를 찾아 읽는다. 보통 A012, A046, B105 처럼 영문 1~2자 + 숫자다.',
+        '그다음 화면에 보이는 상품명(옷 이름)과 가격(원)을 읽는다.',
+        '보이지 않는 값은 비워 둔다(지어내지 않는다). JSON만 답한다.',
+        '{"tag":"","name":"","price":0}'
+      ].join('\n');
+      return vAIChat([
+        { role: 'system', content: sys },
+        { role: 'user', content: [
+          { type: 'text', text: '목걸이 번호표를 먼저 읽고, 보이면 상품명·가격도 같이 알려 줘.' },
+          { type: 'image_url', image_url: { url: dataUrl } }
+        ] }
+      ], 160);
+    }
+    function vMergeItem(id, tag, name) {
+      var rec = getJSON(K.salePrefix + id, null);
+      if (!rec) return '';
+      var parts = [];
+      if (tag) parts.push(tag);
+      var nm = String(name || '').trim();
+      if (nm && nm !== tag) parts.push(nm);
+      if (!parts.length) return '';
+      rec.item = parts.join(' ').slice(0, 60);
+      setJSON(K.salePrefix + id, rec);
+      renderAll();
+      return rec.item;
+    }
+
+    /* ── 🎤 음성 줄 확인 · 수정 (어드민·직원) ──────── */
+    function vConfirmVoice(id) {
+      var rec = getJSON(K.salePrefix + id, null);
+      if (!rec) return;
+      rec.voiceChecked = true;
+      setJSON(K.salePrefix + id, rec);
+      renderAll();
+      flashMsg(t('voice_checked'));
+    }
+    function vEditRow(id) {
+      var rec = getJSON(K.salePrefix + id, null);
+      if (!rec) return;
+      var f = { no: rec.no, tt: rec.tt, fb: rec.fb, amount: rec.amount };
+      dsRemoveSale(id);
+      renderAll();
+      vFillEntry(f);
+      try { amountInput.focus(); } catch (e) {}
+      flashMsg(t('voice_fill'));
+    }
+
+    /* ── 📸 줄 사진 붙이기 · 확대 보기 ─────────────── */
+    function vViewPhoto(id) {
+      var rec = getJSON(K.salePrefix + id, null);
+      if (!rec || !rec.photo) return;
+      V.viewId = id;
+      document.getElementById('photoImg').src = rec.photo;
+      document.getElementById('photoModal').classList.add('open');
+    }
+    function vAttachPick(id) {
+      V.attachId = id;
+      var inp = document.getElementById('voiceAttachInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
+    /* ── 버튼 연결 ───────────────────────────────── */
+    document.getElementById('voiceMicBtn').addEventListener('click', function () {
+      if (V.on) vMicOff();
+      else vMicOn();
+    });
+    document.getElementById('voiceStopBtn').addEventListener('click', function () {
+      if (V.rec) vStopRec();
+    });
+    document.getElementById('voiceScreenBtn').addEventListener('click', vScreenToggle);
+    document.getElementById('voiceBannerX').addEventListener('click', function () {
+      document.getElementById('voiceBanner').hidden = true;
+    });
+    document.getElementById('voiceUndoBtn').addEventListener('click', function () {
+      if (!V.lastId) return;
+      var no = V.lastFields && V.lastFields.no;
+      dsRemoveSale(V.lastId);
+      V.lastId = '';
+      if (no) noInput.value = no;
+      renderAll();
+      vBanner('warn', t('voice_undone'), V.lastRaw, false);
+      flashMsg(t('voice_undone'));
+    });
+    document.getElementById('voiceEditBtn').addEventListener('click', function () {
+      if (!V.lastId || !V.lastFields) return;
+      var f = V.lastFields;
+      dsRemoveSale(V.lastId);
+      V.lastId = '';
+      renderAll();
+      vFillEntry(f);
+      vBanner('warn', t('voice_fill'), V.lastRaw, false);
+      try { amountInput.focus(); } catch (e) {}
+    });
+    document.getElementById('voiceAttachInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      var id = V.attachId;
+      if (!f || !id) return;
+      vShrinkFile(f).then(function (url) {
+        var rec = getJSON(K.salePrefix + id, null);
+        if (!rec) { flashMsg(t('voice_photo_fail')); return; }
+        rec.photo = url;
+        setJSON(K.salePrefix + id, rec);
+        renderAll();
+        flashMsg(t('voice_photo_saved'));
+        /* 🏷️ 사진 속 목걸이 번호표를 상품명으로 */
+        vReadTag(url).then(function (o) {
+          var tag = vCleanTag(o && o.tag);
+          var nm = String((o && o.name) || '').trim();
+          if (!tag && !nm) return;
+          var keepName = String(rec.item || '').replace(tag || '\u0000', '').trim();
+          var it = vMergeItem(id, tag, keepName || nm);
+          if (tag) flashMsg('🏷️ ' + it);
+        }).catch(function () {});
+      }).catch(function () { flashMsg(t('voice_photo_fail')); });
+    });
+    document.getElementById('photoCloseBtn').addEventListener('click', function () {
+      document.getElementById('photoModal').classList.remove('open');
+    });
+    document.getElementById('photoModal').addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'photoModal') document.getElementById('photoModal').classList.remove('open');
+    });
+    document.getElementById('photoDelBtn').addEventListener('click', function () {
+      var id = V.viewId;
+      if (!id) return;
+      var rec = getJSON(K.salePrefix + id, null);
+      if (rec) { delete rec.photo; setJSON(K.salePrefix + id, rec); }
+      document.getElementById('photoModal').classList.remove('open');
+      renderAll();
+      flashMsg(t('voice_photo_deleted'));
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { if (V.rec) vStopRec(); }
+      else if (V.on && !V.busy) vNextRec();
+    });
+    /* 폰·태블릿은 화면 공유 API가 없음 → 🖥️ 버튼은 PC 크롬에서만 보이게 */
+    document.getElementById('voiceScreenBtn').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+
+    document.getElementById('testClearBtn').addEventListener('click', testClear);
+    /* 이 컴퓨터(127.0.0.1 · localhost)와 🧪 테스트 모드에서만 열리는 시험용 손잡이 — 실제 배포 화면에는 없음 */
+    if (TEST || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+      window.__dsVoice = {
+        text: function (s) { vHandleText(String(s)); },
+        keyOk: function () { return vAIKeyGet().then(function (k) { return !!k; }, function () { return false; }); },
+        nextNo: function () { return vNextNo(); },
+        state: function () { return document.getElementById('voiceState').textContent; },
+        screen: function () { return V.screenOn; }
+      };
+    }
+
+    /* ── 새 버튼 · 잠금 화면 연결 ── */
     function gateWait(txt) {
       var pad = document.getElementById('pinPad');
       var dots = document.getElementById('pinDots');
@@ -8269,7 +9573,7 @@
       if (b) b.addEventListener('click', function () { exportInput(); });
       b = document.getElementById('syncInfoBtn');
       if (b) b.addEventListener('click', function () {
-        var st = { boot: t('cloud_boot'), live: t('cloud_live'), save: t('cloud_save'), err: t('cloud_err'), local: t('cloud_local'), locked: t('cloud_locked') }[CL.state] || t('cloud_boot');
+        var st = { boot: t('cloud_boot'), live: t('cloud_live'), save: t('cloud_save'), err: t('cloud_err'), local: t('cloud_local'), locked: t('cloud_locked'), test: t('cloud_test') }[CL.state] || t('cloud_boot');
         var extra = CL.lastAt ? ' · ' + dsTime(CL.lastAt) : '';
         var rest = CL.on ? (' · ' + (CL.pending ? '↑' + CL.pending : '↑0')) : '';
         flashMsg(st + extra + rest);
@@ -8297,6 +9601,7 @@
     /* ── 시작 ─────────────────────────────────────────── */
     function dsBoot() {
       wireDs();
+      if (TEST) { testBoot(); return; }
       setCloud('boot');
       /* 홈 화면 바로가기(?tab=cust 등)로 열면 그 탭부터 */
       try {
@@ -8314,6 +9619,70 @@
     }
 
 
+    function testBoot() {
+      var bar = document.getElementById('testBar');
+      if (bar) bar.hidden = false;
+      hideGate();
+      try { gateReady(); } catch (e) {}
+      setCloud('test');
+      testSeed();
+      renderAll();
+      /* 공용 OpenAI 키만 읽기 — shops/dream-sales/** 는 한 번도 건드리지 않음 */
+      Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+      ]).then(function (m) {
+        var appMod = m[0], authMod = m[1], fsMod = m[2];
+        var app = (appMod.getApps && appMod.getApps().length) ? appMod.getApp() : appMod.initializeApp(FB_CONF);
+        CL.fs = fsMod;
+        CL.db = fsMod.getFirestore(app);
+        var auth = authMod.getAuth(app);
+        return (auth.currentUser ? Promise.resolve(auth.currentUser) : authMod.signInAnonymously(auth)).then(function () {
+          return fsMod.getDoc(fsMod.doc(CL.db, 'shops', 'common', 'config', 'openai'));
+        });
+      }).then(function (d) {
+        var o = (d && d.exists && d.exists()) ? (d.data() || {}) : {};
+        var k = String(o.apiKey || o.key || o.value || '').trim();
+        if (k) CL.aiKey = k;
+      }).catch(function () {});
+    }
+
+    /* 테스트 모래상자 초기 자료 (1~5번) — 실제 장부에는 영향 없음 */
+    function testSeed() {
+      if (getJSON(K.saleIds, []).length) return;
+      [
+        { no: '1', tt: '테스트1', amount: 8000 },
+        { no: '2', tt: '테스트2', amount: 12000, item: 'A012' },
+        { no: '3', tt: '테스트3', amount: 15000 },
+        { no: '4', tt: '테스트4', amount: 9000 },
+        { no: '5', tt: '테스트5', amount: 20000 }
+      ].forEach(function (r) {
+        r.fb = '';
+        r.seller = 's1';
+        r.date = todayStr();
+        dsCommitSale(r);
+      });
+    }
+
+    /* 🧹 테스트 비우기 — ds_test_* 만 지우고 다시 1~5번 샘플로 */
+    function testClear() {
+      try {
+        var drop = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf(TEST_P) === 0) drop.push(k);
+        }
+        drop.forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) {}
+      archiveRec = null;
+      viewDate = null;
+      period = 'day';
+      testSeed();
+      renderAll();
+      flashMsg(t('test_cleared'));
+    }
+
     /* ── 전체 그리기 ────────────────────────────── */
     function renderAll() {
       document.getElementById('periodSel').value = period;
@@ -8321,6 +9690,8 @@
       document.getElementById('periodNote').textContent = pa.n + t('unit_row') + ' · ' + num(pa.sum) + t('won');
       /* 마감 기록을 보는 중에는 입력칸을 숨겨 과거 기록을 망가짐없게 */
       document.getElementById('entryCard').style.display = archiveRec ? 'none' : '';
+      var vCard = document.getElementById('voiceCard');
+      if (vCard) vCard.style.display = archiveRec ? 'none' : '';
       renderDaylog();
       renderDayclose();
       renderDay();
