@@ -10006,8 +10006,8 @@
        ══════════════════════════════════════════════════════════════════ */
     var Q = { tt: '', fb: '', chat: [], seq: 0, busy: false, timer: 0 };
     var V_QUICK_PRICES = [
-      { v: 5000, l: '5천' }, { v: 8000, l: '8천' }, { v: 10000, l: '1만' },
-      { v: 12000, l: '1.2만' }, { v: 15000, l: '1.5만' }, { v: 20000, l: '2만' }
+      { v: 5000, l: '5천', t: '5พัน' }, { v: 8000, l: '8천', t: '8พัน' }, { v: 10000, l: '1만', t: '1หมื่น' },
+      { v: 12000, l: '1.2만', t: '1.2หมื่น' }, { v: 15000, l: '1.5만', t: '1.5หมื่น' }, { v: 20000, l: '2만', t: '2หมื่น' }
     ];
     /* 손님 버튼 목록 — ① 채팅에서 들어온 순서 ② 오늘 산 손님 ③ 많이 산 단골 (최대 10) */
     function vQuickNames() {
@@ -10110,7 +10110,7 @@
           b.type = 'button';
           b.className = 'vc-pb' + (Q.tt ? ' armed' : '');
           var lb = document.createElement('b');
-          lb.textContent = p.l;
+          lb.textContent = (LANG === 'th') ? p.t : p.l;
           var am = document.createElement('i');
           am.textContent = num(p.v);
           b.appendChild(lb);
@@ -10586,6 +10586,10 @@
       archiveRec = null;
       viewDate = null;
       period = 'day';
+      Q.chat = [];
+      Q.seq = 0;
+      Q.tt = '';
+      Q.fb = '';
       testSeed();
       renderAll();
       flashMsg(t('test_cleared'));
