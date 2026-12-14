@@ -12208,6 +12208,9 @@
         return;
       }
       if (VC_POP.open) { vPopPaint(); return; }
+      /* 시험 경로(?test=1&cftest=1)에서 💬 큰 채팅창을 보는 중이면 정산 팝업으로 덮지 않는다
+         — 시험용 공유 목록(지난 시험 손님)이 채팅 화면을 가려 '채팅이 안 보인다'로 보이던 문제 */
+      if (CF_TEST && BC.open) { VC_POP.lastSig = sig; return; }
       if (!sig || sig === VC_POP.hideSig || sig === VC_POP.lastSig) { VC_POP.lastSig = sig; return; }
       VC_POP.lastSig = sig;
       vPopOpen();
