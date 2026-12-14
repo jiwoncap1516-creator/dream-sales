@@ -95,7 +95,7 @@ async function decrypt(pin){
   const key=await crypto.subtle.deriveKey(
     {name:'PBKDF2',salt:b64(d.salt),iterations:d.it,hash:'SHA-256'},
     base,{name:'AES-GCM',length:256},false,['decrypt']);
-  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},key,b64(d.ct));
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv),additionalData:new TextEncoder().encode('disp1')},key,b64(d.ct));
   return new TextDecoder().decode(plain);
 }
 async function open(pin,remember){
