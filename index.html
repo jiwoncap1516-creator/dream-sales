@@ -1528,7 +1528,150 @@
     .vb-raw { font-size: 10.5px; color: var(--sub); line-height: 1.3; word-break: break-all; }
     .vb-acts { display: flex; gap: 6px; }
     .vb-acts[hidden] { display: none; }
-    .vb-acts .btn { flex: 1 1 0; font-size: 11px; }
+    .vb-acts .btn { flex: 1 1 0; font-size: 12.5px; padding: 9px 8px; font-weight: 800; }
+
+    /* ── 👆 두 번 눌러 등록 (손님 · 가격 큰 버튼) ────────── */
+    .vc-quick { display: flex; flex-direction: column; gap: 6px; }
+    .vc-qhead { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .vc-qtitle {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--sub);
+      letter-spacing: -0.2px;
+    }
+    .vc-qacts { display: flex; align-items: center; gap: 4px; }
+    .vc-qnote { font-size: 9.5px; font-weight: 700; color: var(--sub); opacity: 0.8; }
+    .vc-mini {
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1;
+      padding: 5px 8px;
+      border-radius: 99px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-mini[hidden] { display: none; }
+    .vc-mini:active { transform: scale(0.97); }
+    .vc-mini.on { background: var(--accent-soft); border-color: var(--accent); }
+    .vc-nick {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .vc-nick:empty { display: none; }
+    .vc-nbwrap { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
+    .vc-nbwrap .vc-nb { flex: 1 1 auto; min-width: 0; }
+    .vc-x {
+      flex: 0 0 26px;
+      width: 26px;
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--sub);
+      border-radius: 9px;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-x:active { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .vc-nbrow { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; }
+    .vc-nbcol { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .vc-th {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--head);
+    }
+    .vc-nb {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 1px;
+      min-height: 44px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-nb b {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+    .vc-nb i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--sub); }
+    .vc-nb.chat { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); }
+    .vc-nb.chat i { color: var(--accent); }
+    .vc-nb.on { background: var(--accent-soft); border-color: var(--accent); }
+    .vc-nb.on b { color: var(--accent); }
+    .vc-nb.done { opacity: 0.55; border-style: dashed; }
+    .vc-nb.done i { color: var(--accent); }
+    .vc-nb:active { transform: scale(0.985); }
+    .vc-price { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .vc-pb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-height: 46px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-pb b { font-size: 16px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; }
+    .vc-pb i { font-style: normal; font-size: 9px; font-weight: 700; color: var(--sub); }
+    .vc-pb.armed { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .vc-pb:active { background: var(--accent-soft); border-color: var(--accent); }
+    .vc-qstate {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--sub);
+      text-align: center;
+      line-height: 1.3;
+      min-height: 13px;
+    }
+    .vc-qstate.arm { color: var(--accent); }
+    .vc-qundo {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+    }
+    .vc-qundo[hidden] { display: none; }
+    .vc-qundo:active { filter: brightness(0.96); }
     #voiceVideo {
       position: fixed;
       left: -9999px;
@@ -2534,6 +2677,25 @@
               <button type="button" class="btn" id="voiceEditBtn" data-i18n="voice_edit">✏️ 수정</button>
             </div>
           </div>
+          <!-- 👆 두 번 눌러 등록 — 손님 큰 버튼 → 가격 큰 버튼 -->
+          <div class="vc-quick" id="voiceQuick">
+            <button type="button" class="vc-qundo" id="voiceQuickUndo" hidden data-i18n="voice_quick_undo">↩️ 방금 취소</button>
+            <div class="vc-qhead">
+              <span class="vc-qtitle" data-i18n="voice_nick_title">손님 (누구)</span>
+              <span class="vc-qacts">
+                <button type="button" class="vc-mini" id="voiceQuickSelX" hidden data-i18n="voice_sel_x">선택 해제</button>
+                <button type="button" class="vc-mini" id="voiceChatBtn" hidden data-i18n="voice_chat_read">🔄 채팅 읽기</button>
+                <button type="button" class="vc-mini" id="voiceQuickClear" hidden data-i18n="voice_list_clear">목록 지우기</button>
+              </span>
+            </div>
+            <div class="vc-nick" id="voiceNickGrid"></div>
+            <div class="vc-qhead">
+              <span class="vc-qtitle" data-i18n="voice_price_title">가격</span>
+              <span class="vc-qacts"><span class="vc-qnote" data-i18n="voice_quick_note">손님 → 가격 순서로 누르면 등록</span></span>
+            </div>
+            <div class="vc-price" id="voicePriceGrid"></div>
+            <div class="vc-qstate" id="voiceQuickState"></div>
+          </div>
         </div>
         <input type="file" id="voiceAttachInput" accept="image/*" hidden />
         <video id="voiceVideo" muted playsinline></video>
@@ -2996,7 +3158,26 @@
         voice_transcribing: '받아 적는 중…',
         voice_parsing: '나누는 중…',
         voice_fill: '칸에 채웠어요 · 확인하고 ＋등록',
-        voice_undo: '↩️ 취소',
+        voice_undo: '↩️ 방금 취소',
+        voice_undo_none: '취소할 등록이 없어요',
+        voice_quick_undo: '↩️ 방금 취소',
+        voice_nick_title: '손님 (누구)',
+        voice_price_title: '가격',
+        voice_chat_read: '🔄 채팅 읽기',
+        voice_chat_none: '채팅에서 새로 살 사람이 안 보여요',
+        voice_chat_need_screen: 'PC에서 🖥️ 화면을 먼저 연결해 주세요',
+        voice_list_clear: '목록 지우기',
+        voice_sel_x: '선택 해제',
+        voice_quick_note: '손님 → 가격 순서로 누르면 등록',
+        voice_quick_hint: '손님을 고르고 가격을 누르면 바로 등록',
+        voice_quick_ready: '{name} 선택 · 가격 버튼을 누르세요',
+        voice_quick_need_nick: '손님을 먼저 골라 주세요',
+        voice_quick_need_price: '가격을 먼저 골라 주세요',
+        voice_quick_today: '오늘 산 손님',
+        voice_quick_regular: '단골',
+        voice_quick_want: '저요',
+        voice_quick_done: '등록됨',
+        voice_skip: '건너뛰기',
         voice_edit: '✏️ 수정',
         voice_undone: '등록을 취소했어요',
         voice_deleted: '{no}번 삭제 완료',
@@ -3305,7 +3486,26 @@
         voice_transcribing: 'กำลังถอดเสียง…',
         voice_parsing: 'กำลังแยกข้อมูล…',
         voice_fill: 'ใส่ในช่องแล้ว · ตรวจแล้วกด ＋บันทึก',
-        voice_undo: '↩️ ยกเลิก',
+        voice_undo: '↩️ ยกเลิกเมื่อกี้',
+        voice_undo_none: 'ไม่มีรายการให้ยกเลิก',
+        voice_quick_undo: '↩️ ยกเลิกเมื่อกี้',
+        voice_nick_title: 'ลูกค้า (ใคร)',
+        voice_price_title: 'ราคา',
+        voice_chat_read: '🔄 อ่านแชท',
+        voice_chat_none: 'ยังไม่เห็นคนซื้อใหม่ในแชท',
+        voice_chat_need_screen: 'เชื่อมต่อหน้าจอ 🖥️ บน PC ก่อน',
+        voice_list_clear: 'ล้างรายการ',
+        voice_sel_x: 'ยกเลิกที่เลือก',
+        voice_quick_note: 'กดชื่อ → ราคา เพื่อบันทึก',
+        voice_quick_hint: 'เลือกชื่อแล้วกดราคา = บันทึกทันที',
+        voice_quick_ready: 'เลือก {name} · กดปุ่มราคา',
+        voice_quick_need_nick: 'เลือกชื่อลูกค้าก่อน',
+        voice_quick_need_price: 'เลือกราคาก่อน',
+        voice_quick_today: 'ซื้อวันนี้',
+        voice_quick_regular: 'ลูกค้าประจำ',
+        voice_quick_want: 'เอา',
+        voice_quick_done: 'บันทึกแล้ว',
+        voice_skip: 'ข้าม',
         voice_edit: '✏️ แก้ไข',
         voice_undone: 'ยกเลิกการบันทึกแล้ว',
         voice_deleted: 'ลบเบอร์ {no} แล้ว',
@@ -9044,24 +9244,73 @@
       Object.keys(map).forEach(function (tt) { add(tt, ''); });
       return out.slice(0, 140);
     }
+    /* 앞 호칭 떼기 — "พี่นานา" · "피 나나" · "P'Nana" · "Khun Nana" → "นานา" · "나나" · "Nana"
+       손님 목록에는 호칭 없이 저장되므로 매칭할 때만 뗀 버전으로도 대 본다 (등록되는 이름은 들린 그대로) */
+    var V_HONOR = ['คุณครู', 'พี่', 'คุณ', 'น้อง', 'ป้า', 'ลุง', 'น้า', 'Khun', 'khun', 'P\'', 'P’', '피', '쿤', '언니', '오빠', '누나', '형', '님'];
+    function vHonorStrip(s) {
+      var x = String(s == null ? '' : s).trim(), guard = 0;
+      while (x && guard++ < 3) {
+        var hit = '';
+        for (var i = 0; i < V_HONOR.length; i++) {
+          var h = V_HONOR[i];
+          if (x.length > h.length + 1 && x.slice(0, h.length).toLowerCase() === h.toLowerCase()) { hit = h; break; }
+        }
+        if (!hit) break;
+        x = x.slice(hit.length).replace(/^[\s'’._\-]+/, '');
+      }
+      return x;
+    }
+    /* 한글 → 로마자 (닉네임이 한글·영어로 섞여 있을 때만 쓴다: "나나" ↔ "Nana") */
+    var V_RO_INIT = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+    var V_RO_MED = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+    var V_RO_FIN = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'l', 'l', 'l', 'l', 'l', 'l', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+    function vRom(s) {
+      var x = String(s == null ? '' : s), out = '';
+      for (var i = 0; i < x.length; i++) {
+        var c = x.charCodeAt(i);
+        if (c >= 0xAC00 && c <= 0xD7A3) {
+          var n = c - 0xAC00;
+          out += V_RO_INIT[Math.floor(n / 588)] + V_RO_MED[Math.floor((n % 588) / 28)] + V_RO_FIN[n % 28];
+        } else {
+          out += x.charAt(i).toLowerCase();
+        }
+      }
+      return out.replace(/[^a-z0-9]/g, '');
+    }
+    function vNameScore(n, cn) {
+      if (!n || !cn) return 0;
+      if (cn === n) return 100;
+      if (cn.length >= 2 && cn.indexOf(n) >= 0) return 80 - Math.min(20, cn.length - n.length);
+      if (n.length >= 2 && n.indexOf(cn) >= 0) return 78 - Math.min(20, n.length - cn.length);
+      var d = vLev(n, cn);
+      if (d <= 1) return 60;
+      if (d <= 2 && Math.min(n.length, cn.length) >= 4) return 40;
+      /* 글자가 다를 때(한글 ↔ 로마자)만: "나나" ↔ "Nana" 처럼 읽는 소리가 같을 때 */
+      var rn = vRom(n);
+      if (rn.length >= 3 && rn === vRom(cn)) return 95;
+      return 0;
+    }
+    /* 이름 비교용 형태들 — 들린 그대로 + 호칭을 뗀 것 */
+    function vNameForms(s) {
+      var out = [], raw = String(s == null ? '' : s).trim();
+      [raw, vHonorStrip(raw)].forEach(function (v) {
+        var n = vNorm(v);
+        if (n && n.length >= 2 && out.indexOf(n) < 0) out.push(n);
+      });
+      return out;
+    }
     function vMatch(name) {
-      var n = vNorm(name);
-      if (!n || n.length < 2) return null;
+      var forms = vNameForms(name);
+      if (!forms.length) return null;
       var best = null, bs = 0;
       vCandidates().forEach(function (c) {
         [c.tt, c.fb].forEach(function (v) {
-          var cn = vNorm(v);
-          if (!cn) return;
-          var s = 0;
-          if (cn === n) s = 100;
-          else if (cn.length >= 2 && cn.indexOf(n) >= 0) s = 80 - Math.min(20, cn.length - n.length);
-          else if (n.indexOf(cn) >= 0) s = 78 - Math.min(20, n.length - cn.length);
-          else {
-            var d = vLev(n, cn);
-            if (d <= 1) s = 60;
-            else if (d <= 2 && Math.min(n.length, cn.length) >= 4) s = 40;
-          }
-          if (s > bs) { bs = s; best = c; }
+          vNameForms(v).forEach(function (cn) {
+            forms.forEach(function (n) {
+              var s = vNameScore(n, cn);
+              if (s > bs) { bs = s; best = c; }
+            });
+          });
         });
       });
       return bs >= 40 ? best : null;
@@ -9233,8 +9482,8 @@
     /* ── 받아쓰기 (Whisper) ───────────────────────── */
     /* Whisper 프롬프트 — 고른 인식 언어에 맞춰 준다 (자동이면 한/태 균형) */
     function vSTTPrompt() {
-      var ko = '라이브 방송 정산. 번호, 손님 이름, 가격. 예: 15번 나미 팔천원. 8,000원 나미 끝';
-      var th = 'ไลฟ์ขายเสื้อผ้าแวินเทจ. เลขสินค้า, ชื่อลูกค้า, ราคา. ตัวอย่าง: เบอร์ 15 พี่นานา แปดพันบาท. 8,000 นะคะ พี่นานาได้นะคะ แคปเจอร์ค่ะ';
+      var ko = '라이브 방송 정산. 번호, 손님 이름, 가격. 번호 없이 이름과 가격만. 예: 15번 나미 팔천원. 나미 0.8. 미영 1.5. 칼하트 영점팔 나나. 8,000원 나미 끝';
+      var th = 'ไลฟ์ขายเสื้อผ้าแวินเทจ. เลขสินค้า, ชื่อลูกค้า, ราคา. ตัวอย่าง: เบอร์ 15 พี่นานา แปดพันบาท. พี่นานา 8000. 8,000 นะคะ พี่นานาได้นะคะ แคปเจอร์ค่ะ';
       if (VLANG === 'th') return th;
       if (VLANG === 'ko') return ko;
       return ko + ' / ' + th;
@@ -9311,9 +9560,59 @@
       if (m) { var n = vThaiNum(m[1]); if (n > 0 && n < 1000) return String(n); }
       return '';
     }
-    /* 가격: บาท/원 이 붙은 것 → 큰 단위(พัน·หมื่น)가 든 숫자말 → 숫자 3~6자리 */
+    /* ── 가격 읽기 도우미 ─────────────────────────────
+       · 소수점은 만원 단위: "0.8"·"영점팔"→8000 · "1.5"·"일점오"→15000 · "2.5"→25000
+       · 번호(번/베르/เบอร์) 뒤 숫자는 가격이 아니다 — 먼저 떼어 낸다 ("15번 나미" → 가격 없음)
+       · 이름 뒤 번호 없이 작은 정수만 오면 천원 단위: "나미 8"→8000, "나미 15"→15000 */
+    var V_KO_DIG = { '영': 0, '공': 0, '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9 };
+    function vKoNum(str) {
+      var x = String(str == null ? '' : str), cur = 0, pend = 0, hit = false;
+      for (var i = 0; i < x.length; i++) {
+        var ch = x.charAt(i), d = V_KO_DIG[ch];
+        if (d != null) { pend = d; hit = true; continue; }
+        var mul = ch === '십' ? 10 : (ch === '백' ? 100 : (ch === '천' ? 1000 : (ch === '만' ? 10000 : 0)));
+        if (!mul) continue;
+        hit = true;
+        if (mul === 10000) cur = (cur + (pend || 1)) * 10000;
+        else cur += (pend || 1) * mul;
+        pend = 0;
+      }
+      return hit ? cur + pend : 0;
+    }
+    /* 번호로 쓰인 숫자를 문장에서 떼어 낸다 ("15번" · "번호 15" · "เบอร์ 15") */
+    function vNoStrip(s) {
+      return String(s == null ? '' : s)
+        .replace(/(\d{1,4})\s*(?:번째|번|베르|넘버|เบอร์|เบอ)/g, ' ')
+        .replace(/(?:번호|베르|넘버|เบอร์|เบอ)\s*[:#]?\s*[0-9๐-๙]+/g, ' ');
+    }
+    /* 소수점 만원 단위만 읽는다 (0.8 · 영점팔 · 0점8) — 0.8 은 8,000원 */
+    function vDecimalPrice(s) {
+      var x = String(s == null ? '' : s).replace(/,/g, '');
+      var m = /(\d{1,2})\s*[.]\s*(\d{1,2})(?![0-9])/.exec(x);
+      if (m) {
+        var p = parseFloat(m[1] + '.' + m[2]);
+        if (p > 0 && p < 100) return Math.round(p * 10000);
+      }
+      m = /(\d)\s*점\s*(\d{1,2})/.exec(x);
+      if (m) {
+        var q = parseFloat(m[1] + '.' + m[2]);
+        if (q > 0 && q < 100) return Math.round(q * 10000);
+      }
+      m = /([영공일이삼사오육칠팔구])\s*점\s*([영공일이삼사오육칠팔구])/.exec(x);
+      if (m) {
+        var w = parseFloat(V_KO_DIG[m[1]] + '.' + V_KO_DIG[m[2]]);
+        if (w > 0 && w < 100) return Math.round(w * 10000);
+      }
+      return 0;
+    }
+    /* 가격: 소수점 만원 → บาท/원 이 붙은 것 → 큰 단위(พัน·หมื่น) 숫자말 → 한국어 숫자말
+       → "8천"·"1만" → 숫자 3~6자리 → 번호 없는 작은 정수(1~999, ×1000) */
     function vPickPrice(raw) {
-      var s = String(raw || '').replace(/,/g, '');
+      var s0 = String(raw || '');
+      var dec = vDecimalPrice(s0);
+      if (dec) return dec;
+      var s = s0.replace(/,/g, '');
+      var s2 = vNoStrip(s);
       var best = 0, mm;
       V_TH_RUN.lastIndex = 0;
       while ((mm = V_TH_RUN.exec(s))) {
@@ -9325,10 +9624,28 @@
         if ((money || scale) && v > best) best = v;
       }
       if (best) return best;
-      var md = /(\d{2,7})\s*(?:원|บาท|วอน)/.exec(s);
+      var md = /(\d{2,7})\s*(?:원|บาท|วอน)/.exec(s2);
       if (md) return parseInt(md[1], 10);
-      var m3 = /(\d{3,6})/.exec(s);
-      return m3 ? parseInt(m3[1], 10) : 0;
+      /* 한국어 숫자말 — 팔천 · 만오천 · 천오백 · 팔천원 */
+      var toks = s2.split(/[\s.!?…·,"'()\[\]{}~\/+]+/);
+      for (var i = 0; i < toks.length; i++) {
+        var tk = String(toks[i] || '').replace(/(?:원|짜리|입니다|이에요|이요|요)$/g, '');
+        if (!/^[영공일이삼사오육칠팔구십백천만]+$/.test(tk)) continue;
+        if (!/[십백천만]/.test(tk)) continue;
+        var kv = vKoNum(tk);
+        if (kv >= 500 && kv > best) best = kv;
+      }
+      if (best) return best;
+      var mk = /(\d{1,3})\s*(천|만)/.exec(s2);
+      if (mk) return parseInt(mk[1], 10) * (mk[2] === '만' ? 10000 : 1000);
+      var m3 = /(\d{3,6})/.exec(s2);
+      if (m3) return parseInt(m3[1], 10);
+      var m4 = /(\d{1,3})(?!\d)/.exec(s2);
+      if (m4) {
+        var n4 = parseInt(m4[1], 10);
+        if (n4 >= 1 && n4 <= 999) return n4 * 1000;
+      }
+      return 0;
     }
     /* 태국어 문장에서 손님 이름 — 어미·가격·번호·마침말은 뺀다 ("พี่นานาได้นะคะ" → "พี่นานา") */
     function vThaiName(s) {
@@ -9364,12 +9681,20 @@
         '판매자가 말한 한 문장에서 할 일(action), 상품번호(no), 손님 이름(name), 가격(price), 상품명(item)을 뽑는다.',
         '- action: 번호와 함께 "삭제", "취소", "지워", "ลบ", "ยกเลิก", "เอาออก" 이 오면 "delete". 그 밖에는 "add".',
         '- no: "15번", "번호 15", "เบอร์ 15", "เบอร์สิบห้า" → "15". 숫자만. 번호를 안 불렀으면 "". (태국어는 เบอร์ 뒤에 숫자가 온다)',
-        '- name: 손님이 부른 사람 이름·아이디. 손님 목록에 없어도 들린 대로 적는다. "พี่", "น้อง" 같은 호칭은 이름의 일부이므로 붙여 둔다("พี่นานา").',
+        '- name: 손님이 불린 사람 이름·아이디. 번호 없이 "이름 가격"만 불러도 이름은 반드시 채운다. 손님 목록에 없어도 들린 대로 적는다. "พี่", "น้อง", "피", "쿤" 같은 호칭은 이름의 일부이므로 붙여 둔다("พี่นานา", "피 나나").',
         '- name 에는 절대 넣지 않는다: "ได้นะคะ", "ได้นะครับ", "ได้ค่ะ", "ได้ครับ", "นะคะ", "นะครับ", "ค่ะ", "ครับ", "นะ", "แคปเจอร์", "แคป", "จบ", "เสร็จ", "ต่อไป", "끝", "다음", "캡처", "완료".',
         '  예: "พี่นานาได้นะคะ" → name "พี่นานา" / "8,000 นะคะ" → 가격 8000 뿐, 이름 없음.',
-        '- price: "팔천원"→8000, "8천"→8000, "만오천원"→15000, "8,000"→8000, "แปดพัน"→8000, "หนึ่งหมื่น"→10000, "แปดพันห้าร้อย"→8500, "สองหมื่นห้าพัน"→25000, "ห้าร้อย"→500. 없으면 0.',
+        '- price: 소수점은 만원 단위다. "0.8"·"영점팔"→8000, "0.5"·"영점오"→5000, "1.2"·"일점이"→12000, "1.5"·"일점오"→15000, "2.5"→25000. price 는 항상 원 단위 정수로 적는다(0.8 을 그대로 적지 않는다).',
+        '- price: 이름 뒤에 번호 없이 작은 정수만 오면 천원 단위다. "나미 8"→8000, "나미 15"→15000. 단 "15번"·"เบอร์ 15"처럼 번·เบอร์ 가 붙은 숫자는 번호(no)이고 가격이 아니다.',
+        '- price: "팔천원"→8000, "8천"→8000, "만오천"→15000, "8,000"→8000, "แปดพัน"→8000, "หนึ่งหมื่น"→10000, "แปดพันห้าร้อย"→8500, "สองหมื่นห้าพัน"→25000, "ห้าร้อย"→500. 없으면 0.',
         '- item: 옷 상품명만(예: "칼하트 맨투맨", "폴로 니트"). 사람 이름은 상품명이 아니다. 없으면 "".',
         '마침말("끝", "다음", "캡처", "완료", "จบ", "เสร็จ", "แคป", "แคปเจอร์", "ต่อไป")은 값이 아니니 무시한다.',
+        '예) "나미 8000" → {"action":"add","no":"","name":"나미","price":8000,"item":""}',
+        '예) "나미 0.8" → {"action":"add","no":"","name":"나미","price":8000,"item":""}',
+        '예) "15번 미영 1.5" → {"action":"add","no":"15","name":"미영","price":15000,"item":""}',
+        '예) "8000 나나" → {"action":"add","no":"","name":"나나","price":8000,"item":""}',
+        '예) "칼하트 영점팔 나나" → {"action":"add","no":"","name":"나나","price":8000,"item":"칼하트"}',
+        '예) "พี่นานา 8000" → {"action":"add","no":"","name":"พี่นานา","price":8000,"item":""}',
         '예) "8,000 นะคะ. พี่นานาได้นะคะ แคปเจอร์ค่ะ." → {"action":"add","no":"","name":"พี่นานา","price":8000,"item":""}',
         '예) "เบอร์ 15 พี่นานา แปดพันบาท" → {"action":"add","no":"15","name":"พี่นานา","price":8000,"item":""}',
         '예) "ลบเบอร์ 15" → {"action":"delete","no":"15","name":"","price":0,"item":""}',
@@ -9379,15 +9704,17 @@
       vAIChat([
         { role: 'system', content: sys },
         { role: 'user', content: '손님 목록(틱톡ID | 페북ID):\n' + (cands || '(없음)') + '\n\n말한 내용: ' + raw }
-      ], 260).then(function (out) {
+      ], 300).then(function (out) {
         out = out || {};
         var no = String(out.no || '').replace(/[^0-9]/g, '').slice(0, 6);
         var name = vCleanName(out.name);
-        var price = parseInt(String(out.price || '').replace(/[^0-9]/g, ''), 10) || 0;
+        var price = vAIPrice(out.price);
         var item = String(out.item || '').trim();
-        /* AI 가 놓친 것·AI 가 없을 때도 태국어는 여기서 읽어 낸다 */
+        /* AI 가 놓친 것·AI 가 없을 때도 태국어·한국어 숫자는 여기서 읽어 낸다 */
         if (!no) no = vPickNo(raw);
-        if (price > 0 && price < 1000) price = price * 1000;
+        /* 소수점으로 말한 가격(0.8 · 영점팔 · 1.5)은 결정적으로 다시 계산해 AI 의 실수를 덮는다 */
+        var dec = vDecimalPrice(raw);
+        if (dec) price = dec;
         if (!price) price = vPickPrice(raw);
         if (!name && /[\u0E00-\u0E7F]/.test(raw)) name = vThaiName(raw);
         vApply(raw, no, name, price, String(out.action || '').toLowerCase(), item);
@@ -9413,6 +9740,19 @@
         if (n2 !== n) { n = n2; dirty = true; }
       }
       return /^[\d,]*$/.test(n) ? '' : n;
+    }
+    /* AI 가 준 price 를 원 단위 정수로 — 소수점은 만원 단위(0.8→8000), 1000 미만 정수는 천원 단위(8→8000) */
+    function vAIPrice(p) {
+      var s = String(p == null ? '' : p).replace(/[^0-9.]/g, '');
+      if (!s) return 0;
+      var n = parseFloat(s);
+      if (!isFinite(n) || n <= 0) return 0;
+      if (s.indexOf('.') >= 0) {
+        if (n < 100) return Math.round(n * 10000);
+        return Math.round(n);
+      }
+      n = Math.round(n);
+      return (n < 1000) ? n * 1000 : n;
     }
     function vFillEntry(f) {
       if (!f) return;
@@ -9445,7 +9785,8 @@
         tt: m ? (m.tt || '') : (name || ''),
         fb: m ? (m.fb || '') : '',
         amount: price || 0,
-        item: item || ''
+        item: item || '',
+        spoken: name || ''
       };
       vFillEntry(fields);
       var ready = price > 0 && (!!fields.tt || !!fields.no);
@@ -9520,16 +9861,18 @@
       vBanner('ok', title, raw, true);
       vState(title + (captured ? ' · 📸' : ''), '');
       flashMsg(title);
-      /* 🏷️ 화면·사진에서 목걸이 번호표를 읽어 상품명으로 붙임 */
+      /* 🏷️ 화면·사진에서 목걸이 번호표·틱톡 닉네임을 읽어 붙임 */
       if (captured && photo) {
-        vReadTag(photo).then(function (o) {
+        vReadTag(photo, fields.spoken || fields.tt).then(function (o) {
           var tag = vCleanTag(o && o.tag);
           var nm = String((o && o.name) || '').trim();
-          if (!tag && !nm) return;
-          vMergeItem(id, tag, fields.item || nm);
+          var nick = vMergeNick(id, o && o.nick, fields.spoken || fields.tt);
+          if (!tag && !nm && !nick) return;
+          if (tag || nm) vMergeItem(id, tag, fields.item || nm);
           var full = (tag ? tag + ' ' : '') + String(fields.item || nm || '').trim();
-          vBanner('ok', title + (full ? ' · 🏷️ ' + full : ''), raw, true);
-          flashMsg('🏷️ ' + full);
+          var line = title + (full ? ' · 🏷️ ' + full : '') + (nick ? ' · 👤 ' + nick : '');
+          vBanner('ok', line, raw, true);
+          flashMsg(nick && !full ? '👤 ' + nick : (full ? '🏷️ ' + full : line));
         }).catch(function () {});
       }
       /* 한 건 끝 — 켜 둔 마이크는 다음 옷 멘트를 위해 계속 듣기 */
@@ -9557,9 +9900,13 @@
       if (V.screen) { try { V.screen.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
       V.screen = null;
       V.screenOn = false;
+      vChatTimerOff();
+      Q.chat = [];
+      Q.seq = 0;
       var v = document.getElementById('voiceVideo');
       if (v) { try { v.srcObject = null; } catch (e) {} }
       vPaintScreen(false);
+      vQuickRender();
     }
     function vScreenToggle() {
       if (V.screenOn) { vScreenStop(); return; }
@@ -9581,6 +9928,10 @@
         });
         vPaintScreen(true);
         flashMsg(t('voice_screen_ready'));
+        vQuickRender();
+        /* 5초마다 채팅을 읽어 "저요"·가격을 쓴 손님을 들어온 순서대로 올리고 그 순간을 캐처 */
+        vChatTimerOn();
+        setTimeout(function () { if (V.screenOn) vChatRead(); }, 1200);
       }).catch(function (err) {
         if (err && err.name === 'NotAllowedError') flashMsg(t('voice_screen_cancel'));
       });
@@ -9590,21 +9941,46 @@
       var v = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       return /^[A-Z]{0,2}\d{2,5}$/.test(v) ? v : '';
     }
-    function vReadTag(dataUrl) {
+    function vReadTag(dataUrl, spokenName) {
+      var spoken = String(spokenName || '').trim().slice(0, 40);
       var sys = [
         '너는 한국 빈티지 의류 라이브 방송 화면·사진을 읽는 도우미다.',
         '가장 먼저 옷 목 부분이나 옷걸이에 달린 목걸이 번호표(neck tag)를 찾아 읽는다. 보통 A012, A046, B105 처럼 영문 1~2자 + 숫자다.',
         '그다음 화면에 보이는 상품명(옷 이름)과 가격(원)을 읽는다.',
+        '마지막으로 틱톡 라이브 화면의 채팅·댓글·시청자 목록에 보이는 닉네임 중 판매자가 부른 이름과 같은 사람의 닉네임을 찾는다.',
+        '- nick: 판매자가 부른 이름이 "' + (spoken || '(없음)') + '" 이다. 화면에 이 이름과 같은 닉네임(한국어·영어·태국어 모두, พี่·คุณ·피·쿤 같은 호칭을 뗀 이름 포함)이 또렷이 보이면 화면에 적힌 그대로 적는다.',
+        '- 애매하거나 비슷한 이름밖에 없거나 이름이 안 보이면 nick 은 "". 절대 지어내지 않는다. 판매자가 부른 이름이 없으면 nick 은 "".',
         '보이지 않는 값은 비워 둔다(지어내지 않는다). JSON만 답한다.',
-        '{"tag":"","name":"","price":0}'
+        '{"tag":"","name":"","price":0,"nick":""}'
       ].join('\n');
       return vAIChat([
         { role: 'system', content: sys },
         { role: 'user', content: [
-          { type: 'text', text: '목걸이 번호표를 먼저 읽고, 보이면 상품명·가격도 같이 알려 줘.' },
+          { type: 'text', text: '목걸이 번호표를 먼저 읽고, 보이면 상품명·가격과 화면 채팅의 닉네임도 같이 알려 줘.' },
           { type: 'image_url', image_url: { url: dataUrl } }
         ] }
-      ], 160);
+      ], 200);
+    }
+    /* 🖥️ 화면에서 읽은 틱톡 닉네임 — 부른 이름과 같은 사람일 때만 tt 로 보탠다 (억지 추측 금지) */
+    function vMergeNick(id, nick, spoken) {
+      nick = String(nick || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!nick) return '';
+      var rec = getJSON(K.salePrefix + id, null);
+      if (!rec) return '';
+      var nn = vNorm(nick);
+      if (nn.length < 2) return '';
+      var sp = vNorm(spoken), sp2 = vNorm(vHonorStrip(spoken));
+      var same = (nn === sp || nn === sp2 || (!!sp && nn.indexOf(sp) >= 0) || (!!sp && sp.indexOf(nn) >= 0));
+      if (!same && sp && Math.min(nn.length, sp.length) >= 4 && vLev(nn, sp) <= 1) same = true;
+      if (!same) return '';
+      var cur = vNorm(rec.tt);
+      /* 손님 목록에서 이미 맞춘 이름은 건드리지 않고, 부른 이름 그대로거나 비어 있을 때만 보탠다 */
+      if (cur && cur !== sp && cur !== sp2) return '';
+      if (cur === nn) return '';
+      rec.tt = nick;
+      setJSON(K.salePrefix + id, rec);
+      renderAll();
+      return nick;
     }
     function vMergeItem(id, tag, name) {
       var rec = getJSON(K.salePrefix + id, null);
@@ -9618,6 +9994,271 @@
       setJSON(K.salePrefix + id, rec);
       renderAll();
       return rec.item;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       👆 두 번 눌러 등록 — 손님(닉네임) 큰 버튼 + 가격 큰 버튼
+       · 🖥️ 화면을 연결해 두면 틱톡 채팅에서 지금 살 사람(가격·저요·CF·เอฟ)을 5초마다 읽어
+         "들어온 순서(1·2·3…)"대로 맨 위에 올리고, 그 순간 화면 스냅샷을 같이 저장한다
+       · 가격까지 있는 채팅 손님은 1번 눌러 바로 등록, 이름만 있으면 이름 → 가격 두 번
+       · 화면이 없으면 오늘 산 손님 + 단골 순으로 보여 준다 (새 손님을 등록하면 바로 반영)
+       · 등록할 때는 새로 찍지 않고 그 손님 버튼에 저장된 "감지 순간" 사진을 줄 사진으로 쓴다
+       ══════════════════════════════════════════════════════════════════ */
+    var Q = { tt: '', fb: '', chat: [], seq: 0, busy: false, timer: 0 };
+    var V_QUICK_PRICES = [
+      { v: 5000, l: '5천' }, { v: 8000, l: '8천' }, { v: 10000, l: '1만' },
+      { v: 12000, l: '1.2만' }, { v: 15000, l: '1.5만' }, { v: 20000, l: '2만' }
+    ];
+    /* 손님 버튼 목록 — ① 채팅에서 들어온 순서 ② 오늘 산 손님 ③ 많이 산 단골 (최대 10) */
+    function vQuickNames() {
+      var out = [], seen = {};
+      function add(tt, fb, price, tag, photo, seq, done) {
+        tt = String(tt || '').trim(); fb = String(fb || '').trim();
+        if (!tt && !fb) return;
+        var k = vNorm(tt || fb);
+        if (!k || seen[k]) return;
+        seen[k] = 1;
+        out.push({ tt: tt, fb: fb, price: price || 0, tag: tag || '', photo: photo || '', seq: seq || 0, done: !!done });
+      }
+      Q.chat.slice().sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); }).forEach(function (c) {
+        var m = vMatch(c.nick);
+        add(c.nick, (m && m.fb) || '', c.price, 'chat', c.photo, c.seq, c.done);
+      });
+      var d = todayStr(), all = getSales();
+      all.filter(function (x) { return (x.date || d) === d; }).slice().reverse().forEach(function (x) {
+        add(x.tt, x.fb, 0, 'today');
+      });
+      var cnt = {};
+      all.forEach(function (x) {
+        var k = vNorm(x.tt || x.fb);
+        if (!k) return;
+        if (!cnt[k]) cnt[k] = { n: 0, x: x };
+        cnt[k].n++;
+      });
+      Object.keys(cnt).sort(function (a, b) { return cnt[b].n - cnt[a].n; }).forEach(function (k) {
+        add(cnt[k].x.tt, cnt[k].x.fb, 0, 'regular');
+      });
+      return out.slice(0, 10);
+    }
+    /* ✕ 감지 손님 건너뛰기 — 등록하지 않고 목록에서 지운다 (다음 순위만 남는다) */
+    function vChatSkip(tt) {
+      var k = vNorm(tt);
+      if (!k) return;
+      Q.chat = Q.chat.filter(function (c) { return vNorm(c.nick) !== k; });
+      if (Q.tt && vNorm(Q.tt) === k) { Q.tt = ''; Q.fb = ''; }
+      vQuickRender();
+    }
+    function vQuickRender() {
+      var grid = document.getElementById('voiceNickGrid');
+      if (!grid) return;
+      var list = vQuickNames();
+      grid.textContent = '';
+      var sel = vNorm(Q.tt);
+      var nth = 0;
+      list.forEach(function (c) {
+        var on = !!sel && vNorm(c.tt) === sel;
+        /* 감지 손님은 ✕ 로 건너뛰기(등록 안 함) 버튼을 함께 둔다 — 버튼 안에 버튼은 안 되므로 한 줄 포장 */
+        var wrap = document.createElement('div');
+        wrap.className = 'vc-nbwrap' + (c.tag === 'chat' ? ' chat' : '');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vc-nb' + (on ? ' on' : '') + (c.done ? ' done' : '');
+        if (c.done) b.disabled = true;
+        var row = document.createElement('span');
+        row.className = 'vc-nbrow';
+        if (c.photo) {
+          var im = document.createElement('img');
+          im.className = 'vc-th';
+          im.src = c.photo;
+          im.alt = '';
+          row.appendChild(im);
+        }
+        var col = document.createElement('span');
+        col.className = 'vc-nbcol';
+        var nm = document.createElement('b');
+        if (c.tag === 'chat') nth++;
+        nm.textContent = (c.tag === 'chat' && !c.done ? nth + '. ' : '') + (c.tt || c.fb || '');
+        var sub = document.createElement('i');
+        sub.textContent = c.done ? '✓ ' + t('voice_quick_done')
+          : (c.price > 0 ? num(c.price) + t('won')
+            : (c.tag === 'chat' ? t('voice_quick_want') : (c.tag === 'today' ? t('voice_quick_today') : t('voice_quick_regular'))));
+        col.appendChild(nm);
+        col.appendChild(sub);
+        row.appendChild(col);
+        b.appendChild(row);
+        b.addEventListener('click', function () { vQuickChoose(c.tt, c.fb, c.price, c.photo); });
+        wrap.appendChild(b);
+        if (c.tag === 'chat') {
+          var x = document.createElement('button');
+          x.type = 'button';
+          x.className = 'vc-x';
+          x.textContent = '✕';
+          x.setAttribute('aria-label', t('voice_skip'));
+          x.addEventListener('click', function (e) {
+            e.stopPropagation();
+            vChatSkip(c.tt);
+          });
+          wrap.appendChild(x);
+        }
+        grid.appendChild(wrap);
+      });
+      var pg = document.getElementById('voicePriceGrid');
+      if (pg) {
+        pg.textContent = '';
+        V_QUICK_PRICES.forEach(function (p) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'vc-pb' + (Q.tt ? ' armed' : '');
+          var lb = document.createElement('b');
+          lb.textContent = p.l;
+          var am = document.createElement('i');
+          am.textContent = num(p.v);
+          b.appendChild(lb);
+          b.appendChild(am);
+          b.addEventListener('click', function () { vQuickPrice(p.v); });
+          pg.appendChild(b);
+        });
+      }
+      var st = document.getElementById('voiceQuickState');
+      if (st) {
+        st.textContent = Q.tt ? t('voice_quick_ready').replace('{name}', Q.tt) : t('voice_quick_hint');
+        st.className = 'vc-qstate' + (Q.tt ? ' arm' : '');
+      }
+      var ub = document.getElementById('voiceQuickUndo');
+      if (ub) ub.hidden = !V.lastId;
+      var cb = document.getElementById('voiceChatBtn');
+      if (cb) cb.hidden = !V.screenOn;
+      var xb = document.getElementById('voiceQuickClear');
+      if (xb) xb.hidden = !Q.chat.length;
+      var sb = document.getElementById('voiceQuickSelX');
+      if (sb) sb.hidden = !Q.tt;
+    }
+    /* 손님 버튼 — 가격이 있으면 1번에 등록, 없으면 골라 두고 가격 버튼을 기다린다 */
+    function vQuickChoose(tt, fb, price, photo) {
+      tt = String(tt || '').trim(); fb = String(fb || '').trim();
+      if (!tt && !fb) return;
+      if (price > 0) { vQuickCommit(tt, fb, price, photo); return; }
+      if (Q.tt && vNorm(Q.tt) === vNorm(tt)) { Q.tt = ''; Q.fb = ''; vQuickRender(); return; }
+      Q.tt = tt; Q.fb = fb;
+      if (!Q.fb) { var m = vMatch(tt); if (m && m.fb) Q.fb = m.fb; }
+      vQuickRender();
+      vState(t('voice_quick_ready').replace('{name}', Q.tt), '');
+    }
+    function vQuickPrice(v) {
+      if (!(v > 0)) return;
+      if (!Q.tt) {
+        /* 손님을 아직 안 골랐으면 입력칸 가격만 채워 둔다 */
+        amountInput.value = String(v);
+        flashMsg(t('voice_quick_need_nick'));
+        return;
+      }
+      vQuickCommit(Q.tt, Q.fb, v, '');
+    }
+    /* 등록 — 번호는 자동 순번, 페북ID는 손님 목록에서 짝을 찾아 함께 넣고, 사진은 감지 순간 스냅샷 */
+    function vQuickCommit(tt, fb, price, photo) {
+      tt = String(tt || '').trim(); fb = String(fb || '').trim();
+      if (!tt && !fb) { flashMsg(t('voice_quick_need_nick')); return; }
+      if (!(price > 0)) { flashMsg(t('voice_quick_need_price')); return; }
+      if (!fb) { var m = vMatch(tt); if (m && m.fb) fb = m.fb; }
+      var no = vNextNo();
+      var fields = { no: no, tt: tt, fb: fb, amount: price, item: '', spoken: tt };
+      var snap = photo ? Promise.resolve(photo) : (V.screenOn ? vSnap() : Promise.resolve(''));
+      snap.then(function (ph) {
+        var id = dsCommitSale({ no: no, tt: tt, fb: fb, amount: price, item: '', voiceRaw: '👆 ' + tt + ' ' + num(price) + t('won'), photo: ph });
+        if (!id) { flashMsg(t('voice_quick_need_nick')); return; }
+        /* 등록된 채팅 손님은 ✓ 로 남겨 두 번 클릭을 막는다 */
+        Q.chat.forEach(function (c) { if (vNorm(c.nick) === vNorm(tt)) c.done = true; });
+        Q.tt = ''; Q.fb = '';
+        vAfterSave(id, '', fields, !!ph, ph);
+        vQuickRender();
+      });
+    }
+    /* ↩️ 방금 등록한 줄 취소 — 배너·카드 큰 버튼이 같은 동작 */
+    function vUndoLast() {
+      if (!V.lastId) { flashMsg(t('voice_undo_none')); return; }
+      var no = V.lastFields && V.lastFields.no;
+      dsRemoveSale(V.lastId);
+      V.lastId = '';
+      if (no) noInput.value = no;
+      Q.tt = ''; Q.fb = '';
+      renderAll();
+      vBanner('warn', t('voice_undone'), V.lastRaw, false);
+      flashMsg(t('voice_undone'));
+    }
+
+    /* ── 🖥️ 틱톡 채팅에서 지금 살 사람 읽기 (5초마다 · 감지 순간 사진) ── */
+    function vChatSys() {
+      return [
+        '너는 한국·태국 빈티지 의류 라이브 방송 화면의 채팅·댓글창을 읽는 도우미다.',
+        '지금 살 사람(구매 의사를 보인 사람)만 골라낸다.',
+        '- 구매 의사 말: เอา(เอาค่ะ/เอาครับ) · เอฟ · CF · cf · F · f · รับ(รับค่ะ/รับครับ) · จอง · สนใจ · หนู · ยกมือ · 🙋 · 저요 · 저요! · 손 · 찜 · 나요',
+        '- 가격을 적은 말: 8000 · 8,000 · 0.8 · 8k · แปดพัน · 팔천 · "F 8000" · "เอา 500" · "cf 15000"',
+        '- nick: 채팅에 보이는 닉네임 그대로(한국어·영어·태국어). พี่·피·คุณ 같은 호칭도 화면 그대로.',
+        '- price: 그 사람이 적은 가격을 원 단위 정수로 적는다. 소수점은 만원 단위(0.8→8000), "8k"·"8천"→8000, "เอา 500"→500, "팔천"→8000. 없으면 0.',
+        '- want: 구매 의사가 보이면 true.',
+        '- 건너뛴다: 인사·잡담·질문만 있는 말(สวัสดี · สวย · น่ารัก · เท่าไหร่ · ราคาเท่าไหร่ · 아이고 · 예쁘다 · 사이즈). 이런 사람은 목록에 넣지 않는다.',
+        '채팅에 또렷이 보이는 사람만. 지어내지 않는다. JSON만 답한다.',
+        '{"chat":[{"nick":"","price":0,"want":true}]}'
+      ].join('\n');
+    }
+    function vChatRead() {
+      if (!V.screenOn) { flashMsg(t('voice_chat_need_screen')); return Promise.resolve(0); }
+      if (Q.busy) return Promise.resolve(0);
+      Q.busy = true;
+      var btn = document.getElementById('voiceChatBtn');
+      if (btn) btn.classList.add('on');
+      return vSnap().then(function (ph) {
+        if (!ph) return 0;
+        return vAIChat([
+          { role: 'system', content: vChatSys() },
+          { role: 'user', content: [
+            { type: 'text', text: '틱톡 라이브 채팅창에서 지금 살 사람을 찾아 줘.' },
+            { type: 'image_url', image_url: { url: ph } }
+          ] }
+        ], 500).then(function (o) {
+          return vChatMerge(o, ph);
+        });
+      }).catch(function () { return 0; }).then(function (n) {
+        Q.busy = false;
+        if (btn) btn.classList.remove('on');
+        if (!n && V.screenOn && !V.on) vState(t('voice_chat_none'));
+        return n;
+      });
+    }
+    /* AI 가 읽은 채팅 → 들어온 순서대로 쌓기 (같은 손님은 중복 없이 금액만 갱신, 사진은 처음 감지 순간) */
+    function vChatMerge(o, photo) {
+      var arr = (o && o.chat) || [];
+      var added = 0;
+      arr.forEach(function (c) {
+        var nick = String((c && c.nick) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        var k = vNorm(nick);
+        if (!k) return;
+        var price = vAIPrice(c && c.price);
+        var hit = null;
+        for (var i = 0; i < Q.chat.length; i++) { if (vNorm(Q.chat[i].nick) === k) { hit = Q.chat[i]; break; } }
+        if (hit) {
+          if (price > 0) hit.price = price;
+          return;
+        }
+        Q.seq++;
+        Q.chat.push({ nick: nick, price: price, photo: photo || '', at: Date.now(), seq: Q.seq, done: false });
+        added++;
+      });
+      if (Q.chat.length > 12) Q.chat = Q.chat.slice(-12);
+      vQuickRender();
+      return added;
+    }
+    function vChatTimerOn() {
+      vChatTimerOff();
+      Q.timer = setInterval(function () {
+        if (!V.screenOn || document.hidden || Q.busy) return;
+        var card = document.getElementById('voiceCard');
+        if (card && card.style.display === 'none') return;
+        vChatRead();
+      }, 5000);
+    }
+    function vChatTimerOff() {
+      if (Q.timer) { clearInterval(Q.timer); Q.timer = 0; }
     }
 
     /* ── 🎤 음성 줄 확인 · 수정 (어드민·직원) ──────── */
@@ -9668,15 +10309,17 @@
     document.getElementById('voiceBannerX').addEventListener('click', function () {
       document.getElementById('voiceBanner').hidden = true;
     });
-    document.getElementById('voiceUndoBtn').addEventListener('click', function () {
-      if (!V.lastId) return;
-      var no = V.lastFields && V.lastFields.no;
-      dsRemoveSale(V.lastId);
-      V.lastId = '';
-      if (no) noInput.value = no;
-      renderAll();
-      vBanner('warn', t('voice_undone'), V.lastRaw, false);
-      flashMsg(t('voice_undone'));
+    document.getElementById('voiceUndoBtn').addEventListener('click', vUndoLast);
+    document.getElementById('voiceQuickUndo').addEventListener('click', vUndoLast);
+    document.getElementById('voiceChatBtn').addEventListener('click', function () { vChatRead(); });
+    document.getElementById('voiceQuickSelX').addEventListener('click', function () {
+      Q.tt = ''; Q.fb = '';
+      vQuickRender();
+    });
+    document.getElementById('voiceQuickClear').addEventListener('click', function () {
+      Q.chat = [];
+      Q.seq = 0;
+      vQuickRender();
     });
     document.getElementById('voiceEditBtn').addEventListener('click', function () {
       if (!V.lastId || !V.lastFields) return;
@@ -9700,10 +10343,11 @@
         renderAll();
         flashMsg(t('voice_photo_saved'));
         /* 🏷️ 사진 속 목걸이 번호표를 상품명으로 */
-        vReadTag(url).then(function (o) {
+        vReadTag(url, rec.tt).then(function (o) {
           var tag = vCleanTag(o && o.tag);
           var nm = String((o && o.name) || '').trim();
-          if (!tag && !nm) return;
+          var nick = vMergeNick(id, o && o.nick, rec.tt);
+          if (!tag && !nm && !nick) return;
           var keepName = String(rec.item || '').replace(tag || '\u0000', '').trim();
           var it = vMergeItem(id, tag, keepName || nm);
           if (tag) flashMsg('🏷️ ' + it);
@@ -9739,6 +10383,10 @@
         text: function (s) { vHandleText(String(s)); },
         keyOk: function () { return vAIKeyGet().then(function (k) { return !!k; }, function () { return false; }); },
         nextNo: function () { return vNextNo(); },
+        honor: function (s) { return vHonorStrip(s); },
+        match: function (s) { var m = vMatch(String(s == null ? '' : s)); return m ? (m.tt + '|' + m.fb) : ''; },
+        decimal: function (s) { return vDecimalPrice(String(s == null ? '' : s)); },
+        aiPrice: function (p) { return vAIPrice(p); },
         lang: function () { return VLANG; },
         setLang: function (v) { vLangSet(v); return VLANG; },
         srLang: function () { return vLangSR(); },
@@ -9756,7 +10404,28 @@
         },
         state: function () { return document.getElementById('voiceState').textContent; },
         busy: function () { return V.busy; },
-        screen: function () { return V.screenOn; }
+        screen: function () { return V.screenOn; },
+        /* 👆 두 번 등록 보드 시험용 손잡이 */
+        quick: function () {
+          return {
+            tt: Q.tt, fb: Q.fb,
+            chat: Q.chat.map(function (c) { return { nick: c.nick, price: c.price, seq: c.seq, done: !!c.done, photo: !!c.photo }; })
+          };
+        },
+        quickNames: function () {
+          return vQuickNames().map(function (c) { return c.tt + '|' + c.price + '|' + c.tag + (c.done ? '|done' : ''); });
+        },
+        quickTap: function (name, price, photo) { vQuickChoose(name, '', price || 0, photo || ''); },
+        quickPrice: function (v) { vQuickPrice(v); return { tt: Q.tt, chat: Q.chat.length }; },
+        quickCommit: function (name, price, photo) { vQuickChoose(String(name || ''), '', price || 0, photo || ''); },
+        chatMerge: function (o, photo) { return vChatMerge(o, photo || ''); },
+        chatClear: function () { Q.chat = []; Q.seq = 0; vQuickRender(); },
+        chatSkip: function (name) { vChatSkip(String(name || '')); },
+        undoLast: function () { vUndoLast(); return V.lastId; },
+        lastId: function () { return V.lastId; },
+        sales: function () {
+          return getSales().map(function (x) { return { id: x.id, no: x.no, tt: x.tt, fb: x.fb, amount: x.amount, photo: !!x.photo, raw: x.voiceRaw || '' }; });
+        }
       };
     }
 
@@ -9940,6 +10609,7 @@
       renderCust();
       refreshManage();
       renderSearch();
+      if (typeof vQuickRender === 'function') vQuickRender();
     }
 
     /* 맨 아래 검색은 펼 때 최신 고객 짝을 다시 그림 */
