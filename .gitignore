@@ -1,2 +1,4 @@
 _patch/
 _keytest.html
+tests/
+__pycache__/

@@ -1414,6 +1414,25 @@
       letter-spacing: -0.2px;
       text-align: center;
     }
+    /* 🌐 인식 언어 (자동 · 한국어 · ไทย) — 작은 알약 버튼 3개 */
+    .vc-lang { display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .vc-lang .vl-ic { font-size: 10.5px; opacity: 0.7; }
+    .vl-b {
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--sub);
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vl-b:active { transform: scale(0.97); }
+    .vl-b.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     .vc-btns { display: flex; gap: 8px; }
     .vc-big {
       flex: 1 1 0;
@@ -2484,6 +2503,12 @@
       <section class="card clip" id="voiceCard">
         <div class="vc-body">
           <div class="vc-mode" data-i18n="voice_mode">🎤 나혼자 방송모드</div>
+          <div class="vc-lang" id="voiceLang" role="group" data-i18n-aria="voice_lang_aria" aria-label="인식 언어">
+            <span class="vl-ic" aria-hidden="true">🌐</span>
+            <button type="button" class="vl-b" data-vlang="auto" data-i18n="voice_lang_auto" aria-pressed="true">자동</button>
+            <button type="button" class="vl-b" data-vlang="ko" aria-pressed="false">한국어</button>
+            <button type="button" class="vl-b" data-vlang="th" aria-pressed="false">ไทย</button>
+          </div>
           <div class="vc-btns">
             <button type="button" class="vc-big" id="voiceMicBtn" aria-label="마이크">
               <span class="vc-ic">🎤</span>
@@ -2953,6 +2978,8 @@
         btn_add: '＋ 등록',
         /* 🎤 나혼자 방송모드 · 🖥️ 화면 캡처 · 📸 사진 (미니멀 UI) */
         voice_mode: '🎤 나혼자 방송모드',
+        voice_lang_aria: '인식 언어',
+        voice_lang_auto: '자동',
         voice_check: '음성 등록 확인',
         voice_checked: '확인했어요',
         test_banner: '🧪 독립 테스트 모드 — 실제 정산서·직원과 분리됨',
@@ -3260,6 +3287,8 @@
         btn_add: '＋ บันทึก',
         /* 🎤 โหมดไลฟ์คนเดียว · 🖥️ แคปหน้าจอ · 📸 รูป (เมนูเรียบง่าย) */
         voice_mode: '🎤 โหมดไลฟ์คนเดียว',
+        voice_lang_aria: 'ภาษาที่ใช้ฟัง',
+        voice_lang_auto: 'อัตโนมัติ',
         voice_check: 'ยืนยันรายการจากเสียง',
         voice_checked: 'ยืนยันแล้ว',
         test_banner: '🧪 โหมดทดสอบแยกอิสระ — ไม่ปนกับยอดจริงและพนักงาน',
@@ -8836,13 +8865,74 @@
 
     /* ── 브라우저 실시간 받아쓰기 (있으면 자막 · "끝" 즉시 감지) ── */
     var SR = { rec: null, on: false, stop: false };
+
+    /* ════ 🌐 인식 언어 (자동 · 한국어 · ไทย) — 이 기기에 기억 ════
+       · 자동: 화면 언어를 따른다 (한국어 화면 → ko-KR, 태국어 화면 → th-TH)
+       · 한국어·ไทย: 한국어 화면에서도 태국어로 말할 때 골라 두면 그 말로 듣는다
+       · Whisper 에도 같은 언어를 넘기고(자동이면 넘기지 않음) 프롬프트도 그 언어로 준다 */
+    var LS_VLANG = 'ds_voice_lang';
+    var VLANG = 'auto';
+    try { var _vlang = String(localStorage.getItem(LS_VLANG) || ''); if (_vlang === 'ko' || _vlang === 'th' || _vlang === 'auto') VLANG = _vlang; } catch (e) {}
+    function vLangSR() {
+      if (VLANG === 'th') return 'th-TH';
+      if (VLANG === 'ko') return 'ko-KR';
+      return (LANG === 'th') ? 'th-TH' : 'ko-KR';
+    }
+    function vLangSTT() { return VLANG === 'th' ? 'th' : (VLANG === 'ko' ? 'ko' : ''); }
+    function vLangPaint() {
+      var wrap = document.getElementById('voiceLang');
+      if (!wrap) return;
+      var bs = wrap.querySelectorAll('[data-vlang]');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-vlang') === VLANG;
+        bs[i].classList.toggle('on', on);
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    function vLangSet(v) {
+      VLANG = (v === 'ko' || v === 'th') ? v : 'auto';
+      try { localStorage.setItem(LS_VLANG, VLANG); } catch (e) {}
+      vLangPaint();
+      /* 듣는 중에 바꾸면 그 자리에서 새 언어로 다시 듣기 (onend 가 V.on 이면 다시 시작) */
+      if (SR.rec && SR.on) { try { SR.rec.stop(); } catch (e) {} }
+    }
+    (function vLangWire() {
+      var wrap = document.getElementById('voiceLang');
+      if (wrap) {
+        wrap.addEventListener('click', function (e) {
+          var b = (e.target && e.target.closest) ? e.target.closest('[data-vlang]') : null;
+          if (b) vLangSet(b.getAttribute('data-vlang'));
+        });
+      }
+      vLangPaint();
+    })();
+
+    /* ── 마침말 · 태국어 어미 ───────────────────────
+       "끝/다음/캡처/완료", "จบ/เสร็จ/แคป/แคปเจอร์/ต่อไป/ถัดไป" + ค่ะ·ครับ */
+    var V_FIN = 'แคปเจอร์|แคป|ถัดไป|ต่อไป|จบ|เสร็จ|끝|다음|캡처|완료';
+    var V_POLITE = '(?:นะคะ|นะครับ|นะคับ|นะคร้า|ค่ะ|ครับ|คับ|จ้ะ|จ้า|นะ)';
+    function vFinishTail(s) {
+      var x = String(s || '').replace(/[.!?…·,\s]+$/g, '');
+      if (!x) return false;
+      try { return new RegExp('(?:' + V_FIN + ')\\s*' + V_POLITE + '*\\s*$').test(x); } catch (e) { return false; }
+    }
+    function vFinishOnly(s) {
+      var x = String(s || '');
+      try {
+        x = x.replace(new RegExp('(?:' + V_FIN + ')', 'g'), ' ');
+        x = x.replace(new RegExp(V_POLITE, 'g'), ' ');
+      } catch (e) {}
+      x = x.replace(/[\s.!?…·,\-~]+/g, '');
+      return !x;
+    }
+
     function vSRStart() {
       var C = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!C) return;
       try {
         if (!SR.rec) SR.rec = new C();
         var r = SR.rec;
-        r.lang = (LANG === 'th') ? 'th-TH' : 'ko-KR';
+        r.lang = vLangSR();
         r.continuous = true;
         r.interimResults = true;
         r.maxAlternatives = 1;
@@ -8851,7 +8941,7 @@
           for (var i = e.resultIndex; i < e.results.length; i++) text += e.results[i][0].transcript;
           text = String(text || '').trim();
           if (text) vLive(text);
-          if (/(끝|다음|캡처|완료|จบ|แคป)/.test(text)) vStopRec();
+          if (vFinishTail(text)) vStopRec();
         };
         r.onerror = function (e) {
           if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { SR.stop = true; SR.on = false; vLive(''); }
@@ -9141,15 +9231,30 @@
     }
 
     /* ── 받아쓰기 (Whisper) ───────────────────────── */
-    function vTranscribe(blob) {
-      vState(t('voice_transcribing'));
-      var mt = String(blob.type || '');
+    /* Whisper 프롬프트 — 고른 인식 언어에 맞춰 준다 (자동이면 한/태 균형) */
+    function vSTTPrompt() {
+      var ko = '라이브 방송 정산. 번호, 손님 이름, 가격. 예: 15번 나미 팔천원. 8,000원 나미 끝';
+      var th = 'ไลฟ์ขายเสื้อผ้าแวินเทจ. เลขสินค้า, ชื่อลูกค้า, ราคา. ตัวอย่าง: เบอร์ 15 พี่นานา แปดพันบาท. 8,000 นะคะ พี่นานาได้นะคะ แคปเจอร์ค่ะ';
+      if (VLANG === 'th') return th;
+      if (VLANG === 'ko') return ko;
+      return ko + ' / ' + th;
+    }
+    function vSTTForm(blob) {
+      var mt = String((blob && blob.type) || '');
       var ext = /mp4|m4a|aac/.test(mt) ? 'm4a' : (/mpeg/.test(mt) ? 'mp3' : (/ogg/.test(mt) ? 'ogg' : 'webm'));
       var fd = new FormData();
       fd.append('file', blob, 'voice.' + ext);
       fd.append('model', 'whisper-1');
       fd.append('response_format', 'json');
-      fd.append('prompt', '라이브 방송 정산. 번호, 손님 이름, 가격. 예: 15번 나미 팔천원, เบอร์ 15 แปดพัน');
+      /* 자동이면 language 를 넘기지 않아 Whisper 가 말한 언어로 알아듣게 한다 */
+      var sttLang = vLangSTT();
+      if (sttLang) fd.append('language', sttLang);
+      fd.append('prompt', vSTTPrompt());
+      return fd;
+    }
+    function vTranscribe(blob) {
+      vState(t('voice_transcribing'));
+      var fd = vSTTForm(blob);
       vAIKeyGet().then(function (key) {
         return fetch(AI_STT_URL, { method: 'POST', headers: { 'Authorization': 'Bearer ' + key }, body: fd });
       }).then(function (res) {
@@ -9164,34 +9269,128 @@
       });
     }
 
+    /* ── 🇹🇭 태국어 숫자말 · 번호 · 가격 · 이름 읽기 (AI 없이도 확실하게) ──
+       แปดพัน→8000 · หนึ่งหมื่น→10000 · แปดพันห้าร้อย→8500 · สองหมื่นห้าพัน→25000 · ห้าร้อย→500
+       "เบอร์ 15"(낱말 먼저) · "15번"(숫자 먼저) 둘 다 읽는다 */
+    var V_TH_DIG = { 'ศูนย์': 0, 'หนึ่ง': 1, 'นึง': 1, 'สอง': 2, 'ยี่': 2, 'สาม': 3, 'สี่': 4, 'ห้า': 5, 'หก': 6, 'เจ็ด': 7, 'แปด': 8, 'เก้า': 9 };
+    var V_TH_KEYS = ['ศูนย์', 'หนึ่ง', 'นึง', 'สอง', 'ยี่', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+    var V_TH_RUN = /[ศูนย์หนึ่งนึงสองยี่สามสี่ห้าหกเจ็ดแปดเก้าสิบร้อยพันหมื่นแสนล้าน]+/g;
+    function vThaiNum(s) {
+      var x = String(s == null ? '' : s).replace(/[๐-๙]/g, function (c) { return String(c.charCodeAt(0) - 3664); });
+      var cur = 0, pend = 0, hit = false, i = 0, n = x.length;
+      while (i < n) {
+        var ch = x.charAt(i);
+        if (ch >= '0' && ch <= '9') {
+          var j = i, dg = '';
+          while (j < n && x.charAt(j) >= '0' && x.charAt(j) <= '9') { dg += x.charAt(j); j++; }
+          cur += parseInt(dg, 10) || 0; i = j; hit = true; continue;
+        }
+        var mt = '';
+        for (var k = 0; k < V_TH_KEYS.length; k++) {
+          if (x.substr(i, V_TH_KEYS[k].length) === V_TH_KEYS[k]) { mt = V_TH_KEYS[k]; break; }
+        }
+        if (!mt) { i++; continue; }
+        i += mt.length;
+        hit = true;
+        var dv = V_TH_DIG[mt];
+        if (dv != null) { pend = dv; continue; }
+        var mul = (mt === 'สิบ') ? 10 : ((mt === 'ร้อย') ? 100 : ((mt === 'พัน') ? 1000 : ((mt === 'หมื่น') ? 10000 : ((mt === 'แสน') ? 100000 : 1000000))));
+        cur += (pend || 1) * mul;
+        pend = 0;
+      }
+      return hit ? cur + pend : 0;
+    }
+    /* 번호: "15번" · "번호 15" · "เบอร์ 15" · "เบอร์สิบห้า" · "ลบเบอร์ 15" */
+    function vPickNo(raw) {
+      var s = String(raw || '');
+      var m = /(\d{1,4})\s*(?:번|번째|베르|넘버|เบอร์|เบอ)/.exec(s);
+      if (m) return String(parseInt(m[1], 10));
+      m = /(?:번호|베르|넘버|เบอร์|เบอ)\s*[:#]?\s*(\d{1,4})/.exec(s);
+      if (m) return String(parseInt(m[1], 10));
+      m = /(?:번호|베르|넘버|เบอร์|เบอ)\s*[:#]?\s*([ศูนย์หนึ่งนึงสองยี่สามสี่ห้าหกเจ็ดแปดเก้าสิบร้อย๐-๙0-9]{1,12})/.exec(s);
+      if (m) { var n = vThaiNum(m[1]); if (n > 0 && n < 1000) return String(n); }
+      return '';
+    }
+    /* 가격: บาท/원 이 붙은 것 → 큰 단위(พัน·หมื่น)가 든 숫자말 → 숫자 3~6자리 */
+    function vPickPrice(raw) {
+      var s = String(raw || '').replace(/,/g, '');
+      var best = 0, mm;
+      V_TH_RUN.lastIndex = 0;
+      while ((mm = V_TH_RUN.exec(s))) {
+        var w = mm[0], v = vThaiNum(w);
+        if (!v) continue;
+        var tail = s.slice(mm.index + w.length, mm.index + w.length + 6);
+        var money = /^\s*(บาท|ถ้วน|วอน)/.test(tail);
+        var scale = /(สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน)/.test(w) || v >= 1000;
+        if ((money || scale) && v > best) best = v;
+      }
+      if (best) return best;
+      var md = /(\d{2,7})\s*(?:원|บาท|วอน)/.exec(s);
+      if (md) return parseInt(md[1], 10);
+      var m3 = /(\d{3,6})/.exec(s);
+      return m3 ? parseInt(m3[1], 10) : 0;
+    }
+    /* 태국어 문장에서 손님 이름 — 어미·가격·번호·마침말은 뺀다 ("พี่นานาได้นะคะ" → "พี่นานา") */
+    function vThaiName(s) {
+      var x = String(s || '');
+      x = x.replace(/[๐-๙]/g, ' ');
+      x = x.replace(/[\d,]+/g, ' ');
+      x = x.replace(/(?:บาทถ้วน|บาท|วอน|원)/g, ' ');
+      x = x.replace(V_TH_RUN, function (w) { return vThaiNum(w) ? ' ' : w; });
+      x = x.replace(/(?:เบอร์|번호|넘버|베르)/g, ' ');
+      try {
+        x = x.replace(new RegExp('(?:' + V_FIN + ')', 'g'), ' ');
+        x = x.replace(/(?:\s*ได้)?\s*(?:นะคะ|นะครับ|นะคับ|นะคร้า|ค่ะ|ครับ|คับ|จ้ะ|จ้า|นะ)/g, ' ');
+      } catch (e) {}
+      x = x.replace(/[.!?…·,"'()\[\]{}~\-]/g, ' ').replace(/\s+/g, ' ').trim();
+      x = x.replace(/^(?:ได้|นะ|ค่ะ|ครับ|คะ)\s+/, '').trim();
+      if (!x) return '';
+      if (!/[\u0E00-\u0E7F]{2,}|[A-Za-z]{2,}/.test(x)) return '';
+      return x.slice(0, 40);
+    }
+
     /* ── 말 → 번호 · 손님 · 가격 · 상품명 ───────────── */
     function vHandleText(text) {
+      var raw = String(text == null ? '' : text).trim();
+      if (!raw) { vDone(t('voice_heard_none'), true); return; }
+      /* 마침말만 들렸으면(예: "แคปเจอร์ค่ะ") 새 줄을 만들지 않고 다음 옷을 기다린다 */
+      if (vFinishOnly(raw)) { vDone('', false); return; }
       vState(t('voice_parsing'));
       var cands = vCandidates().slice(0, 90).map(function (c) {
         return (c.tt || '') + ' | ' + (c.fb || '');
       }).join('\n');
       var sys = [
-        '너는 한국 빈티지 의류 라이브 방송의 정산 입력 도우미다.',
+        '너는 한국 빈티지 의류 라이브 방송의 정산 입력 도우미다. 판매자는 한국어와 태국어를 섞어 말한다.',
         '판매자가 말한 한 문장에서 할 일(action), 상품번호(no), 손님 이름(name), 가격(price), 상품명(item)을 뽑는다.',
-        '- action: 번호와 함께 "삭제", "취소", "ลบ", "ยกเลิก" 이 오면 "delete". 그 밖에는 "add".',
-        '- no: "15번", "번호 15", "เบอร์ 15" → "15". 숫자만.',
-        '- name: 손님이 부른 사람 이름·아이디. 손님 목록에 없어도 들린 대로 적는다. 숫자·금액·"원/วอน"이 붙은 말은 name이 아니다.',
-        '- price: "팔천원"→8000, "8천"→8000, "만오천원"→15000, "แปดพัน"→8000, "8000원"→8000. 없으면 0.',
+        '- action: 번호와 함께 "삭제", "취소", "지워", "ลบ", "ยกเลิก", "เอาออก" 이 오면 "delete". 그 밖에는 "add".',
+        '- no: "15번", "번호 15", "เบอร์ 15", "เบอร์สิบห้า" → "15". 숫자만. 번호를 안 불렀으면 "". (태국어는 เบอร์ 뒤에 숫자가 온다)',
+        '- name: 손님이 부른 사람 이름·아이디. 손님 목록에 없어도 들린 대로 적는다. "พี่", "น้อง" 같은 호칭은 이름의 일부이므로 붙여 둔다("พี่นานา").',
+        '- name 에는 절대 넣지 않는다: "ได้นะคะ", "ได้นะครับ", "ได้ค่ะ", "ได้ครับ", "นะคะ", "นะครับ", "ค่ะ", "ครับ", "นะ", "แคปเจอร์", "แคป", "จบ", "เสร็จ", "ต่อไป", "끝", "다음", "캡처", "완료".',
+        '  예: "พี่นานาได้นะคะ" → name "พี่นานา" / "8,000 นะคะ" → 가격 8000 뿐, 이름 없음.',
+        '- price: "팔천원"→8000, "8천"→8000, "만오천원"→15000, "8,000"→8000, "แปดพัน"→8000, "หนึ่งหมื่น"→10000, "แปดพันห้าร้อย"→8500, "สองหมื่นห้าพัน"→25000, "ห้าร้อย"→500. 없으면 0.',
         '- item: 옷 상품명만(예: "칼하트 맨투맨", "폴로 니트"). 사람 이름은 상품명이 아니다. 없으면 "".',
-        '마침말("끝", "다음", "캡처", "완료", "จบ", "แคป")은 값이 아니니 무시한다.',
+        '마침말("끝", "다음", "캡처", "완료", "จบ", "เสร็จ", "แคป", "แคปเจอร์", "ต่อไป")은 값이 아니니 무시한다.',
+        '예) "8,000 นะคะ. พี่นานาได้นะคะ แคปเจอร์ค่ะ." → {"action":"add","no":"","name":"พี่นานา","price":8000,"item":""}',
+        '예) "เบอร์ 15 พี่นานา แปดพันบาท" → {"action":"add","no":"15","name":"พี่นานา","price":8000,"item":""}',
+        '예) "ลบเบอร์ 15" → {"action":"delete","no":"15","name":"","price":0,"item":""}',
         '없는 값은 "" 또는 0. 지어내지 않는다. JSON만 답한다.',
         '{"action":"add","no":"","name":"","price":0,"item":""}'
       ].join('\n');
       vAIChat([
         { role: 'system', content: sys },
-        { role: 'user', content: '손님 목록(틱톡ID | 페북ID):\n' + (cands || '(없음)') + '\n\n말한 내용: ' + text }
+        { role: 'user', content: '손님 목록(틱톡ID | 페북ID):\n' + (cands || '(없음)') + '\n\n말한 내용: ' + raw }
       ], 260).then(function (out) {
         out = out || {};
         var no = String(out.no || '').replace(/[^0-9]/g, '').slice(0, 6);
         var name = vCleanName(out.name);
         var price = parseInt(String(out.price || '').replace(/[^0-9]/g, ''), 10) || 0;
+        var item = String(out.item || '').trim();
+        /* AI 가 놓친 것·AI 가 없을 때도 태국어는 여기서 읽어 낸다 */
+        if (!no) no = vPickNo(raw);
         if (price > 0 && price < 1000) price = price * 1000;
-        vApply(text, no, name, price, String(out.action || '').toLowerCase(), String(out.item || '').trim());
+        if (!price) price = vPickPrice(raw);
+        if (!name && /[\u0E00-\u0E7F]/.test(raw)) name = vThaiName(raw);
+        vApply(raw, no, name, price, String(out.action || '').toLowerCase(), item);
       }).catch(function (e) {
         vDone(vAIErr(e, t('voice_ai_fail')), true);
       });
@@ -9204,6 +9403,15 @@
       var parts = n.split(/\s+/);
       while (parts.length && (money.test(parts[parts.length - 1]) || /^[\d,]+(원|วอน)?$/.test(parts[parts.length - 1]))) parts.pop();
       n = parts.join(' ').trim();
+      /* 태국어 어미·동사·마침말은 이름 끝에서 떼어 낸다 ("พี่นานาได้นะคะ" → "พี่นานา") */
+      var dirty = true, guard = 0;
+      while (dirty && guard++ < 6) {
+        dirty = false;
+        var n2 = n.replace(/\s*(?:ได้)?\s*(?:นะคะ|นะครับ|นะคับ|นะคร้า|ค่ะ|ครับ|คับ|จ้ะ|จ้า|นะ)$/, '').trim();
+        try { n2 = n2.replace(new RegExp('(?:' + V_FIN + ')$'), '').trim(); } catch (e) {}
+        n2 = n2.replace(/[\s.!?…·,"'()]+$/, '').trim();
+        if (n2 !== n) { n = n2; dirty = true; }
+      }
       return /^[\d,]*$/.test(n) ? '' : n;
     }
     function vFillEntry(f) {
@@ -9214,13 +9422,17 @@
       if (f.amount) amountInput.value = String(f.amount);
     }
     function vApply(raw, no, name, price, action, item) {
-      if (!no) { var m1 = /(\d{1,4})\s*(?:번|เบอร์)/.exec(raw); if (m1) no = m1[1]; }
-      /* 🗑 "15번 삭제" · "15번 취소" · "ลบเบอร์ 15" → 그 번호 줄을 지움 */
-      if (action === 'delete' || ((/삭제|취소|ลบ|ยกเลิก/.test(String(raw))) && no)) {
+      raw = String(raw == null ? '' : raw);
+      name = vCleanName(name);
+      try { item = String(item || '').replace(new RegExp('(?:' + V_FIN + ')', 'g'), ' ').replace(/\s+/g, ' ').trim(); } catch (e) { item = String(item || '').trim(); }
+      if (!no) no = vPickNo(raw);
+      /* 🗑 "15번 삭제" · "15번 취소" · "ลบเบอร์ 15" · "ยกเลิกเบอร์ 15" → 그 번호 줄을 지움 */
+      var delWord = /삭제|지워|취소|빼|ลบ|ยกเลิก|เอาออก/.test(raw);
+      if (action === 'delete' || (delWord && no)) {
         vDeleteByNo(no, raw);
         return;
       }
-      if (!price) { var m2 = /(\d{3,6})\s*(?:원|วอน)?/.exec(String(raw).replace(/,/g, '')); if (m2) price = parseInt(m2[1], 10); }
+      if (!price) price = vPickPrice(raw);
       if (!no && !name && !price && !item) {
         vBanner('warn', t('voice_heard_none'), raw, false);
         vDone(t('voice_heard_none'), true);
@@ -9527,6 +9739,21 @@
         text: function (s) { vHandleText(String(s)); },
         keyOk: function () { return vAIKeyGet().then(function (k) { return !!k; }, function () { return false; }); },
         nextNo: function () { return vNextNo(); },
+        lang: function () { return VLANG; },
+        setLang: function (v) { vLangSet(v); return VLANG; },
+        srLang: function () { return vLangSR(); },
+        sttLang: function () { return vLangSTT(); },
+        sttPrompt: function () { return vSTTPrompt(); },
+        sttForm: function (type) {
+          var fd = vSTTForm(new Blob(['x'], { type: type || 'audio/webm' }));
+          var o = {};
+          fd.forEach(function (v, k) { o[k] = (typeof v === 'string') ? v : '[file]'; });
+          return o;
+        },
+        parse: function (s) {
+          s = String(s == null ? '' : s);
+          return { no: vPickNo(s), price: vPickPrice(s), name: vThaiName(s), finish: vFinishTail(s), only: vFinishOnly(s), num: vThaiNum(s) };
+        },
         state: function () { return document.getElementById('voiceState').textContent; },
         busy: function () { return V.busy; },
         screen: function () { return V.screenOn; }
