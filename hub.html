@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14161B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./hub.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./hub-icon-192.png">
+<link rel="apple-touch-icon" href="./hub-icon-192.png">
+<title>Dream Test Hub</title>
+<style>
+  :root{--bg:#14161B;--card:#1E2129;--bd:#2E3340;--gold:#E6C27A;--txt:#F3F4F6;--sub:#9CA3AF;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;min-height:100dvh;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:18px 16px 32px;display:flex;flex-direction:column;align-items:center;}
+  .wrap{width:100%;max-width:520px;}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand img{width:42px;height:42px;border-radius:12px;border:1px solid rgba(230,194,122,.35);}
+  .brand h1{margin:0;font-size:19px;font-weight:800;color:var(--gold);letter-spacing:-.2px;}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--sub);}
+  .langs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:10px;border:1px solid var(--bd);}
+  .langs button{border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:700;padding:6px 9px;border-radius:7px;cursor:pointer;}
+  .langs button.on{background:var(--gold);color:#14161B;}
+  .grid{display:flex;flex-direction:column;gap:14px;}
+  .tile{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;transition:transform .12s,border-color .12s;cursor:pointer;}
+  .tile:active{transform:scale(.985);}
+  .tile:hover{border-color:rgba(230,194,122,.6);}
+  .ico{width:64px;height:64px;border-radius:16px;flex-shrink:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#14161B;display:flex;align-items:center;justify-content:center;}
+  .ico img{width:100%;height:100%;object-fit:cover;}
+  .meta{flex:1;min-width:0;}
+  .meta .badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(230,194,122,.15);color:var(--gold);margin-bottom:4px;}
+  .meta h2{margin:0;font-size:17px;font-weight:800;color:#fff;}
+  .meta p{margin:4px 0 0;font-size:13px;color:var(--sub);line-height:1.4;}
+  .go{font-size:20px;color:var(--gold);font-weight:800;}
+  .panel{margin-top:16px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.6;color:#D1D5DB;display:none;}
+  .panel.open{display:block;}
+  .panel h3{margin:0 0 8px;font-size:15px;color:var(--gold);}
+  .panel ol{margin:6px 0 0;padding-left:18px;}
+  .apps{margin-top:20px;border-top:1px solid var(--bd);padding-top:16px;}
+  .apps-title{font-size:12px;font-weight:800;color:var(--sub);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+  .app-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .app-mini{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 6px;text-align:center;text-decoration:none;color:var(--txt);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .app-mini img{width:44px;height:44px;border-radius:11px;}
+  .note{margin-top:16px;text-align:center;font-size:12px;color:var(--sub);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <img src="./hub-icon-192.png" alt="Dream Hub">
+      <div>
+        <h1 data-k="title">드림 테스트 허브</h1>
+        <p data-k="sub">홈 화면에 추가해서 한 번에 여세요</p>
+      </div>
+    </div>
+    <div class="langs">
+      <button onclick="setLang('ko')" id="l-ko" class="on">한국어</button>
+      <button onclick="setLang('th')" id="l-th">ไทย</button>
+      <button onclick="setLang('en')" id="l-en">EN</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <a class="tile" href="./?test=1">
+      <div class="ico"><img src="./icon-192.png" alt="Dream Sales"></div>
+      <div class="meta">
+        <span class="badge" data-k="b1">테스트 전용 · 운영 미반영</span>
+        <h2 data-k="t1">🎤 나혼자 방송모드</h2>
+        <p data-k="d1">3단 큰 채팅창 + 1등 큰 사진 팝업 + AI 경매·룰렛</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+
+    <div class="tile" onclick="togglePanel('ext')">
+      <div class="ico"><img src="./hub-icon-192.png" alt="0.5s Ext"></div>
+      <div class="meta">
+        <span class="badge" data-k="b2">0.5초 · AI 비용 0원</span>
+        <h2 data-k="t2">⚡ 유튜브 · 틱톡 0.5초 세팅</h2>
+        <p data-k="d2">PC 크롬 확장 설치 방법 & 실시간 테스트 연결 안내</p>
+      </div>
+      <div class="go">▾</div>
+    </div>
+
+    <div class="panel" id="p-ext">
+      <h3 data-k="ext_h">PC 크롬 0.5초 확장 설치 (4단계)</h3>
+      <ol>
+        <li data-k="ext_1">피클 채팅방에서 받은 <b>드림틱톡_초고속연결_확장.zip</b> 압축 풀기</li>
+        <li data-k="ext_2">크롬 주소창에 <b>chrome://extensions</b> → 오른쪽 위 <b>개발자 모드</b> 켜기</li>
+        <li data-k="ext_3"><b>압축해제된 확장 프로그램을 로드</b> 클릭 → 압축 푼 폴더 선택</li>
+        <li data-k="ext_4">틱톡/유튜브 라이브 창 열고 확장 팝업에서 <b>테스트</b> 스위치 켜면 <b>나혼자 방송모드(?test=1)</b>로 0.5초 전송!</li>
+      </ol>
+    </div>
+
+    <div class="tile" onclick="togglePanel('fb')">
+      <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-delivery/icon-192.png" alt="Dream Delivery"></div>
+      <div class="meta">
+        <span class="badge" data-k="b3">매일 07:30 실전 → 08:00 보고</span>
+        <h2 data-k="t3">📦 페북 → 택배 출고 · CS 테스트</h2>
+        <p data-k="d3">입금+주소 자동 선별 · 킵 제외 · A4 출고지시서 + CJ 송장</p>
+      </div>
+      <div class="go">▾</div>
+    </div>
+
+    <div class="panel" id="p-fb">
+      <h3 data-k="fb_h">아침 자동 출고·정산 테스트 스케줄</h3>
+      <p data-k="fb_p">• 매일 <b>07:30</b>에 페북 메신저(안 읽음 유지)를 자동 스캔해 <b>드림정산 테스트</b>에만 기록하고, <b>08:00</b>에 출고지시서(HTML/A4) + CJ 송장 엑셀 + 미입금 + CS 요약을 피클 채팅으로 올려 드립니다.<br>• 출고지시서/송장 파일은 피클 채팅방에서 바로 열어 보실 수 있어요.</p>
+    </div>
+  </div>
+
+  <div class="apps">
+    <div class="apps-title" data-k="live_apps">실제 운영 웹앱 바로가기</div>
+    <div class="app-row">
+      <a class="app-mini" href="./"><img src="./icon-192.png" alt=""><span>Dream Sales</span></a>
+      <a class="app-mini" href="https://jiwoncap1516-creator.github.io/dream-delivery/"><img src="https://jiwoncap1516-creator.github.io/dream-delivery/icon-192.png" alt=""><span>Delivery</span></a>
+      <a class="app-mini" href="https://jiwoncap1516-creator.github.io/dream-karrot/"><img src="https://jiwoncap1516-creator.github.io/dream-karrot/icon-192.png" alt=""><span>Karrot</span></a>
+      <a class="app-mini" href="https://jiwoncap1516-creator.github.io/dream-naesu/"><img src="https://jiwoncap1516-creator.github.io/dream-naesu/icon-192.png" alt=""><span>Naesu</span></a>
+    </div>
+  </div>
+
+  <div class="note">Dream Studio · PIN 1214</div>
+</div>
+
+<script>
+const I18N = {
+  ko: {
+    title:'드림 테스트 허브', sub:'홈 화면에 추가해서 한 번에 여세요',
+    b1:'테스트 전용 · 운영 미반영', t1:'🎤 나혼자 방송모드', d1:'3단 큰 채팅창 + 1등 큰 사진 팝업 + AI 경매·룰렛',
+    b2:'0.5초 · AI 비용 0원', t2:'⚡ 유튜브 · 틱톡 0.5초 세팅', d2:'PC 크롬 확장 설치 방법 & 실시간 테스트 연결 안내',
+    b3:'매일 07:30 실전 → 08:00 보고', t3:'📦 페북 → 택배 출고 · CS 테스트', d3:'입금+주소 자동 선별 · 킵 제외 · A4 출고지시서 + CJ 송장',
+    ext_h:'PC 크롬 0.5초 확장 설치 (4단계)',
+    ext_1:'피클 채팅방에서 받은 <b>드림틱톡_초고속연결_확장.zip</b> 압축 풀기',
+    ext_2:'크롬 주소창에 <b>chrome://extensions</b> → 오른쪽 위 <b>개발자 모드</b> 켜기',
+    ext_3:'<b>압축해제된 확장 프로그램을 로드</b> 클릭 → 압축 푼 폴더 선택',
+    ext_4:'틱톡/유튜브 라이브 창 열고 확장 팝업에서 <b>테스트</b> 스위치 켜면 <b>나혼자 방송모드(?test=1)</b>로 0.5초 전송!',
+    fb_h:'아침 자동 출고·정산 테스트 스케줄',
+    fb_p:'• 매일 <b>07:30</b>에 페북 메신저(안 읽음 유지)를 자동 스캔해 <b>드림정산 테스트</b>에만 기록하고, <b>08:00</b>에 출고지시서(HTML/A4) + CJ 송장 엑셀 + 미입금 + CS 요약을 피클 채팅으로 올려 드립니다.<br>• 출고지시서/송장 파일은 피클 채팅방에서 바로 열어 보실 수 있어요.',
+    live_apps:'실제 운영 웹앱 바로가기'
+  },
+  th: {
+    title:'Dream Test Hub', sub:'เพิ่มลงหน้าจอหลักเพื่อเปิดใช้งานรวมกัน',
+    b1:'โหมดทดสอบ · ไม่กระทบข้อมูลจริง', t1:'🎤 โหมดไลฟ์คนเดียว', d1:'แชทใหญ่ 3 ส่วน + ป๊อปอัปภาพใหญ่ + ประมูล AI',
+    b2:'0.5 วินาที · ฟรีค่า AI', t2:'⚡ ตั้งค่า YouTube · TikTok 0.5 วิ', d2:'วิธีติดตั้งส่วนขยาย Chrome บน PC และทดสอบส่งแชทสด',
+    b3:'07:30 ตรวจจริง → 08:00 รายงาน', t3:'📦 ทดสอบแพ็คส่งจาก FB · CS', d3:'คัดคนโอน+ที่อยู่ · แยกฝากไว้ · ใบจัดส่ง A4 + Excel CJ',
+    ext_h:'ติดตั้งส่วนขยาย Chrome 0.5 วิ (4 ขั้นตอน)',
+    ext_1:'แตกไฟล์ <b>드림틱톡_초고속연결_확장.zip</b> ที่ได้รับในแชท Pickle',
+    ext_2:'เปิด <b>chrome://extensions</b> → เปิด <b>โหมดนักพัฒนา (Developer mode)</b> มุมขวาบน',
+    ext_3:'กด <b>โหลดส่วนขยายที่แตกไฟล์แล้ว</b> → เลือกโฟลเดอร์ที่แตกไว้',
+    ext_4:'เปิดหน้าไลฟ์ TikTok/YouTube แล้วเปิดสวิตช์ <b>ทดสอบ</b> ในส่วนขยาย เพื่อส่งเข้า <b>โหมดไลฟ์(?test=1)</b> ใน 0.5 วิ!',
+    fb_h:'ตารางทดสอบเช็คยอดและจัดส่งตอนเช้า',
+    fb_p:'• ทุก <b>07:30</b> ระบบจะสแกนแชท FB (คงสถานะยังไม่อ่าน) บันทึกเฉพาะใน <b>Dream Sales ทดสอบ</b> และส่งใบจัดส่ง A4 + Excel CJ + ยอดค้าง + CS ให้ตอน <b>08:00</b>',
+    live_apps:'ทางลัดเว็บแอปใช้งานจริง'
+  },
+  en: {
+    title:'Dream Test Hub', sub:'Add to Home Screen for one-tap access',
+    b1:'Sandbox · Safe from live data', t1:'🎤 Solo Live Mode', d1:'3-tier big chat + 1st buyer photo popup + AI auction',
+    b2:'0.5s · $0 AI cost', t2:'⚡ YouTube · TikTok 0.5s Setup', d2:'PC Chrome extension install guide & live test feed',
+    b3:'07:30 Live scan → 08:00 Report', t3:'📦 FB → Dispatch & CS Test', d3:'Paid+address filter · keep excluded · A4 sheet + CJ Excel',
+    ext_h:'PC Chrome 0.5s Extension Setup (4 steps)',
+    ext_1:'Unzip <b>드림틱톡_초고속연결_확장.zip</b> from Pickle chat',
+    ext_2:'Open <b>chrome://extensions</b> → enable <b>Developer mode</b> (top-right)',
+    ext_3:'Click <b>Load unpacked</b> → select the unzipped folder',
+    ext_4:'Open TikTok/YouTube Live and toggle <b>Test</b> in the extension popup to stream to <b>Solo Live(?test=1)</b> in 0.5s!',
+    fb_h:'Morning Dispatch & Settlement Test Schedule',
+    fb_p:'• At <b>07:30</b> daily, scans FB Messenger (preserving unread), logs only to <b>Dream Sales Test</b>, and delivers A4 dispatch + CJ Excel + unpaid + CS summary at <b>08:00</b>.',
+    live_apps:'Live Production Web Apps'
+  }
+};
+function setLang(l){
+  ['ko','th','en'].forEach(x=>document.getElementById('l-'+x).classList.toggle('on',x===l));
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.getAttribute('data-k');
+    if(I18N[l][k]) el.innerHTML=I18N[l][k];
+  });
+}
+function togglePanel(id){
+  document.getElementById('p-'+id).classList.toggle('open');
+}
+</script>
+</body>
+</html>

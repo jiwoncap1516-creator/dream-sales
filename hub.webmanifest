@@ -1,0 +1,14 @@
+{
+  "name": "Dream Test Hub",
+  "short_name": "Dream Hub",
+  "description": "나혼자 방송모드 · 0.5초 채팅 연결 · 페북 출고 테스트 통합 허브",
+  "start_url": "./hub.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14161B",
+  "theme_color": "#14161B",
+  "icons": [
+    { "src": "./hub-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./hub-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
