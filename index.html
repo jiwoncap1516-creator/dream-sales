@@ -1592,6 +1592,72 @@
       gap: 6px;
     }
     .vc-nick:empty { display: none; }
+
+    /* 👥 단골 이름 직접 등록 (#13628) */
+    .vc-reg { display: flex; flex-direction: column; gap: 6px; }
+    .vc-regrow { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .vc-regin {
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .vc-regin::placeholder { color: var(--sub); font-weight: 600; }
+    .vc-regin:focus { outline: none; border-color: var(--accent); }
+    .vc-regadd {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-regadd:active { transform: scale(0.97); }
+    .vc-regchips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .vc-rchipwrap { display: inline-flex; align-items: stretch; }
+    .vc-rchip {
+      border: 1px solid var(--line-2);
+      border-radius: 999px 0 0 999px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .vc-rchip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .vc-rx {
+      border: 1px solid var(--line-2);
+      border-left: 0;
+      border-radius: 0 999px 999px 0;
+      background: var(--surface);
+      color: var(--sub);
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-rx:active { background: var(--red-soft); color: var(--red); }
+    .vc-regempty { color: var(--sub); font-size: 11.5px; font-weight: 700; }
     .vc-nbwrap { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
     .vc-nbwrap .vc-nb { flex: 1 1 auto; min-width: 0; }
     .vc-x {
@@ -3771,6 +3837,19 @@
               </span>
             </div>
             <div class="vc-nick" id="voiceNickGrid"></div>
+            <!-- 👥 단골 이름 직접 등록 (#13628 — 채팅에 안 잡히는 단골도 이름만 넣어 두면 다음 방송에도) -->
+            <div class="vc-reg" id="voiceReg">
+              <div class="vc-qhead">
+                <span class="vc-qtitle" data-i18n="voice_reg_title">👥 단골 이름 등록</span>
+                <span class="vc-qacts"><span class="vc-qnote" data-i18n="voice_reg_note">이름만 넣어 두면 다음 방송에도 여기 있어요</span></span>
+              </div>
+              <div class="vc-regrow">
+                <input id="voiceRegName" class="vc-regin" type="text" autocomplete="off" maxlength="24"
+                       placeholder="단골 이름 (틱톡·페북)" data-i18n-ph="voice_reg_ph" aria-label="단골 이름" />
+                <button type="button" class="vc-regadd" id="voiceRegAdd" data-i18n="voice_reg_add">➕ 추가</button>
+              </div>
+              <div class="vc-regchips" id="voiceRegChips"></div>
+            </div>
             <div class="vc-qhead">
               <span class="vc-qtitle" data-i18n="voice_price_title">가격</span>
               <span class="vc-qacts"><span class="vc-qnote" data-i18n="voice_quick_note">손님 → 가격 순서로 누르면 등록</span></span>
@@ -4399,7 +4478,9 @@
       clsDayPrefix: 'sb_cls_day_',
       clsIdx: 'sb_cls_index',
       /* 🗑️ 취소/미입금으로 뺀 고객 보관함 (휴지통 폴더) */
-      trash: 'sb_trash_by_fb'
+      trash: 'sb_trash_by_fb',
+      /* 👥 직접 등록한 단골 이름 (#13628 — 다음 방송에도 터치로 쓰게 · kv 로 기기끼리 공유) */
+      regulars: 'sb_regulars'
     };
 
     /* ── 🇰🇷 한국어 / 🇹🇭 ไทย ────────────────────────────────
@@ -4537,6 +4618,16 @@
         voice_quick_need_price: '가격을 먼저 골라 주세요',
         voice_quick_today: '오늘 산 손님',
         voice_quick_regular: '단골',
+        voice_quick_manual: '단골 · 직접 등록',
+        voice_reg_title: '👥 단골 이름 등록',
+        voice_reg_note: '이름만 넣어 두면 다음 방송에도 여기 있어요',
+        voice_reg_ph: '단골 이름 (틱톡·페북)',
+        voice_reg_add: '➕ 추가',
+        voice_reg_added: '{name} 단골로 넣었어요',
+        voice_reg_dup: '{name} 은(는) 이미 있어요',
+        voice_reg_deleted: '{name} 단골에서 뻤어요',
+        voice_reg_empty: '아직 등록한 단골이 없어요',
+        voice_reg_del_aria: '단골에서 빼기',
         voice_quick_want: '저요',
         voice_quick_done: '등록됨',
         voice_skip: '건너뛰기',
@@ -4951,6 +5042,16 @@
         voice_quick_need_price: 'เลือกราคาก่อน',
         voice_quick_today: 'ซื้อวันนี้',
         voice_quick_regular: 'ลูกค้าประจำ',
+        voice_quick_manual: 'ลูกค้าประจำ · เพิ่มเอง',
+        voice_reg_title: '👥 ลงทะเบียนลูกค้าประจำ',
+        voice_reg_note: 'ใส่ชื่อไว้ ครั้งหน้าก็อยู่ตรงนี้',
+        voice_reg_ph: 'ชื่อลูกค้าประจำ (TikTok · Facebook)',
+        voice_reg_add: '➕ เพิ่ม',
+        voice_reg_added: 'เพิ่ม {name} เป็นลูกค้าประจำแล้ว',
+        voice_reg_dup: 'มี {name} อยู่แล้ว',
+        voice_reg_deleted: 'เอา {name} ออกจากลูกค้าประจำแล้ว',
+        voice_reg_empty: 'ยังไม่มีลูกค้าประจำที่เพิ่มเอง',
+        voice_reg_del_aria: 'เอาออกจากลูกค้าประจำ',
         voice_quick_want: 'เอา',
         voice_quick_done: 'บันทึกแล้ว',
         voice_skip: 'ข้าม',
@@ -5375,6 +5476,16 @@
         voice_quick_need_price: "Please pick a price first",
         voice_quick_today: "Bought today",
         voice_quick_regular: "Regular",
+        voice_quick_manual: "Regular · added",
+        voice_reg_title: "👥 Add a regular",
+        voice_reg_note: "Saved for the next live too",
+        voice_reg_ph: "Regular name (TikTok · Facebook)",
+        voice_reg_add: "➕ Add",
+        voice_reg_added: "Added {name} as a regular",
+        voice_reg_dup: "{name} is already there",
+        voice_reg_deleted: "Removed {name}",
+        voice_reg_empty: "No regulars added yet",
+        voice_reg_del_aria: "Remove from regulars",
         voice_quick_want: "Me!",
         voice_quick_done: "Added",
         voice_skip: "Skip",
@@ -12006,6 +12117,8 @@
       all.filter(function (x) { return (x.date || d) === d; }).slice().reverse().forEach(function (x) {
         add(x.tt, x.fb, 0, 'today');
       });
+      /* 👥 단골 이름 직접 등록 (#13628) */
+      vRegGet().forEach(function (r) { add(r.tt, r.fb, 0, 'manual'); });
       var cnt = {};
       all.forEach(function (x) {
         var k = vNorm(x.tt || x.fb);
@@ -12018,6 +12131,104 @@
       });
       return out.slice(0, 10);
     }
+
+    /* ══════════════════════════════════════════════════════════════════
+       👥 단골 이름 직접 등록 (#13628)
+       지원님 "나혼자 방송모드에서 단골이름등록을 수동으로도 가능하게하자"
+       · 채팅에서 잡히지 않는 단골도 이름만 넣어 두면 다음 방송에도 손님 칸에 뜨고 터치로 정산된다
+       · 저장은 sb_regulars — 기기 저장 + Firestore kv 로 와서 폰·PC 가 같은 목록을 본다
+       · 지우기는 그 칩의 ✕ (운영 장부·기존 고객 DB(sb_cust_db)는 건드리지 않는다)
+       ══════════════════════════════════════════════════════════════════ */
+    function vRegGet() {
+      var list = getJSON(K.regulars, []);
+      if (!Array.isArray(list)) return [];
+      return list.filter(function (r) { return r && (r.tt || r.fb); }).map(function (r) {
+        return { tt: String(r.tt || '').trim(), fb: String(r.fb || '').trim(), at: Number(r.at) || 0 };
+      });
+    }
+    function vRegSave(list) { setJSON(K.regulars, list.slice(0, 200)); }
+    function vRegAdd(name) {
+      name = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (!name) return false;
+      var list = vRegGet();
+      var k = vNorm(name);
+      if (!k) return false;
+      if (list.some(function (r) { return vNorm(r.tt) === k || (r.fb && vNorm(r.fb) === k); })) return false;
+      var m = vMatch(name);
+      list.unshift({ tt: name, fb: (m && m.fb) || '', at: Date.now() });
+      vRegSave(list);
+      return true;
+    }
+    function vRegDel(name) {
+      var k = vNorm(name);
+      if (!k) return false;
+      var before = vRegGet();
+      var after = before.filter(function (r) { return vNorm(r.tt) !== k && vNorm(r.fb) !== k; });
+      if (after.length === before.length) return false;
+      vRegSave(after);
+      return true;
+    }
+    function vRegRender() {
+      var box = document.getElementById('voiceRegChips');
+      if (!box) return;
+      box.textContent = '';
+      var list = vRegGet();
+      if (!list.length) {
+        var e = document.createElement('span');
+        e.className = 'vc-regempty';
+        e.textContent = t('voice_reg_empty');
+        box.appendChild(e);
+        return;
+      }
+      list.forEach(function (r) {
+        var wrap = document.createElement('span');
+        wrap.className = 'vc-rchipwrap';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vc-rchip' + (Q.tt && vNorm(Q.tt) === vNorm(r.tt) ? ' on' : '');
+        b.textContent = r.tt || r.fb;
+        b.addEventListener('click', function () { vQuickChoose(r.tt, r.fb, 0, ''); });
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'vc-rx';
+        x.textContent = '✕';
+        x.setAttribute('aria-label', t('voice_reg_del_aria'));
+        x.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (vRegDel(r.tt)) flashMsg(t('voice_reg_deleted').replace('{name}', r.tt));
+          vRegRender();
+          vQuickRender();
+        });
+        wrap.appendChild(b);
+        wrap.appendChild(x);
+        box.appendChild(wrap);
+      });
+    }
+    function vRegGo() {
+      var inp = document.getElementById('voiceRegName');
+      var raw = inp ? String(inp.value || '') : '';
+      var name = raw.replace(/\s+/g, ' ').trim();
+      if (!name) { if (inp) { try { inp.focus(); } catch (e) {} } return; }
+      if (vRegAdd(name)) {
+        flashMsg(t('voice_reg_added').replace('{name}', name.slice(0, 24)));
+        if (inp) inp.value = '';
+      } else {
+        flashMsg(t('voice_reg_dup').replace('{name}', name.slice(0, 24)));
+      }
+      vRegRender();
+      vQuickRender();
+      if (inp) { try { inp.focus(); } catch (e) {} }
+    }
+    (function () {
+      var add = document.getElementById('voiceRegAdd');
+      var inp = document.getElementById('voiceRegName');
+      if (add) add.addEventListener('click', function (e) { e.preventDefault(); vRegGo(); });
+      if (inp) inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); vRegGo(); }
+        e.stopPropagation();
+      });
+      try { vRegRender(); } catch (e) {}
+    })();
     /* ✕ 감지 손님 건너뛰기 — 등록하지 않고 목록에서 지운다 (다음 순위만 남는다) */
     function vChatSkip(tt) {
       var k = vNorm(tt);
@@ -12064,7 +12275,9 @@
         var sub = document.createElement('i');
         sub.textContent = c.done ? '✓ ' + t('voice_quick_done')
           : (c.price > 0 ? num(c.price) + t('won')
-            : (c.tag === 'chat' ? t('voice_quick_want') : (c.tag === 'today' ? t('voice_quick_today') : t('voice_quick_regular'))));
+            : (c.tag === 'chat' ? t('voice_quick_want')
+              : (c.tag === 'today' ? t('voice_quick_today')
+                : (c.tag === 'manual' ? t('voice_quick_manual') : t('voice_quick_regular')))));
         if (c.tag === 'chat') {
           /* 🥇 1등 · 🥈 2등 · 🥉 3등 뱃지 */
           var nl = document.createElement('span');
@@ -12131,6 +12344,7 @@
       var sb = document.getElementById('voiceQuickSelX');
       if (sb) sb.hidden = !Q.tt;
       /* 📱 PC가 읽은 채팅 손님을 폰과 맞춤 (값이 바뀌었을 때만 올림) */
+      try { vRegRender(); } catch (e) {}
       try { cqPushSoon(); } catch (e) {}
       try { admRenderChatQ(); } catch (e) {}
       /* 📱🥇 새 채팅 손님이면 폰에서 1등 큰 사진 팝업 (#11772) */
