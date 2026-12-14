@@ -3584,7 +3584,7 @@
   <div id="pinGate" class="pin-gate" role="dialog" aria-modal="true" aria-label="매장 비밀번호" hidden>
     <div class="pin-card">
       <div class="pin-brand">🏪 Dream Sales</div>
-      <div class="pin-sub" id="pinSub">매장 비밀번호 4자리를 눌러 주세요</div>
+      <div class="pin-sub" id="pinSub" data-i18n="pin_sub">매장 비밀번호 4자리를 눌러 주세요</div>
       <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
       <div class="pin-pad" id="pinPad">
         <button type="button" data-k="1">1</button>
@@ -3602,7 +3602,7 @@
       </div>
       <div class="pin-msg" id="pinMsg"></div>
       <div class="pin-off" id="pinOffline" hidden>인터넷이 없어 이 기기에 저장된 내용만 보여요</div>
-      <div class="pin-foot">기기마다 한 번만 입력하면 기억해요</div>
+      <div class="pin-foot" id="pinFoot">기기마다 한 번만 입력하면 기억해요</div>
     </div>
   </div>
   <div class="app">
@@ -3612,9 +3612,10 @@
     </div>
     <header class="topbar">
       <h1 class="brand" data-i18n="app_title">🏪 드림 정산</h1>
-      <div class="lang" role="group" aria-label="Language / ภาษา">
-        <button type="button" class="lang-btn active" data-setlang="ko">🇰🇷 한국어</button>
-        <button type="button" class="lang-btn" data-setlang="th">🇹🇭 ไทย</button>
+      <div class="lang" role="group" aria-label="Language / ภาษา / English">
+        <button type="button" class="lang-btn active" data-setlang="ko">한국어</button>
+        <button type="button" class="lang-btn" data-setlang="th">ไทย</button>
+        <button type="button" class="lang-btn" data-setlang="en">EN</button>
       </div>
     </header>
     <div class="cloudbar" id="cloudBar" role="status" aria-live="polite">
@@ -4030,9 +4031,9 @@
               <button type="button" class="btn small" id="pinLockBtn" data-i18n="pin_lock">이 기기 잠그기</button>
             </div>
             <div class="cs-chg" id="pinChgBox" hidden>
-              <input id="pinNew1" class="cs-in" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="새 4자리" />
-              <input id="pinNew2" class="cs-in" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="한 번 더" />
-              <button type="button" class="btn small primary" id="pinChgSave">저장</button>
+              <input id="pinNew1" class="cs-in" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="새 4자리" data-i18n-ph="pin_new_ph" />
+              <input id="pinNew2" class="cs-in" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="한 번 더" data-i18n-ph="pin_new2_ph" />
+              <button type="button" class="btn small primary" id="pinChgSave" data-i18n="pin_save">저장</button>
             </div>
             <div class="ins-hint" data-i18n="ins_hint">📱 폰 홈 화면에 추가하면 앱처럼 열려요 (아이폰: 공유 → 홈 화면에 추가)</div>
           </div>
@@ -4095,27 +4096,27 @@
           <button type="button" class="adm-start" id="admStartBtn">🔨 경매 시작 (60초)</button>
           <!-- 🧢 빈티지 옷 한 벌 기준 시작가 · 호가 (2026-12-14 #11807) -->
           <div class="adm-row adm-startrow">
-            <span class="adm-lb">시작가</span>
+            <span class="adm-lb" data-i18n="adm_start_price">시작가</span>
             <span class="adm-seg" id="admStartPrice" role="group" aria-label="경매 시작가">
-              <button type="button" class="seg-b" data-start="5000">5천</button>
-              <button type="button" class="seg-b on" data-start="10000">1만</button>
-              <button type="button" class="seg-b" data-start="15000">1.5만</button>
-              <button type="button" class="seg-b" data-start="20000">2만</button>
+              <button type="button" class="seg-b" data-start="5000" data-i18n="adm_sp_5k">5천</button>
+              <button type="button" class="seg-b on" data-start="10000" data-i18n="adm_sp_10k">1만</button>
+              <button type="button" class="seg-b" data-start="15000" data-i18n="adm_sp_15k">1.5만</button>
+              <button type="button" class="seg-b" data-start="20000" data-i18n="adm_sp_20k">2만</button>
             </span>
             <span class="adm-note" id="admStartNote"></span>
           </div>
           <div class="adm-bids" id="admBidGrid">
             <button type="button" class="start" id="admBidStart" data-add="0">시작 10,000</button>
-            <button type="button" data-add="1000">＋1천</button>
-            <button type="button" data-add="2000">＋2천</button>
-            <button type="button" data-add="3000">＋3천</button>
-            <button type="button" data-add="5000">＋5천</button>
+            <button type="button" data-add="1000" data-i18n="adm_add_1k">＋1천</button>
+            <button type="button" data-add="2000" data-i18n="adm_add_2k">＋2천</button>
+            <button type="button" data-add="3000" data-i18n="adm_add_3k">＋3천</button>
+            <button type="button" data-add="5000" data-i18n="adm_add_5k">＋5천</button>
           </div>
           <div class="adm-nicks" id="admNickGrid"></div>
           <div class="adm-bidin">
-            <input id="admBidName" placeholder="닉네임" autocomplete="off" />
-            <input id="admBidAmt" type="number" inputmode="numeric" placeholder="금액" autocomplete="off" />
-            <button type="button" id="admBidBtn">입찰</button>
+            <input id="admBidName" placeholder="닉네임" data-i18n-ph="live_nick_ph" autocomplete="off" />
+            <input id="admBidAmt" type="number" inputmode="numeric" placeholder="금액" data-i18n-ph="live_amt_ph" autocomplete="off" />
+            <button type="button" id="admBidBtn" data-i18n="adm_bid">입찰</button>
           </div>
           <div class="adm-hist" id="admHist"></div>
         </div>
@@ -4132,12 +4133,12 @@
             <canvas id="admRouCanvas" width="320" height="320" aria-label="룰렛"></canvas>
             <div class="rou-win" id="admRouWin"></div>
             <div class="duo" style="width:100%">
-              <button type="button" class="btn" id="admRouLoad">👥 오늘 손님 불러오기</button>
-              <button type="button" class="btn primary" id="admRouSpin">🎯 룰렛 돌리기</button>
+              <button type="button" class="btn" id="admRouLoad" data-i18n="adm_rou_load">👥 오늘 손님 불러오기</button>
+              <button type="button" class="btn primary" id="admRouSpin" data-i18n="adm_rou_spin">🎯 룰렛 돌리기</button>
             </div>
             <div class="rou-add" style="width:100%">
-              <input id="admRouName" placeholder="참가자 닉네임" autocomplete="off" />
-              <button type="button" id="admRouAdd">＋ 추가</button>
+              <input id="admRouName" placeholder="참가자 닉네임" data-i18n-ph="adm_rou_name_ph" autocomplete="off" />
+              <button type="button" id="admRouAdd" data-i18n="adm_rou_add">＋ 추가</button>
             </div>
             <div class="rou-list" id="admRouList"></div>
           </div>
@@ -5183,11 +5184,448 @@
         trash_restored: 'กู้คืนลูกค้าแล้ว',
         trash_deleted: 'ลบถาวรแล้ว',
         trash_at: 'ยกเลิก'
+      },
+      en: {
+        app_title: "🏪 Dream Sales",
+        cloud_boot: "☁️ Connecting…",
+        cloud_live: "☁️ Live sharing on",
+        cloud_save: "☁️ Saving…",
+        cloud_err: "⚠️ Connection lost",
+        cloud_local: "📴 This device only",
+        cloud_locked: "🔒 Locked",
+        pin_sub: "Enter the 4-digit store passcode",
+        pin_checking: "Checking connection…",
+        pin_wrong: "Wrong passcode",
+        pin_need4: "Please enter 4 digits",
+        pin_mismatch: "The two numbers don't match",
+        pin_saved: "Passcode changed",
+        pin_set: "🔒 Store passcode",
+        pin_change: "Change passcode",
+        pin_lock: "Lock this device",
+        xl_btn: "📥 Excel (.xlsx)",
+        xl_done: "Excel file created",
+        backup_note_reset: "Backup saved · start a new day with 🌙 Close day",
+        ins_hint: "📱 Add to your phone's home screen to open it like an app (iPhone: Share → Add to Home Screen)",
+        tab_live: "📊 Live settlement",
+        tab_cust: "📋 Sort sheet",
+        tab_rev: "📈 Sales · Sellers",
+        tab_admin: "🤖 AI Admin",
+        adm_title: "🤖 AI assistant admin",
+        adm_voice_lang: "🗣️ Voice language",
+        adm_stop: "🔇 Stop speaking now",
+        adm_overlay: "📺 Open broadcast window",
+        adm_chatq: "📱 Chat buyers (live)",
+        adm_auc: "🔨 AI live auction",
+        adm_auc_rule: "60s start · first bid 5s",
+        adm_rou: "🎡 Roulette draw",
+        adm_joke: "🎙️ Mid-show jokes",
+        adm_joke_auto: "Auto jokes (45–60s)",
+        adm_joke_auto_sub: "Pauses during the auction countdown",
+        adm_joke_now: "💬 Say a joke now",
+        adm_start: "🔨 Start auction (60s)",
+        adm_start_again: "🔨 Restart auction",
+        adm_commit: "✅ Add to settlement now",
+        adm_committed: "Added {name}'s winning bid to the settlement",
+        adm_bid: "Bid",
+        adm_need_name: "Please pick a nickname",
+        adm_need_amt: "Please enter an amount",
+        adm_need_higher: "Please bid higher than {amt} KRW",
+        adm_bid_high: "One vintage piece goes up to 300,000 KRW · you can't bid over {amt} KRW",
+        adm_bid_jump: "A jump over 100,000 KRW from the last bid is a shock · please keep it under {amt} KRW",
+        adm_price_range: "For one vintage piece",
+        adm_auc_idle: "Start the auction first",
+        adm_phase_idle: "Waiting",
+        adm_phase_run: "60s · waiting for bids",
+        adm_phase_live: "🔥 5s countdown",
+        adm_phase_done: "🎉 Sold",
+        adm_phase_fail: "No bids · next item",
+        adm_rou_load: "👥 Load today's buyers",
+        adm_rou_loaded: "Added {n} buyers from today",
+        adm_rou_spin: "🎯 Spin the roulette",
+        adm_rou_empty: "Please add at least 2 players",
+        adm_rou_win: "🎉 Winner! {name}",
+        adm_rou_note: "{n} people",
+        adm_chat_live: "{n} buyers read from the PC screen · tap to add",
+        adm_chat_off: "Connect the 🖥️ screen of 🎤 Live mode in Chrome on the PC and they come here",
+        adm_chat_on: "Live sharing on · waiting for buyers read from the PC screen",
+        adm_chat_err: "Live sharing is blocked · showing only the buyers on this device",
+        adm_no_voice: "This browser has no voice, so beeps are used instead",
+        adm_overlay_blocked: "Popup blocked — add ?overlay=1 to the address and open it again",
+        adm_said: "Read",
+        period_lb: "Period",
+        period_day: "Today",
+        period_week: "This week",
+        period_month: "This month",
+        period_all: "All",
+        unit_row: " items",
+        won: " KRW",
+        mgr_title: "💰 Sales · Sellers",
+        day_lb: "Today's sales",
+        day_total: "Today's total",
+        seller_add: "＋ Add seller",
+        seller_new: "Seller",
+        seller_added: "Seller added · please enter a name and rate",
+        tile_day: "Today",
+        tile_week: "This week",
+        tile_month: "This month",
+        tile_all: "All time",
+        rev_search_lb: "📅 Search date · period",
+        rev_from: "From",
+        rev_to: "To",
+        rev_go: "Search",
+        rev_clear: "Reset",
+        rev_span: "Searched period",
+        rev_detail: "Details",
+        rev_paid: "Paid",
+        rev_unpaid: "Unpaid",
+        rev_empty: "No sales in this period",
+        h_amt: "Amount",
+        h_no_s: "No.",
+        h_sum_row: "Total",
+        btn_seller_sheet: "📤 Save seller Excel",
+        seller_rev: "Sales",
+        seller_settle: "Settlement",
+        entry_title: "✏️ Add sale",
+        entry_note: "Enter to add right away",
+        auto_no: "Auto number (+1)",
+        btn_add: "＋ Add",
+        voice_mode: "🎤 Solo live mode",
+        voice_lang_aria: "Recognition language",
+        voice_lang_auto: "Auto",
+        voice_check: "Confirm voice entry",
+        voice_checked: "Confirmed",
+        test_banner: "🧪 Standalone test mode — separate from the real settlement and staff",
+        test_clear: "🧹 Clear test data",
+        test_cleared: "Test data cleared and refilled with samples 1–5",
+        cloud_test: "🧪 Standalone test · this device only",
+        voice_mic_short: "Mic",
+        voice_stop: "Stop",
+        voice_stop_btn: "⏹️ Done · Add",
+        voice_screen_short: "Connect screen",
+        voice_screen_on_short: "Connected",
+        voice_state_idle: "Number · name · price",
+        voice_listening_short: "Listening",
+        voice_transcribing: "Writing it down…",
+        voice_parsing: "Sorting it out…",
+        voice_fill: "Filled the boxes · check and tap ＋Add",
+        voice_undo: "↩️ Undo last",
+        voice_undo_none: "Nothing to undo",
+        voice_quick_undo: "↩️ Undo last",
+        voice_nick_title: "Buyer (who)",
+        voice_price_title: "Price",
+        voice_chat_read: "🔄 Read chat",
+        voice_chat_none: "No new buyers in the chat",
+        voice_chat_need_screen: "Please connect the 🖥️ screen on the PC first",
+        voice_list_clear: "Clear list",
+        voice_sel_x: "Clear selection",
+        voice_quick_note: "Tap buyer, then price, to add",
+        voice_quick_hint: "Pick a buyer and tap a price to add it",
+        voice_quick_ready: "{name} selected · tap a price",
+        voice_quick_need_nick: "Please pick a buyer first",
+        voice_quick_need_price: "Please pick a price first",
+        voice_quick_today: "Bought today",
+        voice_quick_regular: "Regular",
+        voice_quick_want: "Me!",
+        voice_quick_done: "Added",
+        voice_skip: "Skip",
+        vpop_close: "Close",
+        vpop_no_photo: "No photo yet · connect the 🖥️ screen and it attaches by itself",
+        vpop_ask_price: "Please pick a price",
+        vpop_go: "✅ Add to settlement ({amt})",
+        vpop_skip: "✕ Skip (close)",
+        vpop_amount: "Enter amount",
+        vpop_amount_go: "Add",
+        voice_auto: "Auto 4s",
+        voice_auto_short: "⚡ 4s",
+        voice_auto_aria: "⚡ Auto-read every 4s",
+        voice_auto_on: "⚡ Auto 4s on",
+        voice_auto_off: "⚡ Auto 4s off",
+        voice_auto_need_screen: "Please connect the 🖥️ screen first",
+        voice_bigchat: "💬 Big chat",
+        bigchat_title: "💬 Big chat",
+        bigchat_read: "🔄 Read",
+        bigchat_read_run: "Reading…",
+        bigchat_empty: "No chat read yet\nConnect the 🖥️ screen and tap 🔄 Read chat or turn on ⚡ Auto 4s\nand the latest chat will pile up here live",
+        bigchat_noauto: "Manual · 🔄 Read",
+        live_settle: "🧾 Just added",
+        live_all: "Full settlement ›",
+        live_empty: "Nothing added yet today — type a nickname and amount below to add it right away",
+        live_save: "Save",
+        live_back: "Back to settlement",
+        live_nick_ph: "Nickname",
+        live_amt_ph: "Amount",
+        live_tap_none: "No nickname on this line — please tap another line",
+        live_tap_full: "3 buyers are already up — add one or clear one with ✕",
+        live_deleted: "Deleted",
+        bigchat_top_go: "Tap a line to add",
+        live_wait: "No buyers yet · waiting for \"Me!\" in the chat",
+        bigchat_top_ask: "Ask for a price",
+        bigchat_more: "and {n} more",
+        bigchat_stat: "Last {t} · {n} lines",
+        bigchat_stat_auto: "⚡ 4s · {n} lines",
+        voice_edit: "✏️ Edit",
+        voice_undone: "Entry undone",
+        voice_deleted: "No. {no} deleted",
+        voice_del_none: "No. {no} not found",
+        voice_del_need: "Please say which number to delete",
+        voice_photo_title: "📸 Settlement photo",
+        voice_photo_add: "Attach photo",
+        voice_photo_view: "View photo",
+        voice_photo_saved: "Photo attached",
+        voice_photo_deleted: "Photo deleted",
+        voice_photo_fail: "Couldn't attach the photo",
+        voice_photo_del: "🗑 Delete photo",
+        voice_screen_ready: "Screen connected · the screen is attached as a photo when you add",
+        voice_screen_cancel: "Screen connection cancelled",
+        voice_no_display: "A phone can't capture the screen by itself · attach a photo with 📸 on the line",
+        voice_no_mic: "This browser can't record · please open the latest Chrome or Safari",
+        voice_mic_deny: "Please allow the microphone · allow it at the lock icon beside the address",
+        voice_heard_none: "I couldn't make out the words · please say it again",
+        voice_err_key: "The AI key isn't accepted · please try again in a moment",
+        voice_err_many: "Too many requests · please try again in a moment",
+        voice_err_slow: "The AI is slow to answer · please try again",
+        voice_err_nokey: "Couldn't load the store's shared AI key · please check the internet",
+        voice_err_net: "The internet is down · please check the connection",
+        voice_ai_fail: "The AI couldn't sort it out · please say it again",
+        h_no: "Item no.",
+        h_tt: "TikTok ID",
+        h_fb: "Facebook ID",
+        h_price: "Price",
+        h_seller: "Seller",
+        h_cust: "Customer",
+        h_sum: "Total",
+        h_pay: "Paid",
+        h_copy: "Copy",
+        ph_no: "80",
+        ph_tt: "TikTok ID",
+        ph_fb: "Facebook ID",
+        ph_price: "8=8,000",
+        search_title: "🔍 Search TikTok ID → Facebook ID",
+        search_ph: "Even part of a TikTok ID finds it",
+        search_none: "No TikTok ID found",
+        search_count: "{n} pairs",
+        fill_done: "Put it in the box",
+        copied: "✓",
+        list_title: "📄 Sales list",
+        print_btn: "🖨️ Print one A4 page",
+        cls_live: "Today live",
+        cls_round: "Round {n}",
+        cls_day_chip: "{d} full sheet",
+        cls_day_title: "{d} ({wd}) full sort sheet",
+        cls_closed_at: "Closed and saved {at}",
+        cls_saved_none: "Counted from the close record · sheet not saved yet",
+        cls_readonly: "This day is closed · view only",
+        cls_a4: "🖨️ A4 sort sheet",
+        cls_back_live: "To live",
+        cls_save: "🌙 Close sort sheet",
+        cls_sum_people: "Customers",
+        cls_sum_items: "Items",
+        cls_sum_done: "Sorted",
+        cls_sum_keep: "Hold",
+        cls_sum_todo: "Unsorted",
+        cls_sum_total: "Total",
+        cls_h_cust: "Customer",
+        cls_h_nos: "Item no.",
+        cls_h_cnt: "Count",
+        cls_h_sum: "Total",
+        cls_h_st: "Sort",
+        cls_st_done: "Sorted",
+        cls_st_keep: "Hold",
+        cls_st_todo: "Unsorted",
+        cls_st_done_s: "Done",
+        cls_st_keep_s: "Hold",
+        cls_st_todo_s: "Todo",
+        cls_empty: "No sort sheet for this day",
+        cls_saved: "Sort sheet saved",
+        cls_a4_saved: "Saved {n} A4 sort sheet pages",
+        cls_page: "Sheet {i}/{n}",
+        print_hint: "A4 images save and share right on the phone · on a PC you can print too",
+        print_fail: "Couldn't make the image on this screen · please tap again",
+        preview_title: "One A4 page preview",
+        btn_save_png: "📥 Save · share PNG",
+        btn_print_pc: "🖨️ Print (PC)",
+        btn_close: "Close",
+        a4_done: "A4 image created · save or share it",
+        elided: "Didn't fit on one page, so {n} items were left out",
+        print_title_live: "Live settlement",
+        print_title_cust: "Customer settlement",
+        print_period: "Period",
+        print_at: "Printed",
+        print_total: "Total",
+        print_footer: "DREAM STUDIO VINTAGE · TikTok @dreamstudiovtg20",
+        print_rows: " items",
+        cust_note: "Mark payments only here",
+        cust_hint: "Mark payments only here · save the A4 as an image or print it",
+        cust_count: "{n} customers",
+        hist_again: "Repeat buyer",
+        hist_old: "Existing customer",
+        hist_first: "First purchase",
+        hist_last: "Last purchase",
+        h_hist: "History",
+        empty_live: "No sales entered yet",
+        empty_live_new: "New work board · closed rounds are in the date chips of the sort sheet",
+        empty_cust: "No sales in this period",
+        msg_reset: "Cleared everything · you can restore it",
+        msg_restored: "Restored",
+        msg_deleted: "Deleted · you can restore it",
+        msg_need: "Please enter an amount or a TikTok ID",
+        msg_saved: "Saved {amt} KRW",
+        paid_done: "Paid",
+        paid_unpaid: "Unpaid",
+        settle_copy: "Copy",
+        settle_head: "Payment notice (summary)",
+        settle_nos: "Item no.",
+        settle_pcs: "pcs",
+        settle_goods: "Item total",
+        settle_ship: "Shipping",
+        settle_total: "Final total",
+        notice_fold: "✏️ Edit notice · account message",
+        notice_hint: "Copying puts this text right under the item numbers and amounts",
+        notice_save: "💾 Save",
+        notice_reset: "Back to default",
+        notice_saved: "Notice message saved",
+        notice_reset_done: "Back to the default notice message",
+        btn_delete: "Delete",
+        fold_set: "⚙️ Backup · delete/restore",
+        btn_backup: "💾 Save Excel backup",
+        btn_backup_reset: "🧹 Excel backup + start new day",
+        btn_reset: "🗑️ Delete all",
+        btn_restore: "↩️ Restore",
+        confirm_q: "Really clear it?",
+        btn_yes: "Yes",
+        btn_no: "Cancel",
+        btn_sync: "☁️ Sync status",
+        btn_settle_excel: "📄 Save today's Excel",
+        dl_today_live: "Today (in progress)",
+        dl_today_closed: "Today closed",
+        dl_save: "🌙 Close day",
+        dl_save_full: "🌙 Close day and start new work",
+        dl_saved: "Saved today's day as closed · you can view it by date",
+        dl_empty: "No sales entered today",
+        dl_none: "No close record for that date",
+        dl_viewing: "Opened the {d} close record",
+        dl_viewing_strip: "📅 Viewing the {d} close record",
+        dl_back: "To today's work",
+        dl_readonly: "Close records are view only · please fix it in today's work",
+        dl_pick: "📅 Date",
+        dl_pick_lb: "Pick from the saved dates",
+        dl_del: "🗑️ Delete this date",
+        dl_del_q: "Delete this day's record?",
+        msg_daydel: "Deleted the day's record · you can restore it",
+        dl_restore: "↩️ Restore deleted dates",
+        msg_dayrestored: "Restored {n} dates",
+        cls_reset: "🗑️ Reset sort status",
+        cls_restore: "↩️ Restore sort status",
+        cls_ask: "Clear all sort status?",
+        cls_note: "Only memos and packed marks are cleared · payment marks stay",
+        msg_cls_reset: "Sort status cleared · you can restore it",
+        msg_cls_restored: "Sort status restored",
+        one_keep_btn: "📦 Hold / keep",
+        one_pack_btn: "✅ Packed",
+        one_cancel_btn: "🚫 Cancel / unpaid",
+        tag_keep: "📦 Keep",
+        msg_kept: "Left on hold · it merges into the next purchase",
+        msg_packed: "Marked packed · set to paid · you can restore it",
+        msg_canceled: "Moved to cancelled · bring it back from 🗑️ Trash",
+        keep_restore: "↩️ Restore packed/cancelled",
+        msg_keep_restored: "Brought it back",
+        keep_hint: "It stays until packed and merges into the next purchase",
+        dc_hint: "Tap this when the day is done · you can see it again by date",
+        dc_saved_at: "Today's close saved · {t}",
+        dc_continue: "You can keep working",
+        dc_new: "🧹 Start new work",
+        dc_ask: "Really clear it? The close record stays",
+        dc_confirm: "Yes",
+        dc_cancel: "Cancel",
+        dc_close_q: "Save today's {n} items as {d} · {r} and open a new work board?",
+        dc_go: "Close and start new",
+        dc_only: "Save only",
+        dc_close_done: "Saved {d} · {r} · opened a new work board",
+        dc_closed_hint: "Today is closed · keep entering on the new work board",
+        dc_live_n: "{n} items today · {amt} KRW",
+        match_ph: "Find by part of the TikTok ID or Facebook name",
+        match_none: "No match · type it as is and add it to build it up",
+        match_multi: "{n} Facebook IDs",
+        match_more: "Several Facebook IDs · tap to choose",
+        day_sum_btn: "🔗 Today's combined settlement",
+        day_sum_btn_d: "🔗 {d} combined settlement",
+        day_sum_note: "This is today's combined {r} settlement",
+        day_sum_note_one: "This is today's {r} settlement",
+        day_sum_note_d: "This is the combined {r} settlement of {d}",
+        day_sum_live: "In progress",
+        day_sum_empty: "No sales to combine · they show as soon as you enter some",
+        day_sum_people: "Customers",
+        day_sum_free: "Free shipping",
+        day_sum_ship: "Shipping",
+        day_sum_copy: "📋 Copy",
+        cls_day_basis: "By the day",
+        nick_multi: "Several similar TikTok IDs to check ({ids})",
+        nick_near: "Similar TikTok nick to check (other customer: {fb})",
+        mode_one: "👤 Check one by one",
+        mode_table: "📋 Full table (A4 print)",
+        one_people: " people",
+        one_done_lb: "Packed",
+        one_f_all: "All",
+        one_f_todo: "Not packed",
+        one_f_unpaid: "Unpaid only",
+        one_f_keep: "📦 Hold/keep",
+        one_f_trash: "🗑️ Trash",
+        one_prev: "◀ Prev",
+        one_next: "Next ▶",
+        one_done_btn: "✅ Sorted → next customer",
+        one_done_again: "✅ Sorted · next customer ▶",
+        one_all_done: "Everyone is sorted!",
+        one_empty: "No customers in this period",
+        one_filter_empty_todo: "No unsorted customers · all done",
+        one_filter_empty_unpaid: "No unpaid customers",
+        one_total: "Total",
+        one_pcs: " items",
+        one_memo: "Memo (optional) · only this customer sees it",
+        one_pay_hint: "Tap to mark paid",
+        one_copy: "📋 Copy payment message",
+        one_pos: "{i} / {n}",
+        one_filter_empty_keep: "No hold/keep customers",
+        trash_title: "🗑️ Trash",
+        trash_empty_btn: "🗑️ Empty trash",
+        trash_empty_q: "Empty the whole trash? It can't be brought back",
+        trash_empty_done: "Trash emptied",
+        trash_empty: "The trash is empty",
+        trash_restore: "↩️ Restore",
+        trash_del: "🗑️ Delete forever",
+        trash_del_q: "Really delete it? It can't be brought back",
+        trash_restored: "Customer brought back",
+        trash_deleted: "Deleted forever",
+        trash_at: "Cancelled"
       }
     };
 
+    /* 세 언어 보탬 키 — 화면에 박혀 있던 라벨(경매 시작가 칩 · 룰렛 추가 등) */
+    Object.assign(I18N.ko, {
+      adm_start_price: '시작가', adm_sp_5k: '5천', adm_sp_10k: '1만', adm_sp_15k: '1.5만', adm_sp_20k: '2만',
+      adm_add_1k: '＋1천', adm_add_2k: '＋2천', adm_add_3k: '＋3천', adm_add_5k: '＋5천',
+      adm_rou_add: '＋ 추가', adm_rou_name_ph: '참가자 닉네임',
+      pin_offline: '인터넷이 없어 이 기기에 저장된 내용만 보여요', pin_foot: '기기마다 한 번만 입력하면 기억해요',
+      pin_new_ph: '새 4자리', pin_new2_ph: '한 번 더', pin_save: '저장'
+    });
+    Object.assign(I18N.th, {
+      adm_start_price: 'ตั้งราคาเริ่ม', adm_sp_5k: '5พัน', adm_sp_10k: '1หมื่น', adm_sp_15k: '1.5หมื่น', adm_sp_20k: '2หมื่น',
+      adm_add_1k: '＋1พัน', adm_add_2k: '＋2พัน', adm_add_3k: '＋3พัน', adm_add_5k: '＋5พัน',
+      adm_rou_add: '＋ เพิ่ม', adm_rou_name_ph: 'ชื่อผู้ร่วมวงล้อ',
+      pin_offline: 'ไม่มีอินเทอร์เน็ต · แสดงเฉพาะข้อมูลที่บันทึกไว้ในเครื่องนี้', pin_foot: 'กรอกครั้งเดียวต่อเครื่อง ระบบจะจำไว้',
+      pin_new_ph: 'เลข 4 หลักใหม่', pin_new2_ph: 'อีกครั้ง', pin_save: 'บันทึก'
+    });
+    Object.assign(I18N.en, {
+      adm_start_price: 'Start price', adm_sp_5k: '5K', adm_sp_10k: '10K', adm_sp_15k: '15K', adm_sp_20k: '20K',
+      adm_add_1k: '+1K', adm_add_2k: '+2K', adm_add_3k: '+3K', adm_add_5k: '+5K',
+      adm_rou_add: '+ Add', adm_rou_name_ph: 'Player nickname',
+      pin_offline: 'No internet — showing only what is saved on this device', pin_foot: 'Enter it once per device and it is remembered',
+      pin_new_ph: 'New 4 digits', pin_new2_ph: 'Once more', pin_save: 'Save'
+    });
+
     let LANG = 'ko';
-    try { if (sessionStorage.getItem('sb_lang') === 'th') LANG = 'th'; } catch (e) {}
+    try { const _sl = sessionStorage.getItem('sb_lang'); if (_sl === 'th' || _sl === 'en') LANG = _sl; } catch (e) {}
+    /* 세 언어 중 하나 고르기 — 영어는 LANG==='en' */
+    function L3(ko, th, en) { return LANG === 'en' ? en : (LANG === 'th' ? th : ko); }
 
     function t(k) {
       const d = I18N[LANG] || I18N.ko;
@@ -5273,7 +5711,7 @@
 
     function applyI18n() {
       document.documentElement.setAttribute('data-lang', LANG);
-      document.documentElement.setAttribute('lang', LANG === 'th' ? 'th' : 'ko');
+      document.documentElement.setAttribute('lang', LANG === 'th' ? 'th' : (LANG === 'en' ? 'en' : 'ko'));
       document.querySelectorAll('[data-i18n]').forEach(el => {
         el.textContent = t(el.getAttribute('data-i18n'));
       });
@@ -5286,12 +5724,18 @@
       document.querySelectorAll('[data-setlang]').forEach(el => {
         el.classList.toggle('active', el.getAttribute('data-setlang') === LANG);
       });
+      /* 잠금 화면 안내 (핀 게이트는 앱 밖이라 따로) */
+      const _po = document.getElementById('pinOffline');
+      if (_po) _po.textContent = t('pin_offline');
+      const _pf = document.getElementById('pinFoot');
+      if (_pf) _pf.textContent = t('pin_foot');
     }
 
     function setLang(l) {
-      LANG = (l === 'th') ? 'th' : 'ko';
+      LANG = (l === 'en') ? 'en' : ((l === 'th') ? 'th' : 'ko');
       try { sessionStorage.setItem('sb_lang', LANG); } catch (e) {}
       applyI18n();
+      try { if (typeof setCloud === 'function' && CL && CL.state) setCloud(CL.state); } catch (e) {}
       renderAll();
     }
 
@@ -11477,8 +11921,8 @@
        ══════════════════════════════════════════════════════════════════ */
     var Q = { tt: '', fb: '', photo: '', chat: [], seq: 0, busy: false, timer: 0, feed: [], feedAt: 0 };
     var V_QUICK_PRICES = [
-      { v: 5000, l: '5천', t: '5พัน' }, { v: 8000, l: '8천', t: '8พัน' }, { v: 10000, l: '1만', t: '1หมื่น' },
-      { v: 12000, l: '1.2만', t: '1.2หมื่น' }, { v: 15000, l: '1.5만', t: '1.5หมื่น' }, { v: 20000, l: '2만', t: '2หมื่น' }
+      { v: 5000, l: '5천', t: '5พัน', e: '5K' }, { v: 8000, l: '8천', t: '8พัน', e: '8K' }, { v: 10000, l: '1만', t: '1หมื่น', e: '10K' },
+      { v: 12000, l: '1.2만', t: '1.2หมื่น', e: '12K' }, { v: 15000, l: '1.5만', t: '1.5หมื่น', e: '15K' }, { v: 20000, l: '2만', t: '2หมื่น', e: '20K' }
     ];
     /* 채팅 손님으로 만들면 안 되는 글자 — AI 헛인식 · 구매 의사 말 · 빈 표시 */
     var V_CHAT_BAD_NICK = {};
@@ -11572,7 +12016,7 @@
           var badge = document.createElement('span');
           badge.className = 'vc-rank' + (c.rank === 1 ? ' gold' : '');
           var md = c.rank === 2 ? '\uD83E\uDD48' : (c.rank === 3 ? '\uD83E\uDD49' : '\uD83E\uDD47');
-          badge.textContent = md + ' ' + (LANG === 'th' ? 'ที่ ' + c.rank : c.rank + '\uB4F1');
+          badge.textContent = md + ' ' + L3(c.rank + '\uB4F1', 'ที่ ' + c.rank, '#' + c.rank);
           nl.appendChild(badge);
           nl.appendChild(nm);
           col.appendChild(nl);
@@ -11606,7 +12050,7 @@
           b.type = 'button';
           b.className = 'vc-pb' + (Q.tt ? ' armed' : '');
           var lb = document.createElement('b');
-          lb.textContent = (LANG === 'th') ? p.t : p.l;
+          lb.textContent = L3(p.l, p.t, p.e);
           var am = document.createElement('i');
           am.textContent = num(p.v);
           b.appendChild(lb);
@@ -11763,7 +12207,7 @@
         b.type = 'button';
         b.className = 'vpop-pb';
         var lb = document.createElement('b');
-        lb.textContent = (LANG === 'th') ? p.t : p.l;
+        lb.textContent = L3(p.l, p.t, p.e);
         var am = document.createElement('i');
         am.textContent = num(p.v);
         b.appendChild(lb);
@@ -11784,7 +12228,7 @@
       var rank = VC_POP.i + 1;
       var md = rank === 2 ? '\uD83E\uDD48' : (rank === 3 ? '\uD83E\uDD49' : '\uD83E\uDD47');
       var rk = document.getElementById('vpopRank');
-      if (rk) rk.textContent = md + ' ' + (LANG === 'th' ? 'ที่ ' + rank : rank + '\uB4F1');
+      if (rk) rk.textContent = md + ' ' + L3(rank + '\uB4F1', 'ที่ ' + rank, '#' + rank);
       var im = document.getElementById('vpopImg');
       var shot = document.getElementById('vpopShot');
       var ns = document.getElementById('vpopNoShot');
@@ -11831,7 +12275,7 @@
           var col = document.createElement('span');
           col.className = 'vpop-chipcol';
           var bb = document.createElement('b');
-          bb.textContent = (i === 1 ? '\uD83E\uDD48' : '\uD83E\uDD49') + ' ' + (LANG === 'th' ? 'ที่ ' + (i + 1) : (i + 1) + '\uB4F1');
+          bb.textContent = (i === 1 ? '\uD83E\uDD48' : '\uD83E\uDD49') + ' ' + L3((i + 1) + '\uB4F1', 'ที่ ' + (i + 1), '#' + (i + 1));
           var wh = document.createElement('span');
           wh.className = 'vpop-chipwho';
           wh.textContent = (x.nick || x.fb || '') + (x.price > 0 ? ' · ' + num(x.price) : '');
@@ -12889,6 +13333,7 @@
       if (!w) return '';
       var n = String(w.nick || '');
       var a = num(w.amount) + (won || '');
+      if (lang === 'en') return 'Congratulations ' + n + '! ' + a + ' — sold!';
       if (lang === 'ko') return n + ' 님 ' + a + ' 낙찰! 축하합니다!';
       return 'ยินดีด้วยค่ะ ' + n + '! ' + a + ' ปิดประมูลแล้วค่ะ!';
     }
@@ -13271,9 +13716,9 @@
       var lang = ADM.voiceLang === 'th' ? 'th-TH' : 'ko-KR';
       if (ADM.noVoice && !ttsWanted(lang)) { el.textContent = t('adm_no_voice'); return; }
       var txt;
-      if (ttsWanted(lang)) txt = LANG === 'th' ? 'เสียง OpenAI (tts-1)' : 'OpenAI 음성 (tts-1) · nova';
-      else if (admVoiceFor(lang)) txt = LANG === 'th' ? 'เสียงเครื่อง' : '기기 음성';
-      else txt = LANG === 'th' ? 'ยังไม่มีเสียง — เปิด OpenAI' : '기기 음성 없음';
+      if (ttsWanted(lang)) txt = L3('OpenAI 음성 (tts-1) · nova', 'เสียง OpenAI (tts-1)', 'OpenAI voice (tts-1) · nova');
+      else if (admVoiceFor(lang)) txt = L3('기기 음성', 'เสียงเครื่อง', 'Device voice');
+      else txt = L3('기기 음성 없음', 'ยังไม่มีเสียง — เปิด OpenAI', 'No device voice');
       el.textContent = txt;
     }
     function admSpeak(text, cut) {
@@ -13431,7 +13876,7 @@
       var rem = running ? auRemain() : 0;
       var sec = Math.ceil(rem / 1000);
       if (numEl) numEl.textContent = AU.phase === 'done' ? '🎉' : String(Math.max(0, running ? sec : (AU.phase === 'idle' ? Math.round(admRunLen() / 1000) : 0)));
-      if (unit) unit.textContent = AU.phase === 'done' ? '' : (LANG === 'th' ? 'วิ' : '초');
+      if (unit) unit.textContent = AU.phase === 'done' ? '' : L3('초', 'วิ', 's');
       if (bar) bar.style.width = running ? Math.max(0, Math.min(100, rem / (AU.total || 1) * 100)) + '%' : (AU.phase === 'done' ? '100%' : '0%');
       var note = document.getElementById('admNote');
       if (note) note.textContent = t('adm_phase_' + AU.phase);
@@ -13466,7 +13911,7 @@
       var bst = document.getElementById('admBidStart');
       if (bst) {
         bst.hidden = !!AU.top;
-        bst.textContent = (LANG === 'th' ? 'เริ่ม ' : '시작 ') + num(AU.start || ADM.auStart || 10000);
+        bst.textContent = L3('시작 ', 'เริ่ม ', 'Start ') + num(AU.start || ADM.auStart || 10000);
       }
       var sn = document.getElementById('admStartNote');
       if (sn) sn.textContent = t('adm_price_range');
@@ -13489,7 +13934,7 @@
         wb.hidden = !show;
         if (show) {
           var wt = document.getElementById('admWinText');
-          if (wt) wt.textContent = admWinText(AU.winner, LANG === 'th' ? 'th' : 'ko', t('won') || '');
+          if (wt) wt.textContent = admWinText(AU.winner, LANG === 'en' ? 'en' : (LANG === 'th' ? 'th' : 'ko'), t('won') || '');
           var cb = document.getElementById('admCommitBtn');
           if (cb) {
             cb.disabled = !!AU.committed;
@@ -13584,7 +14029,7 @@
         ctx.fillStyle = '#6f746f';
         ctx.font = '800 ' + Math.round(W * 0.055) + 'px sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('참가자 없음', cx, cy);
+        ctx.fillText(L3('참가자 없음', 'ยังไม่มีผู้ร่วม', 'No players'), cx, cy);
         return;
       }
       var seg = 360 / n, r = R * 0.94;
