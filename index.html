@@ -10308,6 +10308,8 @@
       setCloud('live');
       /* 📱 PC 화면이 읽은 채팅 손님 목록을 폰과 공유 (shops/dream-sales/live/chatQueue) */
       try { if (typeof cqBoot === 'function') cqBoot(); } catch (e) {}
+      /* 💬 큰 채팅창을 로그인·연결 전에 먼저 열어 두었어도 이제 대화 줄을 받는다 */
+      try { if (typeof cfBoot === 'function') cfBoot(); } catch (e) {}
     }
 
     function cloudBoot() {
