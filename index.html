@@ -8298,6 +8298,12 @@
     function dsBoot() {
       wireDs();
       setCloud('boot');
+      /* 홈 화면 바로가기(?tab=cust 등)로 열면 그 탭부터 */
+      try {
+        var q = new URLSearchParams(location.search);
+        var tb = q.get('tab');
+        if (tb && { live: 1, cust: 1, rev: 1 }[tb]) switchTab(tb);
+      } catch (e) {}
       var remembered = '';
       try { remembered = localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
       if (!remembered) {
