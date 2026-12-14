@@ -4538,6 +4538,10 @@
         bigchat_more: '외 {n}명',
         bigchat_stat: '마지막 {t} · {n}줄',
         bigchat_stat_auto: '⚡ 4초 · {n}줄',
+        bigchat_ago_s: '{s}초 전',
+        bigchat_ago_m: '{s}분 전',
+        bigchat_ago_h: '{s}시간 전',
+        bigchat_live_now: '수신 중',
         voice_edit: '✏️ 수정',
         voice_undone: '등록을 취소했어요',
         voice_deleted: '{no}번 삭제 완료',
@@ -4947,6 +4951,10 @@
         bigchat_more: 'อีก {n} คน',
         bigchat_stat: 'อ่านล่าสุด {t} · {n} บรรทัด',
         bigchat_stat_auto: '⚡ 4 วิ · {n} บรรทัด',
+        bigchat_ago_s: '{s} วิที่แล้ว',
+        bigchat_ago_m: '{s} นาทีที่แล้ว',
+        bigchat_ago_h: '{s} ชม.ที่แล้ว',
+        bigchat_live_now: 'กำลังรับ',
         voice_edit: '✏️ แก้ไข',
         voice_undone: 'ยกเลิกการบันทึกแล้ว',
         voice_deleted: 'ลบเบอร์ {no} แล้ว',
@@ -5363,6 +5371,10 @@
         bigchat_more: "and {n} more",
         bigchat_stat: "Last {t} · {n} lines",
         bigchat_stat_auto: "⚡ 4s · {n} lines",
+        bigchat_ago_s: "{s}s ago",
+        bigchat_ago_m: "{s}m ago",
+        bigchat_ago_h: "{s}h ago",
+        bigchat_live_now: "receiving",
         voice_edit: "✏️ Edit",
         voice_undone: "Entry undone",
         voice_deleted: "No. {no} deleted",
@@ -12449,7 +12461,7 @@
     var FEED_MAX = 15;      /* 큰 채팅창에 쌓아 두는 최대 줄수 */
     var AUTO_IV = 4000;     /* ⚡ 자동 4초 */
     var AUTO = { on: false, run: false, timer: 0, w: null, last: 0, n: 0, skip: 0, iv: AUTO_IV };
-    var BC = { open: false, sig: '', seen: {} };
+    var BC = { open: false, sig: '', seen: {}, iv: 0 };
     /* 📱 PC가 읽은 대화 줄 → Firestore live/chatFeed → 폰 (?test=1 · 방송 창 미접촉) */
     var CF = { on: false, ref: null, lines: [], pushedSig: null, pushedAt: 0, remoteAt: 0, timer: 0, state: 'off', writing: false, self: '', tries: 0, dead: false };
     /* 대화 줄을 올릴 곳 — 운영은 live/chatFeed, 시험은 별도 경로 live_test/chatFeed (?test=1&cftest=1)
@@ -12591,6 +12603,7 @@
       try { vLiveCancelEdit(); } catch (e) {}
       vBigChatPaint(true);
       vBigChatScroll(true);
+      vBigChatTick(true);
       try { vLiveMiniRender(); } catch (e) {}
       try { cfBoot(); } catch (e) {}
       try { document.getElementById('bigChatClose').focus({ preventScroll: true }); } catch (e) {}
@@ -12600,6 +12613,7 @@
       var el = document.getElementById('bigChat');
       BC.open = false;
       BC.sig = '';
+      try { vBigChatTick(false); } catch (e) {}
       if (el) { el.classList.remove('open'); el.hidden = true; }
       document.body.classList.remove('bchat-on');
       return false;
@@ -12610,6 +12624,41 @@
       if (!l) return;
       var near = (l.scrollHeight - l.scrollTop - l.clientHeight) < 90;
       if (force || near) l.scrollTop = l.scrollHeight;
+    }
+    /* 상태줄 — 마지막으로 대화를 받은 시각 · 몇 초 전 · 줄수 (?11830)
+       예전에는 줄이 새로 들어올 때만 다시 그려서 시계가 멈춰 있었고,
+       시험 경로(?test=1&cftest=1)에서는 받은 시각이 아예 없어 늘 '수동'으로 보였다 */
+    function vBigChatAgo(sec) {
+      sec = Math.max(0, Math.round(Number(sec) || 0));
+      if (sec < 90) return t('bigchat_ago_s').replace('{s}', sec);
+      if (sec < 5400) return t('bigchat_ago_m').replace('{s}', Math.round(sec / 60));
+      return t('bigchat_ago_h').replace('{s}', Math.round(sec / 3600));
+    }
+    function vBigChatStat() {
+      var stat = document.getElementById('bigChatStat');
+      if (!stat) return;
+      var lines = vFeedLines();
+      var at = Q.feedAt || CF.remoteAt || 0;
+      var txt;
+      if (AUTO.on) txt = t('bigchat_stat_auto').replace('{n}', lines.length);
+      else if (!at) txt = t('bigchat_noauto');
+      else {
+        var age = Math.max(0, Math.round((Date.now() - at) / 1000));
+        txt = t('bigchat_stat').replace('{t}', bcClock(at)).replace('{n}', lines.length);
+        /* 방금 받았으면 '수신 중', 오래되면 '몇 초 전' — 폰이 실시간으로 받는 중인지 바로 보이게 */
+        txt += ' · ' + (age < 5 ? t('bigchat_live_now') : vBigChatAgo(age));
+      }
+      if (stat.textContent !== txt) stat.textContent = txt;
+      stat.classList.toggle('hot', !!AUTO.on);
+    }
+    /* 큰 채팅창이 열려 있는 동안 1초마다 상태줄만 다시 그린다 (시계가 살아 있게) */
+    function vBigChatTick(on) {
+      if (BC.iv) { clearInterval(BC.iv); BC.iv = 0; }
+      if (!on) return;
+      BC.iv = setInterval(function () {
+        if (!BC.open) { if (BC.iv) { clearInterval(BC.iv); BC.iv = 0; } return; }
+        try { vBigChatStat(); } catch (e) {}
+      }, 1000);
     }
     function vBigChatPaint(force) {
       if (!BC.open && !force) return;
@@ -12635,17 +12684,9 @@
           if (go) go.textContent = top.price > 0 ? t('bigchat_top_go') : t('bigchat_top_ask');
         }
       }
-      /* 상태줄 — 마지막 읽은 시각·줄수·자동 여부 (폰은 PC가 보내 준 시각) */
+      /* 상태줄 — 마지막 받은 시각·줄수·지난 시간 (1초마다 스스로 갱신) */
       var lines = vFeedLines();
-      var stat = document.getElementById('bigChatStat');
-      if (stat) {
-        var at = Q.feedAt || CF.remoteAt || 0;
-        var txt = AUTO.on ? t('bigchat_stat_auto').replace('{n}', lines.length)
-          : (at ? t('bigchat_stat').replace('{t}', bcClock(at)).replace('{n}', lines.length)
-            : t('bigchat_noauto'));
-        if (stat.textContent !== txt) stat.textContent = txt;
-        stat.classList.toggle('hot', !!AUTO.on);
-      }
+      vBigChatStat();
       var sig = vFeedSig(lines);
       if (!force && sig === BC.sig) return;
       BC.sig = sig;
@@ -12901,26 +12942,37 @@
       try { vBigChatPaint(true); } catch (e) {}
       return AUTO.on;
     }
-    /* 🧪 테스트 모드 — OpenAI 를 부르지 않고 더미 대화·손님으로 4초 자동을 확인 */
+    /* 🧪 테스트 모드 — OpenAI 를 부르지 않고 더미 대화·손님으로 4초 자동을 확인
+       · 시각은 고정 글자 대신 '몇 초 전'으로 두고 그릴 때마다 지금 시각으로 찍는다
+         (예전에 21:01~21:06 으로 박혀 있어서 실제 대화처럼 보이지 않았다) */
     var V_TEST_FEED = [
-      { nick: '나나', text: '저요', at: '21:01' },
-      { nick: '미영', text: '저요!', at: '21:01' },
-      { nick: '팡', text: 'สวยมากค่ะ', at: '21:02' },
-      { nick: '셋째', text: 'เอา 8000', at: '21:02' },
-      { nick: '나나', text: '8,000', at: '21:03' },
-      { nick: 'BK', text: 'เท่าไหร่คะ', at: '21:03' },
-      { nick: '미영', text: '저요 9000', at: '21:04' },
-      { nick: '린', text: 'รับค่ะ', at: '21:04' },
-      { nick: '팡', text: '0.8', at: '21:05' },
-      { nick: '셋째', text: '저요', at: '21:05' },
-      { nick: '린', text: '10000', at: '21:06' },
-      { nick: 'BK', text: '저요!', at: '21:06' }
+      { nick: '나나', text: '저요', s: 330 },
+      { nick: '미영', text: '저요!', s: 320 },
+      { nick: '팡', text: 'สวยมากค่ะ', s: 250 },
+      { nick: '셋째', text: 'เอา 8000', s: 240 },
+      { nick: '나나', text: '8,000', s: 180 },
+      { nick: 'BK', text: 'เท่าไหร่คะ', s: 170 },
+      { nick: '미영', text: '저요 9000', s: 110 },
+      { nick: '린', text: 'รับค่ะ', s: 100 },
+      { nick: '팡', text: '0.8', s: 40 },
+      { nick: '셋째', text: '저요', s: 30 },
+      { nick: '린', text: '10000', s: 15 },
+      { nick: 'BK', text: '저요!', s: 8 }
     ];
     var V_TEST_I = 0;
+    function vHhmm(ms) {
+      try {
+        var d = new Date(ms);
+        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      } catch (e) { return ''; }
+    }
     function vTestChatTick() {
       V_TEST_I++;
       var n = Math.min(V_TEST_FEED.length, 4 + (V_TEST_I - 1) * 2);
-      vFeedMerge(V_TEST_FEED.slice(0, n));
+      var now = Date.now();
+      vFeedMerge(V_TEST_FEED.slice(0, n).map(function (l) {
+        return { nick: l.nick, text: l.text, at: vHhmm(now - (Number(l.s) || 0) * 1000) };
+      }));
       if (V_TEST_I === 1) vChatMerge({ chat: [{ nick: '나나', price: 8000 }, { nick: '미영', price: 0 }] }, '', true);
       else if (V_TEST_I === 3) vChatMerge({ chat: [{ nick: '셋째', price: 0 }] }, '', true);
     }
@@ -14327,17 +14379,19 @@
     }
 
     /* ── 📱 PC 채팅 손님 → Firestore → 폰 (?test=1 미접촉) ─────── */
-    var CQ = { on: false, ref: null, sent: false, sig: '', pushedSig: null, pushedAt: 0, remoteAt: 0, timer: 0, skipped: {}, writing: false, state: 'off' };
+    var CQ = { on: false, ref: null, sent: false, sig: '', pushedSig: null, pushedAt: 0, remoteAt: 0, timer: 0, skipped: {}, writing: false, state: 'off', got: false, tries: 0 };
     /* 채팅 공유 목록 형식 — 2 부터 선착순 1·2·3등(최대 3명). 옛 버전이 쌓아 둔 목록은 한 번 비운다 */
     var CQ_VER = 2;
     function cqBoot() {
-      if (TEST || OVERLAY || CQ.on) return;
+      /* ?test=1&cftest=1 이면 live_test/chatQueue 를 받는다 (운영 live 는 안 건드림) */
+      if ((TEST && !CF_TEST) || OVERLAY || CQ.on) return;
       if (!CL.db || !CL.fs) return;
       try {
-        CQ.ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', 'live', 'chatQueue');
+        CQ.ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', CF_COLL, 'chatQueue');
         CQ.on = true;
         CL.fs.onSnapshot(CQ.ref, function (snap) {
           CQ.state = 'on';
+          CQ.got = true;
           try { admRenderChatQ(); } catch (e) {}
           if (!snap || !snap.exists()) return;
           cqApply(snap.data() || {});
@@ -14345,6 +14399,12 @@
           CQ.state = 'err';
           console.warn('[chatQueue]', e && e.message);
           try { admRenderChatQ(); } catch (err) {}
+          /* 망이 잠깐 끊겼거나 첫 인증 전이면 한 번 더 (두 번까지만) */
+          CQ.on = false;
+          if (CQ.tries < 2) {
+            CQ.tries++;
+            setTimeout(function () { try { cqBoot(); } catch (x) {} }, 3000);
+          }
         });
         cqPushSoon();
       } catch (e) { CQ.on = false; }
@@ -14358,14 +14418,17 @@
       return dsMini(c.photo, 480, 0.62).then(function (t2) { c.thumb = t2 || c.photo || ''; return c.thumb; });
     }
     function cqPushSoon() {
-      if (TEST || OVERLAY) return;
+      if ((TEST && !CF_TEST) || OVERLAY) return;
       if (!CQ.on) { cqBoot(); return; }
       if (CQ.timer) return;
       CQ.timer = setTimeout(function () { CQ.timer = 0; cqPushNow(); }, 800);
     }
     function cqPushNow() {
-      if (!CQ.on || !CQ.ref || !CL.fs || TEST) return;
+      if (!CQ.on || !CQ.ref || !CL.fs || (TEST && !CF_TEST)) return;
       var items = (Q.chat || []).slice(0, 3);
+      /* 아직 한 줄도 못 받았는데 이 기기 목록이 비어 있으면 덮어쓰지 않는다
+         (방송 중인 PC 가 올려 둔 1·2·3등을 빈 폰이 지우는 사고 방지) */
+      if (!items.length && !CQ.got) return;
       var sig = items.map(function (c) { return vNorm(c.nick) + ':' + (c.price || 0) + ':' + (c.done ? 1 : 0); }).join('|');
       /* 내가 마지막에 올린 그대로이고 그 뒤 다른 기기 변경이 없었을 때만 건너뜀
          (다른 기기가 ✕ 하거나 새 손님을 올렸으면 같은 내용이라도 다시 맞춰야 함) */
@@ -14846,6 +14909,14 @@
         CL.db = fsMod.getFirestore(app);
         var auth = authMod.getAuth(app);
         return (auth.currentUser ? Promise.resolve(auth.currentUser) : authMod.signInAnonymously(auth)).then(function () {
+          /* ✅ 로그인이 끝난 즉시 실시간 대화줄 · 손님 목록을 구독한다
+             (?test=1&cftest=1 → live_test/chatFeed · live_test/chatQueue · 운영 live 는 안 건드림)
+             예전에는 여기서 cfBoot/cqBoot 를 부르지 않아서, 로그인 전에 💬 큰 채팅창을 누르면
+             CF.state='off' 로 빠져나간 뒤로는 아무도 다시 부르지 않아 폰이 대화를 영영 못 받았다 */
+          if (CF_TEST) {
+            try { CF.on = false; cfBoot(); } catch (e) {}
+            try { CQ.on = false; cqBoot(); } catch (e) {}
+          }
           return fsMod.getDoc(fsMod.doc(CL.db, 'shops', 'common', 'config', 'openai'));
         });
       }).then(function (d) {
