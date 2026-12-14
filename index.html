@@ -12015,8 +12015,11 @@
         if (tm) clearTimeout(tm);
         delete TTS.pend[k];
         TTS.fails++;
-        /* 계속 실패하면(키 없음·망 막힘) 이번 방송은 브라우저 목소리로 끝까지 간다 */
-        if (TTS.fails >= 3) TTS.dead = true;
+        /* 계속 실패하면(키 없음·망 막힘) 이번 방송은 브라우저 목소리로 — 2분 뒤 한 번 더 시도 */
+        if (TTS.fails >= 3 && !TTS.dead) {
+          TTS.dead = true;
+          setTimeout(function () { TTS.dead = false; TTS.fails = 0; }, 120000);
+        }
         throw e;
       });
       TTS.pend[k] = p;
