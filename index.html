@@ -8224,7 +8224,7 @@
       if (pad) pad.classList.add('wait');
       if (dots) dots.classList.add('wait');
       var m = document.getElementById('pinMsg');
-      if (m) m.textContent = txt || '';
+      if (m) { m.textContent = txt || ''; m.style.color = txt ? 'var(--sub)' : ''; }
     }
     function gateReady() {
       var pad = document.getElementById('pinPad');
@@ -8232,7 +8232,7 @@
       if (pad) pad.classList.remove('wait');
       if (dots) dots.classList.remove('wait');
       var m = document.getElementById('pinMsg');
-      if (m) m.textContent = '';
+      if (m) { m.textContent = ''; m.style.color = ''; }
       var sub = document.getElementById('pinSub');
       if (sub) sub.textContent = t('pin_sub');
     }
