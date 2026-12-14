@@ -8719,7 +8719,7 @@
 
     var V = {
       on: false, busy: false, rec: null, stream: null, chunks: [], tick: 0, sec: 0,
-      ctx: null, an: null, vad: 0, spokeAt: 0, beganAt: 0,
+      ctx: null, an: null, vad: 0, spokeAt: 0, beganAt: 0, meterOk: false,
       screen: null, screenOn: false,
       lastId: '', lastFields: null, lastRaw: '',
       viewId: '', attachId: '', bannerTimer: 0
@@ -9006,6 +9006,7 @@
           V.an.fftSize = 1024;
           src.connect(V.an);
         }
+        V.meterOk = true;
         var buf = new Uint8Array(V.an.fftSize);
         if (V.vad) clearInterval(V.vad);
         V.vad = setInterval(function () {
@@ -9046,7 +9047,9 @@
       rec.onstop = function () {
         V.rec = null;
         if (V.vad) { clearInterval(V.vad); V.vad = 0; }
-        if (!V.chunks.length) { vDone(); return; }
+        /* 말소리가 한 번도 없었으면(무음 12초) OpenAI 로 보내지 않고 다음 대기로 */
+        var meterLive = V.meterOk && V.ctx && V.ctx.state === 'running';
+        if (!V.chunks.length || (meterLive && !V.spokeAt)) { vDone(); return; }
         var blob = new Blob(V.chunks, { type: rec.mimeType || mime || 'audio/webm' });
         vTranscribe(blob);
       };
@@ -9085,8 +9088,8 @@
     function vDone(msg, isErr) {
       V.busy = false;
       if (V.tick) { clearInterval(V.tick); V.tick = 0; }
-      if (msg) vState(msg, isErr ? 'err' : '');
-      else if (!V.on) vState(t('voice_state_idle'));
+      if (!V.on) vState(t('voice_state_idle'));
+      else if (msg) vState(msg, isErr ? 'err' : '');
       if (V.on) vNextRec();
       else { vStreamOff(); vSRStop(); vListenUI(false); }
     }
@@ -9097,6 +9100,12 @@
         flashMsg(t('voice_no_mic'));
         return;
       }
+      /* 아이폰 사파리: 소리 크기 재기(AudioContext)는 버튼 누른 순간에 열어 둬야 함 */
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !V.ctx) V.ctx = new AC();
+        if (V.ctx && V.ctx.state === 'suspended' && V.ctx.resume) V.ctx.resume().catch(function () {});
+      } catch (e) {}
       V.on = true;
       vPaintMic(true);
       vListenUI(true);
@@ -9311,6 +9320,8 @@
           flashMsg('🏷️ ' + full);
         }).catch(function () {});
       }
+      /* 한 건 끝 — 켜 둔 마이크는 다음 옷 멘트를 위해 계속 듣기 */
+      vDone('', false);
     }
 
     /* ── 🖥️ 화면 캡처 (PC 크롬) ───────────────────── */
@@ -9517,6 +9528,7 @@
         keyOk: function () { return vAIKeyGet().then(function (k) { return !!k; }, function () { return false; }); },
         nextNo: function () { return vNextNo(); },
         state: function () { return document.getElementById('voiceState').textContent; },
+        busy: function () { return V.busy; },
         screen: function () { return V.screenOn; }
       };
     }
