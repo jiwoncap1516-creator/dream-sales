@@ -12007,7 +12007,7 @@
     var AUTO = { on: false, run: false, timer: 0, w: null, last: 0, n: 0, skip: 0, iv: AUTO_IV };
     var BC = { open: false, sig: '', seen: {} };
     /* 📱 PC가 읽은 대화 줄 → Firestore live/chatFeed → 폰 (?test=1 · 방송 창 미접촉) */
-    var CF = { on: false, ref: null, lines: [], pushedSig: null, pushedAt: 0, remoteAt: 0, timer: 0, state: 'off', writing: false, self: '' };
+    var CF = { on: false, ref: null, lines: [], pushedSig: null, pushedAt: 0, remoteAt: 0, timer: 0, state: 'off', writing: false, self: '', tries: 0, dead: false };
     /* 대화 줄을 올릴 곳 — 운영은 live/chatFeed, 시험은 별도 경로 live_test/chatFeed (?test=1&cftest=1)
        운영 장부·방송 중인 폰 화면은 시험 데이터로 건드리지 않는다 */
     var CF_TEST = /(?:^|[?&])cftest=1(?:&|$)/.test(location.search);
@@ -12060,7 +12060,7 @@
 
     /* ── 📱 대화 줄 공유 (Firestore live/chatFeed) ── */
     function cfBoot() {
-      if ((TEST && !CF_TEST) || OVERLAY || CF.on) return;
+      if ((TEST && !CF_TEST) || OVERLAY || CF.on || CF.dead) return;
       if (!CL.db || !CL.fs) { CF.state = 'off'; return; }
       try {
         CF.self = CF.self || CL.dev || ('cf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
@@ -12070,7 +12070,18 @@
           CF.state = 'on';
           if (!snap || !snap.exists()) return;
           cfApply(snap.data() || {});
-        }, function () { CF.state = 'err'; });
+        }, function (e) {
+          CF.state = 'err';
+          console.warn('[chatFeed] listen', e && e.message);
+          /* 망이 잠깐 끊겼거나 첫 인증 전이면 5초 뒤 한 번 더 (두 번까지만) */
+          if (CF.tries < 2) {
+            CF.tries++;
+            CF.on = false;
+            setTimeout(function () { try { cfBoot(); } catch (x) {} }, 5000);
+          } else {
+            CF.dead = true;
+          }
+        });
       } catch (e) { CF.on = false; }
     }
     function cfPushSoon() {
@@ -12096,7 +12107,10 @@
           CF.pushedAt = Date.now();
           /* 올리는 사이에 대화가 더 들어왔으면 한 번 더 */
           if (vFeedSig((Q.feed || []).slice(-FEED_MAX)) !== CF.pushedSig) cfPushSoon();
-        }).catch(function () { CF.writing = false; });
+        }).catch(function (e) {
+          CF.writing = false;
+          console.warn('[chatFeed] push', e && e.message);
+        });
       } catch (e) { CF.writing = false; }
     }
     function cfApply(o) {
