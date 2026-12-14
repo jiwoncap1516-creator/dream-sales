@@ -9287,6 +9287,19 @@ html #panePromo, #panePromo {
     openSheet(href.replace(/^prompt:/, ''));
   }, true);
 
+  /* ── 웹: 서버(api)가 없는 화면에서는 조용히 빈 값으로 ────── */
+  if (DS.env === 'web') {
+    var realFetch = window.fetch ? window.fetch.bind(window) : null;
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.indexOf('api/') === 0 || url.indexOf('/api/') === 0) {
+        var body = JSON.stringify({ ok: false, items: [], item: null, slots: [], results: [], next_no: '101' });
+        return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      return realFetch ? realFetch(input, init) : Promise.reject(new Error('fetch unavailable'));
+    };
+  }
+
   /* ── 시작 ─────────────────────────────────────────────── */
 
   DS.hooks.push(function () {

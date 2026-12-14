@@ -1,5 +1,5 @@
-/* 드림 스튜디오 service worker — build 202612150130 */
-const CACHE = 'dream-studio-202612150130';
+/* 드림 스튜디오 service worker — build 202612150133 */
+const CACHE = 'dream-studio-202612150133';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
