@@ -4,7 +4,12 @@
         → 폰·PC 여러 대에서 동시에 입력해도 서로 바로 보임 (지원님 · 와이프 · 직원)
      ② `prompt:` 버튼(피클 앱 전용) → 앱 안에서 바로 .xlsx 다운로드/공유
      ③ PWA(manifest + service worker + 아이콘) → 홈 화면에 설치해 앱처럼 사용
-     ④ 매장 비밀번호(초기 1214, 기기당 1회) · 설정에서 변경 -->
+     ④ 매장 비밀번호(기기당 1회) · 설정에서 변경 -->
+<!-- 2026-12-15 (#13418 · #13448): 🎛️ 화면을 두 모드로 분리
+     · 🏪 어드민(운영 · 주소에 test=1 없음) = 번호·손님·금액 직접 입력만 (마이크·큰 채팅창·화면 연결·
+       ⚡ 자동 4초·채팅 손님/단골 버튼은 그리지 않음 · live/chatFeed·chatQueue 구독도 하지 않음)
+     · 🧪 나혼자 방송모드(?test=1 · ?test=1&cftest=1) = 마이크·큰 채팅창·채팅창 실시간 연결·단골 버튼 전부
+     · 초기 매장 비밀번호 기본값 변경(숫자는 화면에 적지 않음) -->
 <!-- 2026-12-13 17:24: 탭 순서 유지용 갱신(1번 정산 · 2번 택배) -->
 <!-- 2026-12-13 20:23: 고객 분류표에 📦 보류/킵 · 🗑️ 휴지통 폴더 추가 (기존 저장값은 그대로, 새 키 sb_trash_by_fb 만 사용) -->
 <!-- 2026-12-13 22:25: 3번 탭에 📅 날짜·기간 검색 + 날짜별 매출 목록(상세 → 그날 판매 시트) + 📤 셀러별 시트 저장 추가.
@@ -128,6 +133,29 @@
       font-weight: 800;
       cursor: pointer;
     }
+
+    /* 🎛️ 모드 분리 — 🏪 어드민(운영) 화면에는 🎤 나혼자 방송모드 UI 를 아예 그리지 않는다
+       (마이크 · 💬 큰 채팅창 · 🖥️ 화면 연결 · ⚡ 자동 4초 · 채팅 손님/단골 · 1등 큰 사진 팝업)
+       → DOM 은 그대로 두되 보이지만 않게 해서 기존 저장값·코드 경로는 건드리지 않는다 */
+    html.mode-admin #voiceCard,
+    html.mode-admin #bigChat,
+    html.mode-admin #vcPop,
+    html.mode-admin #admChatQ { display: none !important; }
+    html.mode-solo #adminBar { display: none !important; }
+
+    /* 🏪 어드민(운영) 모드 표시 */
+    .modebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--sub);
+    }
+    .mb-txt { flex: 1 1 160px; font-size: 11px; font-weight: 800; line-height: 1.3; }
 
     /* ── 머리 ─────────────────────────────────── */
     .topbar {
@@ -3578,9 +3606,17 @@
       .vpop-skip { min-height: 44px; }
     }
   </style>
+  <script>
+    /* 🎛️ 모드 표시를 화면이 그려지기 전에 붙인다 (방송모드 카드가 잠깐 번쩍이지 않게)
+       · mode-admin = 🏪 어드민(운영) — 직접 입력
+       · mode-solo  = 🧪 나혼자 방송모드 (?test=1) */
+    try {
+      document.documentElement.className += /(?:^|[?&])test=1(?:&|$)/.test(location.search) ? ' mode-solo' : ' mode-admin';
+    } catch (e) {}
+  </script>
 </head>
 <body>
-  <!-- 🔒 매장 비밀번호 (초기 1214 · 기기당 1회 · 설정에서 변경) -->
+  <!-- 🔒 매장 비밀번호 (기기당 1회 · 설정에서 변경 · 숫자는 화면에 적지 않음) -->
   <div id="pinGate" class="pin-gate" role="dialog" aria-modal="true" aria-label="매장 비밀번호" hidden>
     <div class="pin-card">
       <div class="pin-brand">🏪 Dream Sales</div>
@@ -3607,8 +3643,11 @@
   </div>
   <div class="app">
     <div class="testbar" id="testBar" hidden>
-      <span class="tb-txt" data-i18n="test_banner">🧪 독립 테스트 모드 — 실제 정산서·직원과 분리됨</span>
+      <span class="tb-txt" data-i18n="test_banner">🧪 테스트 · 나혼자 방송모드 — 실제 정산서·직원과 분리됨</span>
       <button type="button" class="tb-clear" id="testClearBtn" data-i18n="test_clear">🧹 테스트 비우기</button>
+    </div>
+    <div class="modebar" id="adminBar">
+      <span class="mb-txt" data-i18n="admin_banner">🏪 어드민 모드 — 번호 · 손님 · 금액 직접 입력</span>
     </div>
     <header class="topbar">
       <h1 class="brand" data-i18n="app_title">🏪 드림 정산</h1>
@@ -4466,7 +4505,8 @@
         voice_lang_auto: '자동',
         voice_check: '음성 등록 확인',
         voice_checked: '확인했어요',
-        test_banner: '🧪 독립 테스트 모드 — 실제 정산서·직원과 분리됨',
+        test_banner: '🧪 테스트 · 나혼자 방송모드 — 실제 정산서·직원과 분리됨',
+        admin_banner: '🏪 어드민 모드 — 번호 · 손님 · 금액 직접 입력',
         test_clear: '🧹 테스트 비우기',
         test_cleared: '테스트 자료를 비우고 1~5번 샘플로 다시 채웠어요',
         cloud_test: '🧪 독립 테스트 · 이 기기에만',
@@ -4879,7 +4919,8 @@
         voice_lang_auto: 'อัตโนมัติ',
         voice_check: 'ยืนยันรายการจากเสียง',
         voice_checked: 'ยืนยันแล้ว',
-        test_banner: '🧪 โหมดทดสอบแยกอิสระ — ไม่ปนกับยอดจริงและพนักงาน',
+        test_banner: '🧪 โหมดทดสอบ · โหมดไลฟ์คนเดียว — ไม่ปนกับยอดจริงและพนักงาน',
+        admin_banner: '🏪 โหมดแอดมิน — กรอกเลข · ลูกค้า · ราคาเอง',
         test_clear: '🧹 ล้างข้อมูลทดสอบ',
         test_cleared: 'ล้างข้อมูลทดสอบและใส่ตัวอย่างเบอร์ 1~5 ใหม่แล้ว',
         cloud_test: '🧪 ทดสอบอิสระ · เครื่องนี้เท่านั้น',
@@ -5302,7 +5343,8 @@
         voice_lang_auto: "Auto",
         voice_check: "Confirm voice entry",
         voice_checked: "Confirmed",
-        test_banner: "🧪 Standalone test mode — separate from the real settlement and staff",
+        test_banner: "🧪 Test · Solo live mode — separate from the real settlement and staff",
+        admin_banner: "🏪 Admin mode — enter number · buyer · price directly",
         test_clear: "🧹 Clear test data",
         test_cleared: "Test data cleared and refilled with samples 1–5",
         cloud_test: "🧪 Standalone test · this device only",
@@ -10345,8 +10387,8 @@
         }).then(function (snap) {
           var cfg = snap && snap.exists ? snap.data() : null;
           if (!cfg || !cfg.pinHash) {
-            return sha256Hex('dspw:1214').then(function (h) {
-              var doc = { pinHash: h, createdAt: Date.now(), note: 'Dream Sales 매장 비밀번호 (초기 1214)' };
+            return sha256Hex('dspw:1515').then(function (h) {
+              var doc = { pinHash: h, createdAt: Date.now(), note: 'Dream Sales 매장 비밀번호' };
               return fsMod.setDoc(CL.cfgRef, doc, { merge: true }).catch(function () {}).then(function () { return doc; });
             });
           }
@@ -10430,7 +10472,7 @@
       var target = CL.pinHash;
       var localOnly = !target;
       if (localOnly) { try { target = localStorage.getItem('ds_pin_local') || ''; } catch (e) { target = ''; } }
-      var ready = target ? Promise.resolve(target) : sha256Hex('dspw:1214').then(function (h) {
+      var ready = target ? Promise.resolve(target) : sha256Hex('dspw:1515').then(function (h) {
         try { localStorage.setItem('ds_pin_local', h); } catch (e) {}
         return h;
       });
@@ -12387,6 +12429,8 @@
       ].join('\n');
     }
     function vChatRead(manual) {
+      /* 🎛️ 채팅 읽기는 🧪 나혼자 방송모드 전용 — 🏪 어드민에서는 돌지 않는다 */
+      if (!TEST) return Promise.resolve(0);
       if (!V.screenOn) { flashMsg(t('voice_chat_need_screen')); return Promise.resolve(0); }
       if (Q.busy) return Promise.resolve(0);
       Q.busy = true;
@@ -12521,7 +12565,9 @@
 
     /* ── 📱 대화 줄 공유 (Firestore live/chatFeed) ── */
     function cfBoot() {
-      if ((TEST && !CF_TEST) || OVERLAY || CF.on || CF.dead) return;
+      /* 🎛️ 실시간 대화 줄 연결은 🧪 나혼자 방송모드(?test=1&cftest=1 · live_test)에서만.
+         🏪 어드민(운영)은 채팅 연결을 쓰지 않으므로 구독도 하지 않는다 */
+      if (!TEST || !CF_TEST || OVERLAY || CF.on || CF.dead) return;
       if (!CL.db || !CL.fs) { CF.state = 'off'; return; }
       try {
         CF.self = CF.self || CL.dev || ('cf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
@@ -12546,14 +12592,14 @@
       } catch (e) { CF.on = false; }
     }
     function cfPushSoon() {
-      if (OVERLAY || (TEST && !CF_TEST)) return;
+      if (!TEST || !CF_TEST || OVERLAY) return;
       if (!CF.on) { cfBoot(); return; }
       if (CF.timer) return;
       CF.timer = setTimeout(function () { CF.timer = 0; cfPushNow(); }, 900);
     }
     function cfPushNow() {
       if (!CF.on || !CF.ref || !CL.fs) return;
-      if (TEST && !CF_TEST) return;
+      if (!TEST || !CF_TEST) return;
       var lines = (Q.feed || []).slice(-FEED_MAX);
       if (!lines.length) return;
       var sig = vFeedSig(lines);
@@ -12598,7 +12644,8 @@
     /* ── 💬 큰 채팅 확대창 ── */
     function vBigChatOpen() {
       var el = document.getElementById('bigChat');
-      if (!el || OVERLAY) return false;
+      /* 💬 큰 채팅창도 🧪 나혼자 방송모드 전용 */
+      if (!el || OVERLAY || !TEST) return false;
       BC.open = true;
       BC.sig = '';
       BC.seen = {};
@@ -12927,6 +12974,8 @@
     }
     function vAutoSet(on) {
       on = !!on;
+      /* 🎛️ ⚡ 자동 4초는 🧪 나혼자 방송모드 전용 — 🏪 어드민에서는 켜지지 않는다 */
+      if (on && !TEST) on = false;
       if (on && OVERLAY) on = false;
       if (on && !V.screenOn && !TEST) { flashMsg(t('voice_auto_need_screen')); on = false; }
       var was = AUTO.on;
@@ -14388,8 +14437,9 @@
     /* 채팅 공유 목록 형식 — 2 부터 선착순 1·2·3등(최대 3명). 옛 버전이 쌓아 둔 목록은 한 번 비운다 */
     var CQ_VER = 2;
     function cqBoot() {
-      /* ?test=1&cftest=1 이면 live_test/chatQueue 를 받는다 (운영 live 는 안 건드림) */
-      if ((TEST && !CF_TEST) || OVERLAY || CQ.on) return;
+      /* ?test=1&cftest=1 이면 live_test/chatQueue 를 받는다 (운영 live 는 안 건드림)
+         🎛️ 🏪 어드민(운영)에서는 채팅 손님 공유(live/chatQueue)를 구독도 하지 않는다 */
+      if (!TEST || !CF_TEST || OVERLAY || CQ.on) return;
       if (!CL.db || !CL.fs) return;
       try {
         CQ.ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', CF_COLL, 'chatQueue');
@@ -14423,13 +14473,13 @@
       return dsMini(c.photo, 480, 0.62).then(function (t2) { c.thumb = t2 || c.photo || ''; return c.thumb; });
     }
     function cqPushSoon() {
-      if ((TEST && !CF_TEST) || OVERLAY) return;
+      if (!TEST || !CF_TEST || OVERLAY) return;
       if (!CQ.on) { cqBoot(); return; }
       if (CQ.timer) return;
       CQ.timer = setTimeout(function () { CQ.timer = 0; cqPushNow(); }, 800);
     }
     function cqPushNow() {
-      if (!CQ.on || !CQ.ref || !CL.fs || (TEST && !CF_TEST)) return;
+      if (!CQ.on || !CQ.ref || !CL.fs || !TEST || !CF_TEST) return;
       var items = (Q.chat || []).slice(0, 3);
       /* 아직 한 줄도 못 받았는데 이 기기 목록이 비어 있으면 덮어쓰지 않는다
          (방송 중인 PC 가 올려 둔 1·2·3등을 빈 폰이 지우는 사고 방지) */
@@ -14895,6 +14945,8 @@
 
 
     function testBoot() {
+      /* 🧪 나혼자 방송모드 — 창 제목에도 모드를 드러낸다 */
+      try { document.title = '🧪 테스트 · 나혼자 방송모드 · Dream Sales'; } catch (e) {}
       var bar = document.getElementById('testBar');
       if (bar) bar.hidden = false;
       hideGate();
@@ -14979,7 +15031,8 @@
       /* 마감 기록을 보는 중에는 입력칸을 숨겨 과거 기록을 망가짐없게 */
       document.getElementById('entryCard').style.display = archiveRec ? 'none' : '';
       var vCard = document.getElementById('voiceCard');
-      if (vCard) vCard.style.display = archiveRec ? 'none' : '';
+      /* 🎤 나혼자 방송모드 카드는 🧪 테스트(?test=1)에서만 — 운영(어드민)은 직접 입력만 보인다 */
+      if (vCard) vCard.style.display = (TEST && !archiveRec) ? '' : 'none';
       renderDaylog();
       renderDayclose();
       renderDay();
