@@ -10004,7 +10004,7 @@
        · 화면이 없으면 오늘 산 손님 + 단골 순으로 보여 준다 (새 손님을 등록하면 바로 반영)
        · 등록할 때는 새로 찍지 않고 그 손님 버튼에 저장된 "감지 순간" 사진을 줄 사진으로 쓴다
        ══════════════════════════════════════════════════════════════════ */
-    var Q = { tt: '', fb: '', chat: [], seq: 0, busy: false, timer: 0 };
+    var Q = { tt: '', fb: '', photo: '', chat: [], seq: 0, busy: false, timer: 0 };
     var V_QUICK_PRICES = [
       { v: 5000, l: '5천', t: '5พัน' }, { v: 8000, l: '8천', t: '8พัน' }, { v: 10000, l: '1만', t: '1หมื่น' },
       { v: 12000, l: '1.2만', t: '1.2หมื่น' }, { v: 15000, l: '1.5만', t: '1.5หมื่น' }, { v: 20000, l: '2만', t: '2หมื่น' }
@@ -10045,7 +10045,7 @@
       var k = vNorm(tt);
       if (!k) return;
       Q.chat = Q.chat.filter(function (c) { return vNorm(c.nick) !== k; });
-      if (Q.tt && vNorm(Q.tt) === k) { Q.tt = ''; Q.fb = ''; }
+      if (Q.tt && vNorm(Q.tt) === k) { Q.tt = ''; Q.fb = ''; Q.photo = ''; }
       vQuickRender();
     }
     function vQuickRender() {
@@ -10138,8 +10138,9 @@
       tt = String(tt || '').trim(); fb = String(fb || '').trim();
       if (!tt && !fb) return;
       if (price > 0) { vQuickCommit(tt, fb, price, photo); return; }
-      if (Q.tt && vNorm(Q.tt) === vNorm(tt)) { Q.tt = ''; Q.fb = ''; vQuickRender(); return; }
-      Q.tt = tt; Q.fb = fb;
+      if (Q.tt && vNorm(Q.tt) === vNorm(tt)) { Q.tt = ''; Q.fb = ''; Q.photo = ''; vQuickRender(); return; }
+      /* 고른 손님의 "감지 순간" 사진을 기억해 두었다가 등록할 때 그 줄 사진으로 쓴다 */
+      Q.tt = tt; Q.fb = fb; Q.photo = photo || '';
       if (!Q.fb) { var m = vMatch(tt); if (m && m.fb) Q.fb = m.fb; }
       vQuickRender();
       vState(t('voice_quick_ready').replace('{name}', Q.tt), '');
@@ -10152,7 +10153,7 @@
         flashMsg(t('voice_quick_need_nick'));
         return;
       }
-      vQuickCommit(Q.tt, Q.fb, v, '');
+      vQuickCommit(Q.tt, Q.fb, v, Q.photo);
     }
     /* 등록 — 번호는 자동 순번, 페북ID는 손님 목록에서 짝을 찾아 함께 넣고, 사진은 감지 순간 스냅샷 */
     function vQuickCommit(tt, fb, price, photo) {
@@ -10168,7 +10169,7 @@
         if (!id) { flashMsg(t('voice_quick_need_nick')); return; }
         /* 등록된 채팅 손님은 ✓ 로 남겨 두 번 클릭을 막는다 */
         Q.chat.forEach(function (c) { if (vNorm(c.nick) === vNorm(tt)) c.done = true; });
-        Q.tt = ''; Q.fb = '';
+        Q.tt = ''; Q.fb = ''; Q.photo = '';
         vAfterSave(id, '', fields, !!ph, ph);
         vQuickRender();
       });
@@ -10180,7 +10181,7 @@
       dsRemoveSale(V.lastId);
       V.lastId = '';
       if (no) noInput.value = no;
-      Q.tt = ''; Q.fb = '';
+      Q.tt = ''; Q.fb = ''; Q.photo = '';
       renderAll();
       vBanner('warn', t('voice_undone'), V.lastRaw, false);
       flashMsg(t('voice_undone'));
@@ -10313,7 +10314,7 @@
     document.getElementById('voiceQuickUndo').addEventListener('click', vUndoLast);
     document.getElementById('voiceChatBtn').addEventListener('click', function () { vChatRead(); });
     document.getElementById('voiceQuickSelX').addEventListener('click', function () {
-      Q.tt = ''; Q.fb = '';
+      Q.tt = ''; Q.fb = ''; Q.photo = '';
       vQuickRender();
     });
     document.getElementById('voiceQuickClear').addEventListener('click', function () {
@@ -10590,6 +10591,7 @@
       Q.seq = 0;
       Q.tt = '';
       Q.fb = '';
+      Q.photo = '';
       testSeed();
       renderAll();
       flashMsg(t('test_cleared'));
