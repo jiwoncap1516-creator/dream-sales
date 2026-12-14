@@ -2578,9 +2578,9 @@
     .vc-topbar .vc-lang { justify-content: flex-end; }
     .vc-topbar .vl-b { padding: 5px 8px; font-size: 10px; }
 
-    /* 🖥️ 화면 연결 · 🔄 채팅 읽기 — 큰 버튼 두 개 */
-    .vc-screenrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .vc-screenrow.solo { grid-template-columns: 1fr; }
+    /* 🖥️ 화면 연결 · 🔄 채팅 읽기 · ⚡ 자동 4초 (#11830 — 스위치를 화면 옆에) */
+    .vc-screenrow { display: grid; grid-template-columns: 1fr 1fr 82px; gap: 8px; }
+    .vc-screenrow.solo { grid-template-columns: 1fr 82px; }
     .vc-huge {
       display: flex;
       flex-direction: column;
@@ -2679,8 +2679,6 @@
        ⚡ 자동 4초 스위치 (#11830 — 🖥️ 화면 옆) · 💬 큰 채팅창 버튼
        지원님 "실시간자동 4초는 뭐지…" → "네" (기본 OFF · 켜면 4초마다 채팅 읽기)
        ══════════════════════════════════════════════════════════════ */
-    .vc-screenrow { grid-template-columns: 1fr 1fr 82px; }
-    .vc-screenrow.solo { grid-template-columns: 1fr 82px; }
     .vc-auto {
       display: flex;
       flex-direction: column;
@@ -2731,10 +2729,10 @@
     }
 
     /* ══════════════════════════════════════════════════════════════
-       💬 큰 채팅 확대창 — 방송 중 틱톡 대화를 폰에서도 크게
+       📺 방송 모드 — 화면 전체 3단 (위 컨트롤 · 가운데 큰 채팅 · 아래 미니 정산서)
        지원님 "틱톡 눈아파서 대화내용 실시간으로 빨리 못봐?" (#11830)
-       · 화면 전체 · 줄마다 닉네임(굵게)+내용(모바일 20~24px)+시간 · 최신이 아래
-       · 맨 위 🥇 1등 요약 바 — 누르면 그 손님 큰 사진 정산 팝업으로 이어짐
+       "큰채팅창에 손님창이 뜨고 등록하는 인터페이스… 채팅창과 정산서를 둘 다 등록가능하게"
+       · 위 ~1/4 컨트롤 · 가운데 ~1/2 큰 채팅(줄을 눌러 정산 팝업) · 아래 ~1/4 미니 정산서
        · ?overlay=1 방송 창에서는 열리지 않는다
        ══════════════════════════════════════════════════════════════ */
     body.bchat-on { overflow: hidden; }
@@ -2743,31 +2741,79 @@
       inset: 0;
       z-index: 140;
       display: none;
-      flex-direction: column;
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 24%);
+      height: 100vh;
+      height: 100dvh;
       background: var(--bg);
       color: var(--text);
+      overflow: hidden;
     }
-    .bigchat.open { display: flex; }
+    .bigchat.open { display: grid; }
     .bigchat[hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    /* ① 위 — 컨트롤 메뉴 */
     .bc-head {
-      flex: 0 0 auto;
       display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+      padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
       background: var(--surface);
       border-bottom: 1px solid var(--line);
     }
-    .bc-title {
-      flex: 1 1 auto;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: clamp(16px, 4.4vw, 21px);
-      font-weight: 900;
-      letter-spacing: -0.4px;
+    .l3-row { display: flex; align-items: stretch; gap: 6px; flex-wrap: nowrap; width: 100%; max-width: 720px; margin: 0 auto; justify-content: center; }
+    .l3-b {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-width: 52px;
+      min-height: 44px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
+    .l3-b .vc-ic { font-size: 16px; line-height: 1; }
+    .l3-b .vc-lb { font-size: 9.5px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; white-space: nowrap; }
+    .l3-b[hidden] { display: none !important; }
+    .l3-b.on { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .l3-b.live { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .l3-b:active { transform: scale(0.97); }
+    .l3-stat { display: flex; justify-content: flex-end; min-height: 12px; }
+    /* 손님이 없을 때도 위 칸 높이가 그대로 — 방송 중에 채팅창이 들썩이지 않게 */
+    .l3-idle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px dashed var(--line-2);
+      color: var(--sub);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.35;
+    }
+    .l3-idle[hidden] { display: none !important; }
     .bc-stat {
       flex: 0 0 auto;
       font-family: var(--mono);
@@ -2778,9 +2824,53 @@
       text-align: right;
     }
     .bc-stat.hot { color: var(--accent); }
-    .bc-read {
+    /* ⚡ 확대창 안의 자동 4초 스위치 — 모달을 나가지 않고 바로 켜고 끈다 (#11830 추가 요청) */
+    .bc-auto {
       flex: 0 0 auto;
-      min-height: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 52px;
+      min-height: 44px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line-2);
+      background: var(--surface);
+      color: var(--sub);
+      font-family: var(--sans);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bc-auto .ba-lb { font-size: 10px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; white-space: nowrap; }
+    .bc-auto .ba-track {
+      position: relative;
+      width: 32px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--line-2);
+      transition: background 0.16s;
+    }
+    .bc-auto .ba-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.16s;
+    }
+    .bc-auto.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .bc-auto.on .ba-track { background: var(--accent); }
+    .bc-auto.on .ba-knob { transform: translateX(15px); }
+    .bc-auto:active { transform: scale(0.97); }
+    .bc-read {
+      flex: 1 1 auto;
+      max-width: 200px;
+      min-height: 44px;
       padding: 6px 11px;
       border-radius: 12px;
       border: 1.5px solid color-mix(in srgb, var(--accent) 50%, var(--line-2));
@@ -2863,26 +2953,36 @@
       white-space: nowrap;
     }
     .bc-list {
-      flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: 8px 12px calc(14px + env(safe-area-inset-bottom));
+      padding: 6px 10px 8px;
       display: flex;
       flex-direction: column;
       gap: 3px;
+      background: var(--bg);
     }
+    /* 채팅 줄은 눌러서 바로 정산 — 손가락으로 누를 수 있게 버튼으로 */
     .bc-line {
       display: flex;
       align-items: baseline;
       gap: 8px;
+      width: 100%;
       padding: 5px 8px 7px;
+      border: 0;
       border-radius: 11px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--sans);
+      text-align: left;
       /* 태국어 위아래 글자가 잘리지 않게 줄 간격을 속 시원하게 */
       line-height: 1.55;
       word-break: break-word;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
+    .bc-line:active { background: var(--accent-soft); }
     .bc-line.bc-new { animation: bcIn 1.1s ease-out 1; }
     @keyframes bcIn { from { background: var(--accent-soft); } to { background: transparent; } }
     .bc-nick {
@@ -2931,16 +3031,102 @@
     @media (min-width: 1000px) {
       .bc-list { width: 100%; max-width: 1000px; margin: 0 auto; }
     }
-    .bc-foot {
-      flex: 0 0 auto;
-      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--line);
+
+    /* ③ 아래 — 미니 실시간 정산서 (방금 등록 · 바로 추가/수정) */
+    .live-set {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px 10px calc(6px + env(safe-area-inset-bottom));
       background: var(--surface);
-      color: var(--sub);
-      font-size: 10.5px;
-      font-weight: 700;
-      line-height: 1.45;
+      border-top: 1px solid var(--line);
+      overflow: hidden;
     }
+    .ls-head { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; }
+    .ls-title { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: var(--text); letter-spacing: -0.2px; }
+    .ls-sum {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--sub);
+      text-align: right;
+    }
+    .ls-all {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      background: var(--head);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ls-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+    .ls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 34px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--head);
+      color: var(--text);
+      font-family: var(--sans);
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ls-row.on { border-color: var(--accent); background: var(--accent-soft); }
+    .ls-row b { flex: 0 0 auto; min-width: 20px; font-family: var(--mono); font-size: 11.5px; font-weight: 900; color: var(--sub); }
+    .ls-row span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 900; }
+    .ls-row i { flex: 0 0 auto; font-family: var(--mono); font-style: normal; font-size: 13.5px; font-weight: 900; color: var(--accent); }
+    .ls-empty { padding: 6px 4px; font-size: 11px; font-weight: 700; color: var(--sub); }
+    .ls-add { flex: 0 0 auto; display: flex; gap: 5px; }
+    .ls-add[hidden] { display: none !important; }
+    .ls-add input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 38px;
+      padding: 4px 9px;
+      border: 1.5px solid var(--line-2);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .ls-add input:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--surface); }
+    .ls-add input#liveAmt, .ls-add input#liveEditAmt { flex: 0 0 86px; font-family: var(--mono); }
+    .ls-plus {
+      flex: 0 0 auto;
+      min-width: 44px;
+      min-height: 38px;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ls-plus.save { background: var(--text); color: var(--surface); font-size: 12.5px; }
+    .ls-plus.del { background: var(--red-soft); color: var(--red); font-size: 14px; min-width: 38px; }
+    .ls-plus.cancel { background: var(--head); color: var(--sub); border: 1px solid var(--line-2); font-size: 13px; min-width: 34px; }
 
     /* ══════════════════════════════════════════════════════════════
        🤖 AI 보조 어드민 — 라이브 경매 · 룰렛 · 중간 농담 · 방송 창
@@ -4068,21 +4254,60 @@
   </div>
 
   <!-- ══ 💬 큰 채팅 확대창 (#11830) — 방송 중 틱톡 대화를 폰에서도 크게 실시간으로 ══ -->
+  <!-- ══ 📺 방송 모드 — 화면 전체 3단 (위 1/4 컨트롤 · 가운데 1/2 큰 채팅 · 아래 1/4 미니 정산서) ══
+       지원님 "큰채팅창에 손님창이 뜨고 등록하는 인터페이스… 채팅창과 정산서를 둘 다 등록가능하게" (#11830) -->
   <div id="bigChat" class="bigchat" role="dialog" aria-modal="true" aria-labelledby="bigChatTitle" hidden>
-    <div class="bc-head">
-      <span class="bc-title" id="bigChatTitle" data-i18n="bigchat_title">💬 큰 채팅</span>
-      <span class="bc-stat" id="bigChatStat">—</span>
-      <button type="button" class="bc-read" id="bigChatRead" data-i18n="bigchat_read">🔄 읽기</button>
-      <button type="button" class="bc-x" id="bigChatClose" data-i18n-aria="vpop_close" aria-label="닫기">✕</button>
+    <span class="sr-only" id="bigChatTitle" data-i18n="bigchat_title">💬 큰 채팅</span>
+    <!-- ① 위 1/4 — 컨트롤 메뉴 -->
+    <div class="bc-head" id="liveTop">
+      <div class="l3-row">
+        <button type="button" class="l3-b" id="bigChatClose" data-i18n-aria="live_back" aria-label="정산서로 돌아가기">⬅</button>
+        <button type="button" class="l3-b" id="liveScreenBtn" hidden aria-label="화면">
+          <span class="vc-ic">🖥️</span>
+          <span class="vc-lb" data-i18n="voice_screen_short">화면</span>
+        </button>
+        <button type="button" class="bc-auto" id="bigChatAuto" role="switch" aria-checked="false" data-i18n-aria="voice_auto_aria" aria-label="자동 4초 실시간 읽기">
+          <span class="ba-lb" aria-hidden="true" data-i18n="voice_auto_short">⚡ 4초</span>
+          <span class="ba-track" aria-hidden="true"><i class="ba-knob"></i></span>
+        </button>
+        <button type="button" class="bc-read" id="bigChatRead" data-i18n="bigchat_read">🔄 읽기</button>
+        <button type="button" class="l3-b mic" id="liveMicBtn" aria-label="마이크">
+          <span class="vc-ic">🎤</span>
+          <span class="vc-lb" data-i18n="voice_mic_short">마이크</span>
+        </button>
+      </div>
+      <button type="button" class="bc-top" id="bigChatTop" hidden>
+        <span class="bc-toprank" id="bigChatTopRank">🥇 1등</span>
+        <span class="bc-topwho" id="bigChatTopWho"></span>
+        <span class="bc-topamt" id="bigChatTopAmt"></span>
+        <span class="bc-topgo" data-i18n="bigchat_top_go">톡 눌러 정산</span>
+      </button>
+      <div class="l3-idle" id="bigChatIdle" data-i18n="live_wait">아직 손님 없음 · 대화에서 "저요"를 기다리는 중이에요</div>
+      <div class="l3-stat"><span class="bc-stat" id="bigChatStat">—</span></div>
     </div>
-    <button type="button" class="bc-top" id="bigChatTop" hidden>
-      <span class="bc-toprank" id="bigChatTopRank">🥇 1등</span>
-      <span class="bc-topwho" id="bigChatTopWho"></span>
-      <span class="bc-topamt" id="bigChatTopAmt"></span>
-      <span class="bc-topgo" data-i18n="bigchat_top_go">톡 눌러 정산</span>
-    </button>
+    <!-- ② 가운데 1/2 — 큰 실시간 채팅 (줄을 누르면 그 손님 정산 팝업) -->
     <div class="bc-list" id="bigChatList" aria-live="polite"></div>
-    <div class="bc-foot" id="bigChatFoot" data-i18n="bigchat_foot">최신 대화가 아래에 쌓여요 · 🥇 1등 바를 누르면 바로 정산</div>
+    <!-- ③ 아래 1/4 — 미니 실시간 정산서 (방금 등록 · 바로 추가/수정) -->
+    <section class="live-set" id="liveSettle">
+      <div class="ls-head">
+        <span class="ls-title" data-i18n="live_settle">🧾 방금 등록</span>
+        <span class="ls-sum" id="liveSum">—</span>
+        <button type="button" class="ls-all" id="liveAllBtn" data-i18n="live_all">전체 정산서 ›</button>
+      </div>
+      <div class="ls-list" id="liveList"></div>
+      <div class="ls-add" id="liveAdd">
+        <input id="liveNick" autocomplete="off" data-i18n-ph="live_nick_ph" placeholder="닉네임" aria-label="닉네임" />
+        <input id="liveAmt" type="number" inputmode="numeric" min="0" step="1000" data-i18n-ph="live_amt_ph" placeholder="금액" aria-label="금액" />
+        <button type="button" class="ls-plus" id="liveAddBtn" aria-label="등록">＋</button>
+      </div>
+      <div class="ls-add" id="liveEdit" hidden>
+        <input id="liveEditNick" autocomplete="off" data-i18n-ph="live_nick_ph" placeholder="닉네임" aria-label="닉네임 수정" />
+        <input id="liveEditAmt" type="number" inputmode="numeric" min="0" step="1000" data-i18n-ph="live_amt_ph" placeholder="금액" aria-label="금액 수정" />
+        <button type="button" class="ls-plus save" id="liveSaveBtn" data-i18n="live_save">저장</button>
+        <button type="button" class="ls-plus del" id="liveDelBtn" aria-label="삭제">🗑</button>
+        <button type="button" class="ls-plus cancel" id="liveCancelBtn" aria-label="취소">✕</button>
+      </div>
+    </section>
   </div>
 
   <footer class="bar">
@@ -4284,6 +4509,7 @@
         vpop_amount_go: '등록',
         /* ⚡ 자동 4초 · 💬 큰 채팅 확대창 (#11830) */
         voice_auto: '자동 4초',
+        voice_auto_short: '⚡ 4초',
         voice_auto_aria: '⚡ 자동 4초 실시간 읽기',
         voice_auto_on: '⚡ 자동 4초 켜짐',
         voice_auto_off: '⚡ 자동 4초 꺼짐',
@@ -4294,8 +4520,19 @@
         bigchat_read_run: '읽는 중…',
         bigchat_empty: '아직 읽은 대화가 없어요\n🖥️ 화면을 연결하고 🔄 채팅 읽기나 ⚡ 자동 4초를 켜면\n여기에 최신 대화가 실시간으로 쌓여요',
         bigchat_noauto: '수동 · 🔄 읽기',
-        bigchat_foot: '최신 대화가 아래에 쌓여요 · 🥇 1등 바를 누르면 바로 정산',
+        /* 📺 방송 모드 3단 — 미니 정산서·채팅 톡 (#11830) */
+        live_settle: '🧾 방금 등록',
+        live_all: '전체 정산서 ›',
+        live_empty: '오늘 등록이 아직 없어요 — 아래에 닉네임·금액을 넣으면 바로 들어가요',
+        live_save: '저장',
+        live_back: '정산서로 돌아가기',
+        live_nick_ph: '닉네임',
+        live_amt_ph: '금액',
+        live_tap_none: '이 줄에는 닉네임이 안 보여요 — 다른 줄을 눌러 주세요',
+        live_tap_full: '손님 목록이 3명이라 더 못 올려요 — 하나 등록하거나 ✕로 비워 주세요',
+        live_deleted: '삭제했어요',
         bigchat_top_go: '톡 눌러 정산',
+        live_wait: '아직 손님 없음 · 대화에서 "저요"를 기다리는 중이에요',
         bigchat_top_ask: '가격 물어보기',
         bigchat_more: '외 {n}명',
         bigchat_stat: '마지막 {t} · {n}줄',
@@ -4681,6 +4918,7 @@
         vpop_amount_go: 'บันทึก',
         /* ⚡ อัตโนมัติ 4 วิ · 💬 หน้าต่างแชทใหญ่ (#11830) */
         voice_auto: 'อัตโนมัติ 4 วิ',
+        voice_auto_short: '⚡ 4 วิ',
         voice_auto_aria: '⚡ อ่านแชทอัตโนมัติทุก 4 วินาที',
         voice_auto_on: '⚡ อัตโนมัติ 4 วิ เปิด',
         voice_auto_off: '⚡ อัตโนมัติ 4 วิ ปิด',
@@ -4691,8 +4929,19 @@
         bigchat_read_run: 'กำลังอ่าน…',
         bigchat_empty: 'ยังไม่มีบทสนทนาที่อ่านมา\nเชื่อมต่อหน้าจอ 🖥️ แล้วกด 🔄 อ่านแชท หรือ ⚡ อัตโนมัติ 4 วิ\nบทสนทนาล่าสุดจะขึ้นที่นี่แบบเรียลไทม์',
         bigchat_noauto: 'manual · 🔄 อ่าน',
-        bigchat_foot: 'บทสนทนาล่าสุดอยู่ด้านล่าง · แตะแถบ 🥇 ที่ 1 เพื่อสรุปยอด',
+        /* 📺 โหมดไลฟ์ 3 ชั้น — สรุปยอดเล็ก · แตะแชท (#11830) */
+        live_settle: '🧾 เพิ่งบันทึก',
+        live_all: 'สรุปยอดทั้งหมด ›',
+        live_empty: 'วันนี้ยังไม่มีรายการ — พิมพ์ชื่อกับราคาด้านล่างได้เลย',
+        live_save: 'บันทึก',
+        live_back: 'กลับไปหน้าสรุปยอด',
+        live_nick_ph: 'ชื่อ',
+        live_amt_ph: 'ราคา',
+        live_tap_none: 'บรรทัดนี้ไม่มีชื่อ — แตะบรรทัดอื่น',
+        live_tap_full: 'มีลูกค้า 3 คนแล้ว — บันทึกหรือกด ✕ ก่อน',
+        live_deleted: 'ลบแล้ว',
         bigchat_top_go: 'แตะเพื่อสรุป',
+        live_wait: 'ยังไม่มีลูกค้า · รอคำว่า "เอา" ในแชทอยู่',
         bigchat_top_ask: 'ถามราคา',
         bigchat_more: 'อีก {n} คน',
         bigchat_stat: 'อ่านล่าสุด {t} · {n} บรรทัด',
@@ -10208,20 +10457,24 @@
       V.bannerTimer = setTimeout(function () { b.hidden = true; }, 8000);
     }
     function vPaintMic(on) {
-      var b = document.getElementById('voiceMicBtn');
-      if (!b) return;
-      b.classList.toggle('on', !!on);
-      var lb = b.querySelector('.vc-lb');
-      lb.setAttribute('data-i18n', on ? 'voice_stop' : 'voice_mic_short');
-      lb.textContent = t(on ? 'voice_stop' : 'voice_mic_short');
+      [document.getElementById('voiceMicBtn'), document.getElementById('liveMicBtn')].forEach(function (b) {
+        if (!b) return;
+        b.classList.toggle('on', !!on);
+        var lb = b.querySelector('.vc-lb');
+        if (!lb) return;
+        lb.setAttribute('data-i18n', on ? 'voice_stop' : 'voice_mic_short');
+        lb.textContent = t(on ? 'voice_stop' : 'voice_mic_short');
+      });
     }
     function vPaintScreen(on) {
-      var b = document.getElementById('voiceScreenBtn');
-      if (!b) return;
-      b.classList.toggle('live', !!on);
-      var lb = b.querySelector('.vc-lb');
-      lb.setAttribute('data-i18n', on ? 'voice_screen_on_short' : 'voice_screen_short');
-      lb.textContent = t(on ? 'voice_screen_on_short' : 'voice_screen_short');
+      [document.getElementById('voiceScreenBtn'), document.getElementById('liveScreenBtn')].forEach(function (b) {
+        if (!b) return;
+        b.classList.toggle('live', !!on);
+        var lb = b.querySelector('.vc-lb');
+        if (!lb) return;
+        lb.setAttribute('data-i18n', on ? 'voice_screen_on_short' : 'voice_screen_short');
+        lb.textContent = t(on ? 'voice_screen_on_short' : 'voice_screen_short');
+      });
     }
 
     /* ── 듣는 동안 보이는 것 (볼륨미터 · 실시간 자막 · 끝 버튼) ── */
@@ -11877,8 +12130,10 @@
       el.hidden = false;
       el.classList.add('open');
       document.body.classList.add('bchat-on');
+      try { vLiveCancelEdit(); } catch (e) {}
       vBigChatPaint(true);
       vBigChatScroll(true);
+      try { vLiveMiniRender(); } catch (e) {}
       try { cfBoot(); } catch (e) {}
       try { document.getElementById('bigChatClose').focus({ preventScroll: true }); } catch (e) {}
       return true;
@@ -11906,8 +12161,10 @@
       var guests = vPopChat();
       var top = guests[0] || null;
       var bar = document.getElementById('bigChatTop');
+      var idle = document.getElementById('bigChatIdle');
       if (bar) {
         bar.hidden = !top;
+        if (idle) idle.hidden = !!top;
         if (top) {
           var who = document.getElementById('bigChatTopWho');
           var amt = document.getElementById('bigChatTopAmt');
@@ -11947,8 +12204,11 @@
         lines.forEach(function (l) {
           var k = vNorm(l.nick || '') + '|' + l.text + '|' + (l.at || '');
           seen[k] = 1;
-          var row = document.createElement('div');
+          /* 줄을 그냥 누르면 그 손님 정산 팝업 — 방송 중 손이 밠라도 한 번에 */
+          var row = document.createElement('button');
+          row.type = 'button';
           row.className = 'bc-line' + (was[k] ? '' : ' bc-new');
+          row.setAttribute('data-nick', l.nick || '');
           var nk = document.createElement('span');
           nk.className = 'bc-nick';
           nk.textContent = l.nick || '?';
@@ -11968,6 +12228,144 @@
         BC.seen = seen;
       }
       vBigChatScroll(force);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       🧾 아래 1/4 — 미니 실시간 정산서 (#11830 추가 요청)
+       "채팅창과 정산서를 둘 다 등록가능하게" · 방금 등록된 줄이 바로 보이고
+       닉네임·금액을 그 자리에서 추가/수정/삭제하고, 전체 정산서로 건너간다
+       ══════════════════════════════════════════════════════════════════ */
+    var LIVE = { editId: '' };
+    function vLiveToday() {
+      var d = todayStr();
+      return getSales().filter(function (x) { return (x.date || d) === d; });
+    }
+    function vLiveMiniRender() {
+      var box = document.getElementById('liveList');
+      if (!box) return;
+      var all = vLiveToday();
+      var sum = all.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+      var sm = document.getElementById('liveSum');
+      if (sm) sm.textContent = all.length + t('unit_row') + ' · ' + num(sum) + t('won');
+      box.textContent = '';
+      var rows = all.slice().reverse().slice(0, 6);
+      if (!rows.length) {
+        var em = document.createElement('div');
+        em.className = 'ls-empty';
+        em.textContent = t('live_empty');
+        box.appendChild(em);
+        return;
+      }
+      rows.forEach(function (x) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ls-row' + (LIVE.editId === x.id ? ' on' : '');
+        b.setAttribute('data-id', x.id);
+        var n = document.createElement('b');
+        n.textContent = String(x.no || '·');
+        var w = document.createElement('span');
+        w.textContent = (x.tt || x.fb || '');
+        var a = document.createElement('i');
+        a.textContent = num(x.amount) + t('won');
+        b.appendChild(n);
+        b.appendChild(w);
+        b.appendChild(a);
+        b.addEventListener('click', function () { vLiveEdit(x.id); });
+        box.appendChild(b);
+      });
+    }
+    /* 채팅 줄 톡 → 그 손님 큰 사진+가격 정산 팝업 (손님 목록에 없으면 그 자리에서 추가) */
+    function vFeedTap(nick) {
+      nick = String(nick || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!nick) { flashMsg(t('live_tap_none')); return false; }
+      var list = vPopChat(), idx = -1;
+      for (var j = 0; j < list.length; j++) {
+        if (vNorm(list[j].nick) === vNorm(nick)) { idx = j; break; }
+      }
+      if (idx < 0) idx = vChatAddGuest(nick);
+      if (idx < 0) { flashMsg(t('live_tap_full')); return false; }
+      return vPopForceOpen(idx);
+    }
+    /* 채팅에서 직접 고른 손님을 선착순 목록에 올린다 (최대 3명 유지) */
+    function vChatAddGuest(nick) {
+      nick = String(nick || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!nick) return -1;
+      var k = vNorm(nick), list = Q.chat || [];
+      for (var i = 0; i < list.length; i++) { if (vNorm(list[i].nick) === k) return i; }
+      if (list.length >= 3) return -1;
+      Q.seq = (Q.seq || 0) + 1;
+      list.push({ nick: nick, price: 0, photo: '', at: Date.now(), seq: Q.seq, done: false, mine: 1 });
+      Q.chat = list;
+      try { vQuickRender(); } catch (e) {}
+      try { cqPushSoon(); } catch (e) {}
+      for (var j = 0; j < vPopChat().length; j++) {
+        if (vNorm(vPopChat()[j].nick) === k) return j;
+      }
+      return list.length - 1;
+    }
+    /* 미니 정산서 — 바로 추가 */
+    function vLiveAdd() {
+      var nm = document.getElementById('liveNick');
+      var am = document.getElementById('liveAmt');
+      var nick = String((nm && nm.value) || '').trim();
+      var val = normalizePrice((am && am.value) || 0);
+      if (!nick) { flashMsg(t('voice_quick_need_nick')); try { if (nm) nm.focus(); } catch (e) {} return ''; }
+      if (!(val > 0)) { flashMsg(t('voice_quick_need_price')); try { if (am) am.focus(); } catch (e) {} return ''; }
+      var no = vNextNo();
+      var m = vMatch(nick);
+      var id = dsCommitSale({ no: no, tt: nick, fb: (m && m.fb) || '', amount: val, voiceRaw: '🧾 ' + nick + ' ' + num(val) + t('won') });
+      if (!id) return '';
+      bumpAutoNo(no);
+      if (nm) nm.value = '';
+      if (am) am.value = '';
+      renderAll();
+      flashMsg('✅ ' + (no ? no + '번 ' : '') + nick + ' ' + num(val) + t('won'));
+      return id;
+    }
+    function vLiveEdit(id) {
+      var rec = getJSON(K.salePrefix + id, null);
+      if (!rec) return;
+      LIVE.editId = id;
+      var add = document.getElementById('liveAdd'), ed = document.getElementById('liveEdit');
+      if (add) add.hidden = true;
+      if (ed) ed.hidden = false;
+      var n = document.getElementById('liveEditNick'), a = document.getElementById('liveEditAmt');
+      if (n) n.value = rec.tt || rec.fb || '';
+      if (a) a.value = String(rec.amount || '');
+      vLiveMiniRender();
+      try { if (n) n.focus(); } catch (e) {}
+    }
+    function vLiveCancelEdit() {
+      LIVE.editId = '';
+      var add = document.getElementById('liveAdd'), ed = document.getElementById('liveEdit');
+      if (add) add.hidden = false;
+      if (ed) ed.hidden = true;
+      try { vLiveMiniRender(); } catch (e) {}
+    }
+    function vLiveSaveEdit() {
+      var id = LIVE.editId;
+      var rec = id ? getJSON(K.salePrefix + id, null) : null;
+      if (!rec) { vLiveCancelEdit(); return; }
+      var nick = String(((document.getElementById('liveEditNick') || {}).value) || '').trim();
+      var val = normalizePrice(((document.getElementById('liveEditAmt') || {}).value) || 0);
+      if (nick) rec.tt = nick;
+      if (val > 0) rec.amount = val;
+      keepDropSales([id]);
+      setJSON(K.salePrefix + id, rec);
+      keepAdd(rec);
+      vLiveCancelEdit();
+      renderAll();
+      flashMsg('✏️ ' + (rec.no ? rec.no + '\uBC88 ' : '') + (rec.tt || '') + ' ' + num(rec.amount) + t('won'));
+    }
+    function vLiveDelete() {
+      var id = LIVE.editId;
+      if (!id) return;
+      var rec = getJSON(K.salePrefix + id, null);
+      var no = (rec && rec.no) || '';
+      dsRemoveSale(id);
+      vLiveCancelEdit();
+      renderAll();
+      flashMsg(no ? t('voice_deleted').replace('{no}', no) : t('live_deleted'));
     }
 
     /* ── ⚡ 자동 4초 ── */
@@ -12014,14 +12412,22 @@
       }, function () { if (btn) btn.classList.remove('on'); });
       return 1;
     }
+    function vAutoPaint() {
+      /* 카드 옆 스위치와 💬 확대창 안 스위치는 같은 상태를 본다 */
+      var on = !!AUTO.on;
+      [document.getElementById('voiceAutoBtn'), document.getElementById('bigChatAuto')].forEach(function (b) {
+        if (!b) return;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
     function vAutoSet(on) {
       on = !!on;
       if (on && OVERLAY) on = false;
       if (on && !V.screenOn && !TEST) { flashMsg(t('voice_auto_need_screen')); on = false; }
       var was = AUTO.on;
       AUTO.on = on;
-      var b = document.getElementById('voiceAutoBtn');
-      if (b) { b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+      vAutoPaint();
       if (on && !was) {
         AUTO.n = 0; AUTO.skip = 0; AUTO.last = 0;
         vAutoStop();
@@ -12061,10 +12467,15 @@
       else if (V_TEST_I === 3) vChatMerge({ chat: [{ nick: '셋째', price: 0 }] }, '', true);
     }
     /* 💬 큰 채팅의 🥇 바 — 폰·PC 어디서든 그 손님 큰 사진 팝업을 연다 */
-    function vPopForceOpen() {
+    function vPopForceOpen(idx) {
       if (!vPopChat().length) { flashMsg(t('voice_chat_none')); return false; }
       VC_POP.force = true;
       vPopOpen();
+      /* 채팅에서 고른 그 손님으로 바로 (없으면 1등) */
+      if (typeof idx === 'number' && idx > 0 && idx < vPopChat().length) {
+        VC_POP.i = idx;
+        vPopPaint(true);
+      }
       return true;
     }
 
@@ -12121,6 +12532,7 @@
     document.getElementById('voiceChatBtn').addEventListener('click', function () { vChatRead(true); });
     /* 💬 큰 채팅 확대창 · ⚡ 자동 4초 (#11830) */
     document.getElementById('voiceAutoBtn').addEventListener('click', function () { vAutoSet(!AUTO.on); });
+    document.getElementById('bigChatAuto').addEventListener('click', function () { vAutoSet(!AUTO.on); });
     document.getElementById('bigChatBtn').addEventListener('click', vBigChatToggle);
     document.getElementById('bigChatClose').addEventListener('click', vBigChatClose);
     document.getElementById('bigChatRead').addEventListener('click', function () {
@@ -12134,6 +12546,39 @@
       }, function () { if (b) { b.classList.remove('on'); b.textContent = t('bigchat_read'); } });
     });
     document.getElementById('bigChatTop').addEventListener('click', function () { vPopForceOpen(); });
+    /* 📺 방송 모드 — 위 컨트롤 · 가운데 채팅 톡 · 아래 미니 정산서 (#11830) */
+    document.getElementById('bigChatList').addEventListener('click', function (e) {
+      var row = e.target && e.target.closest ? e.target.closest('.bc-line') : null;
+      if (!row) return;
+      vFeedTap(row.getAttribute('data-nick') || '');
+    });
+    document.getElementById('liveScreenBtn').addEventListener('click', function () { vScreenToggle(); });
+    document.getElementById('liveMicBtn').addEventListener('click', function () {
+      if (V.on) vMicOff();
+      else vMicOn();
+      try { vPaintMic(V.on); } catch (e) {}
+    });
+    document.getElementById('liveAllBtn').addEventListener('click', function () {
+      vBigChatClose();
+      try { switchTab('live'); } catch (e) {}
+      try { document.getElementById('entryCard').scrollIntoView({ block: 'center' }); } catch (e) {}
+    });
+    document.getElementById('liveAddBtn').addEventListener('click', function () { vLiveAdd(); });
+    ['liveNick', 'liveAmt'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); vLiveAdd(); }
+      });
+    });
+    document.getElementById('liveSaveBtn').addEventListener('click', function () { vLiveSaveEdit(); });
+    document.getElementById('liveDelBtn').addEventListener('click', function () { vLiveDelete(); });
+    document.getElementById('liveCancelBtn').addEventListener('click', function () { vLiveCancelEdit(); });
+    ['liveEditNick', 'liveEditAmt'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); vLiveSaveEdit(); }
+      });
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && BC.open && !VC_POP.open) vBigChatClose();
     });
@@ -12200,6 +12645,7 @@
     });
     /* 폰·태블릿은 화면 공유 API가 없음 → 🖥️ 버튼은 PC 크롬에서만 보이게 */
     document.getElementById('voiceScreenBtn').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    document.getElementById('liveScreenBtn').hidden = document.getElementById('voiceScreenBtn').hidden;
 
     document.getElementById('testClearBtn').addEventListener('click', testClear);
     /* 이 컴퓨터(127.0.0.1 · localhost)와 🧪 테스트 모드에서만 열리는 시험용 손잡이 — 실제 배포 화면에는 없음 */
@@ -12303,6 +12749,7 @@
         },
         autoSet: function (on) { return vAutoSet(!!on); },
         autoTick: function () { return vAutoTick(); },
+        testReset: function () { V_TEST_I = 0; return 0; },
         busy: function (on) { if (on !== undefined) Q.busy = !!on; return Q.busy; },
         popForce: function () { return vPopForceOpen(); },
         cf: function () { return { on: CF.on, col: CF_COLL, sig: CF.pushedSig || '', lines: (CF.lines || []).length, state: CF.state }; },
@@ -14008,6 +14455,7 @@
       refreshManage();
       renderSearch();
       if (typeof vQuickRender === 'function') vQuickRender();
+      if (typeof vLiveMiniRender === 'function') vLiveMiniRender();
       if (typeof admAfterData === 'function') admAfterData();
     }
 
