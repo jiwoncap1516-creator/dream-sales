@@ -10764,7 +10764,8 @@
           return;
         }
         Q.seq++;
-        Q.chat.push({ nick: nick, price: price, photo: photo || '', at: Date.now(), seq: Q.seq, done: false });
+        /* mine: 이 기기가 방금 읽어서 아직 Firestore에 못 올린 손님 (공유 목록이 비어도 지우지 않음) */
+        Q.chat.push({ nick: nick, price: price, photo: photo || '', at: Date.now(), seq: Q.seq, done: false, mine: 1 });
         added++;
       });
       if (Q.chat.length > 12) Q.chat = Q.chat.slice(-12);
@@ -11822,7 +11823,7 @@
     }
 
     /* ── 📱 PC 채팅 손님 → Firestore → 폰 (?test=1 미접촉) ─────── */
-    var CQ = { on: false, ref: null, sent: false, sig: '', timer: 0, skipped: {}, writing: false, state: 'off' };
+    var CQ = { on: false, ref: null, sent: false, sig: '', pushedSig: null, pushedAt: 0, remoteAt: 0, timer: 0, skipped: {}, writing: false, state: 'off' };
     function cqBoot() {
       if (TEST || OVERLAY || CQ.on) return;
       if (!CL.db || !CL.fs) return;
@@ -11858,8 +11859,9 @@
       if (!CQ.on || !CQ.ref || !CL.fs || TEST) return;
       var items = (Q.chat || []).slice(0, 8);
       var sig = items.map(function (c) { return vNorm(c.nick) + ':' + (c.price || 0) + ':' + (c.done ? 1 : 0); }).join('|');
-      if (sig === CQ.sig && CQ.sent) return;
-      CQ.sig = sig;
+      /* 내가 마지막에 올린 그대로이고 그 뒤 다른 기기 변경이 없었을 때만 건너뜀
+         (다른 기기가 ✕ 하거나 새 손님을 올렸으면 같은 내용이라도 다시 맞춰야 함) */
+      if (sig === CQ.pushedSig && CQ.pushedSig !== null && CQ.pushedAt >= CQ.remoteAt) return;
       CQ.writing = true;
       Promise.all(items.map(function (c) { return cqThumb(c); })).then(function (thumbs) {
         var out = items.map(function (c, i) {
@@ -11868,16 +11870,24 @@
         var payload = { items: out, by: CL.dev, t: Date.now(), full: true, n: out.length };
         var js = '';
         try { js = JSON.stringify(payload); } catch (e) { js = ''; }
-        if (!js) return;
+        if (!js) { CQ.writing = false; return; }
         if (js.length > 700000) {
           out.forEach(function (o) { o.photo = ''; });
           payload.items = out;
-          try { js = JSON.stringify(payload); } catch (e) { return; }
+          try { js = JSON.stringify(payload); } catch (e) { CQ.writing = false; return; }
         }
         if (js.length > 900000) { payload.items = out.slice(0, 3); payload.n = 3; }
         try {
           CL.fs.setDoc(CQ.ref, payload, { merge: true }).then(function () {
-            CQ.sent = true; CQ.writing = false;
+            CQ.sent = true;
+            CQ.writing = false;
+            CQ.pushedSig = sig;
+            CQ.pushedAt = Date.now();
+            /* 올라간 손님은 이제 공유 목록이 기준 (다른 기기에서 ✕ 하면 같이 사라짐) */
+            items.forEach(function (c) { if (c) c.mine = 0; });
+            /* 올리는 사이에 목록이 바뀌었으면 한 번 더 */
+            var nowSig = (Q.chat || []).slice(0, 8).map(function (c) { return vNorm(c.nick) + ':' + (c.price || 0) + ':' + (c.done ? 1 : 0); }).join('|');
+            if (nowSig !== CQ.pushedSig) cqPushSoon();
           }).catch(function () { CQ.writing = false; });
         } catch (e) { CQ.writing = false; }
       }).catch(function () { CQ.writing = false; });
@@ -11903,6 +11913,7 @@
           photo: String((it && it.photo) || '')
         });
       });
+      CQ.remoteAt = Date.now();
       var chat = Q.chat || [];
       var before = chat.map(function (c) { return vNorm(c.nick) + (c.done ? '1' : '0') + (c.price || 0); }).join('|');
       /* 들어온 순서(seq) 유지 + 같은 손님은 금액·완료만 갱신 */
@@ -11918,7 +11929,7 @@
           return;
         }
         Q.seq = Math.max(Q.seq || 0, it.seq || 0) + (it.seq ? 0 : 1);
-        chat.push({ nick: it.nick, price: it.price, photo: it.photo || '', at: now, seq: it.seq || Q.seq, done: it.done });
+        chat.push({ nick: it.nick, price: it.price, photo: it.photo || '', at: now, seq: it.seq || Q.seq, done: it.done, mine: 0 });
       });
       /* PC가 보낸 목록에 없는 채팅 손님은 지움 (방금 이 기기에서 만든 것은 5초 보호) */
       if (o.full !== false) {
@@ -11927,7 +11938,7 @@
         Q.chat = chat.filter(function (c) {
           if (!c) return false;
           if (keep[vNorm(c.nick)]) return true;
-          return (now - (c.at || 0)) < 5000 && !incoming.length;
+          return !!c.mine;   /* 이 기기에서 방금 읽고 아직 못 올린 손님만 남긴다 */
         });
       } else {
         Q.chat = chat;
