@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14161B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="드림 매장">
+<link rel="manifest" href="./live.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./live-icon-192.png">
+<link rel="apple-touch-icon" href="./live-icon-192.png">
+<title>Dream Store Hub · 드림 실제 매장 허브</title>
+<style>
+  :root{--bg:#14161B;--card:#1E2129;--bd:#2E3340;--gold:#E6C27A;--txt:#F3F4F6;--sub:#9CA3AF;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{min-height:100dvh;background:
+      radial-gradient(900px 420px at 50% -140px,rgba(230,194,122,.13),transparent 70%),
+      var(--bg);
+    color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;}
+  .wrap{width:100%;max-width:560px;}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:20px;}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;}
+  .brand img{width:46px;height:46px;border-radius:13px;border:1px solid rgba(230,194,122,.4);box-shadow:0 6px 18px rgba(0,0,0,.45);}
+  .brand .txt{min-width:0;}
+  .brand h1{margin:0;font-size:19px;font-weight:800;color:var(--gold);letter-spacing:-.3px;line-height:1.25;}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--sub);line-height:1.3;}
+  .langs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:10px;border:1px solid var(--bd);flex-shrink:0;}
+  .langs button{border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:700;padding:6px 9px;border-radius:7px;cursor:pointer;font-family:inherit;}
+  .langs button.on{background:var(--gold);color:#14161B;}
+  .grid{display:flex;flex-direction:column;gap:14px;}
+  .tile{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px 16px;display:flex;align-items:center;gap:15px;text-decoration:none;color:inherit;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:transform .12s,border-color .12s,box-shadow .12s;}
+  .tile:active{transform:scale(.985);}
+  .tile:hover{border-color:rgba(230,194,122,.65);box-shadow:0 10px 26px rgba(0,0,0,.38);}
+  .ico{width:68px;height:68px;border-radius:17px;flex-shrink:0;overflow:hidden;border:1px solid rgba(255,255,255,.13);background:#14161B;display:flex;align-items:center;justify-content:center;}
+  .ico img{width:100%;height:100%;object-fit:cover;}
+  .meta{flex:1;min-width:0;}
+  .meta h2{margin:0;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.2px;line-height:1.3;}
+  .meta p{margin:5px 0 0;font-size:13px;color:var(--sub);line-height:1.45;}
+  .go{font-size:24px;color:var(--gold);font-weight:800;line-height:1;padding-left:2px;}
+  .note{margin-top:22px;text-align:center;font-size:12px;color:var(--sub);line-height:1.7;}
+  .note b{color:var(--gold);font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <img src="./live-icon-192.png" alt="Dream Store Hub">
+      <div class="txt">
+        <h1 data-k="title">🏢 드림 실제 매장 허브</h1>
+        <p data-k="sub">직원 · 사장님 실사용 전용</p>
+      </div>
+    </div>
+    <div class="langs">
+      <button onclick="setLang('ko')" id="l-ko" class="on">한국어</button>
+      <button onclick="setLang('th')" id="l-th">ไทย</button>
+      <button onclick="setLang('en')" id="l-en">EN</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <a class="tile" href="./">
+      <div class="ico"><img src="./icon-192.png" alt="Dream Sales"></div>
+      <div class="meta">
+        <h2 data-k="t1">📊 드림 정산 (Sales)</h2>
+        <p data-k="d1">판매 입력 · 오늘 매출 · 고객 분류표 · A4 출력</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+
+    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-delivery/">
+      <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-delivery/icon-192.png" alt="Dream Delivery"></div>
+      <div class="meta">
+        <h2 data-k="t2">📦 드림 택배·CS (Delivery)</h2>
+        <p data-k="d2">페북 주문 정리 · 주소 검증 · CJ 송장 출력</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+
+    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-karrot/">
+      <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-karrot/icon-192.png" alt="Dream Karrot"></div>
+      <div class="meta">
+        <h2 data-k="t3">🥕 당근 · 번장 (Karrot)</h2>
+        <p data-k="d3">사진 · 상품 올리기 · 시세 확인 · 판매 기록</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+
+    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-naesu/">
+      <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-naesu/icon-192.png" alt="Dream Naesu"></div>
+      <div class="meta">
+        <h2 data-k="t4">⚖️ 헌옷 내수 계산기 (Naesu)</h2>
+        <p data-k="d4">무게 · 단가 계산 · 정산서 · 엑셀 저장</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+
+    <a class="tile" href="./studio/">
+      <div class="ico"><img src="./studio/icon-192.png" alt="Dream Studio"></div>
+      <div class="meta">
+        <h2 data-k="t5">🎬 드림 스튜디오 (Studio)</h2>
+        <p data-k="d5">라이브 방송 · 영상 · 상품 콘텐츠 작업</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+  </div>
+
+  <div class="note"><span data-k="note">홈 화면에 추가하면 한 번에 열려요 · Dream Studio</span></div>
+</div>
+
+<script>
+const I18N = {
+  ko: {
+    title:'🏢 드림 실제 매장 허브', sub:'직원 · 사장님 실사용 전용',
+    t1:'📊 드림 정산 (Sales)', d1:'판매 입력 · 오늘 매출 · 고객 분류표 · A4 출력',
+    t2:'📦 드림 택배·CS (Delivery)', d2:'페북 주문 정리 · 주소 검증 · CJ 송장 출력',
+    t3:'🥕 당근 · 번장 (Karrot)', d3:'사진 · 상품 올리기 · 시세 확인 · 판매 기록',
+    t4:'⚖️ 헌옷 내수 계산기 (Naesu)', d4:'무게 · 단가 계산 · 정산서 · 엑셀 저장',
+    t5:'🎬 드림 스튜디오 (Studio)', d5:'라이브 방송 · 영상 · 상품 콘텐츠 작업',
+    note:'홈 화면에 추가하면 한 번에 열려요 · Dream Studio'
+  },
+  th: {
+    title:'🏢 ฮับหน้าร้านจริง Dream', sub:'สำหรับพนักงาน · เจ้าของร้านใช้จริง',
+    t1:'📊 สรุปยอด (Sales)', d1:'บันทึกการขาย · ยอดวันนี้ · ตารางแยกลูกค้า · พิมพ์ A4',
+    t2:'📦 ส่งของ·CS (Delivery)', d2:'รวมออเดอร์ FB · ตรวจที่อยู่ · พิมพ์ใบปะหน้า CJ',
+    t3:'🥕 당근 · 번개 (Karrot)', d3:'ลงรูป · ลงสินค้า · ดูราคาตลาด · บันทึกการขาย',
+    t4:'⚖️ เครื่องคิดเลขเสื้อผ้ามือสอง (Naesu)', d4:'คิดน้ำหนัก · ราคาต่อหน่วย · ใบสรุปยอด · Excel',
+    t5:'🎬 สตูดิโอ (Studio)', d5:'ไลฟ์สด · วิดีโอ · งานคอนเทนต์สินค้า',
+    note:'เพิ่มลงหน้าจอหลักเพื่อเปิดได้ในแตะเดียว · Dream Studio'
+  },
+  en: {
+    title:'🏢 Dream Store Hub', sub:'For staff · owner daily use',
+    t1:'📊 Sales', d1:'Log a sale · today total · customer sheet · A4 print',
+    t2:'📦 Delivery & CS', d2:'Sort FB orders · verify address · print CJ labels',
+    t3:'🥕 Karrot · Bunjang', d3:'Photos · listings · market price · sales log',
+    t4:'⚖️ Used-clothes Calculator', d4:'Weight · unit price · settlement · Excel',
+    t5:'🎬 Dream Studio', d5:'Live shows · video · product content',
+    note:'Add to Home Screen for one-tap access · Dream Studio'
+  }
+};
+function setLang(l){
+  ['ko','th','en'].forEach(x=>document.getElementById('l-'+x).classList.toggle('on',x===l));
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.getAttribute('data-k');
+    if(I18N[l][k]) el.innerHTML=I18N[l][k];
+  });
+  try{ localStorage.setItem('hub_lang', l); }catch(e){}
+}
+try{
+  const saved = localStorage.getItem('hub_lang');
+  if(saved && I18N[saved]) setLang(saved);
+}catch(e){}
+</script>
+</body>
+</html>

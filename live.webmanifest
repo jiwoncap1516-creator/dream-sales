@@ -1,0 +1,19 @@
+{
+  "name": "드림 실제 매장 허브 · Dream Store Hub",
+  "short_name": "드림 매장",
+  "description": "드림스튜디오빈티지 매장 실사용 허브 — 정산 · 택배·CS · 당근·번장 · 내수 계산기 · 스튜디오",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./live.html",
+  "scope": "./",
+  "id": "./live.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14161B",
+  "theme_color": "#14161B",
+  "icons": [
+    { "src": "./live-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./live-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./live-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

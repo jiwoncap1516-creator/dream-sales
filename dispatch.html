@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14161B">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>오늘 출고 · CS 보드 (잠금)</title>
+<style>
+  :root{--bg:#14161B;--card:#1E2129;--bd:#2E3340;--gold:#E6C27A;--txt:#F3F4F6;--sub:#9CA3AF;--err:#F08C7E;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{min-height:100dvh;background:radial-gradient(900px 400px at 50% -140px,rgba(230,194,122,.12),transparent 70%),var(--bg);
+    color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));}
+  .card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px 20px 18px;
+    box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:center;}
+  .icon{font-size:34px;line-height:1;}
+  h1{margin:10px 0 4px;font-size:18px;font-weight:800;color:var(--gold);letter-spacing:-.2px;}
+  p.sub{margin:0 0 16px;font-size:12.5px;color:var(--sub);line-height:1.5;}
+  input{width:100%;text-align:center;letter-spacing:12px;font-size:26px;font-weight:800;color:var(--txt);background:#14161B;
+    border:1px solid var(--bd);border-radius:14px;padding:13px 10px 13px 22px;outline:none;font-family:inherit;}
+  input:focus{border-color:rgba(230,194,122,.75);box-shadow:0 0 0 3px rgba(230,194,122,.12);}
+  button{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--gold);color:#14161B;font-size:16px;font-weight:900;
+    padding:14px;cursor:pointer;font-family:inherit;}
+  button:disabled{opacity:.55;}
+  button:active{transform:scale(.99);}
+  .msg{min-height:18px;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--err);line-height:1.4;}
+  .msg.ok{color:var(--sub);}
+  .langs{display:flex;gap:4px;justify-content:center;margin-bottom:14px;}
+  .langs button{width:auto;margin:0;background:transparent;color:var(--sub);font-size:12px;font-weight:800;padding:5px 10px;border:1px solid transparent;border-radius:8px;}
+  .langs button.on{background:rgba(230,194,122,.14);color:var(--gold);border-color:rgba(230,194,122,.35);}
+  .foot{margin-top:14px;font-size:11.5px;color:var(--sub);line-height:1.5;}
+  .foot a{color:var(--gold);text-decoration:none;font-weight:800;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">📋</div>
+  <h1 data-k="title">오늘 출고 · CS 보드</h1>
+  <p class="sub" data-k="sub">매장 PIN을 넣으면 열립니다 · 처음 한 번만</p>
+
+  <div class="langs">
+    <button onclick="setLang('ko')" id="l-ko" class="on">한국어</button>
+    <button onclick="setLang('th')" id="l-th">ไทย</button>
+    <button onclick="setLang('en')" id="l-en">EN</button>
+  </div>
+
+  <input id="pin" type="tel" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" aria-label="PIN">
+  <button id="go" onclick="submitPin()" data-k="open">열기</button>
+  <div class="msg" id="msg"></div>
+  <div class="foot"><a href="./hub.html" data-k="back">‹ 테스트 허브</a></div>
+</div>
+
+<script>
+const I18N = {
+  ko:{title:'오늘 출고 · CS 보드', sub:'매장 PIN을 넣으면 열립니다 · 처음 한 번만', open:'열기',
+      working:'여는 중…', wrong:'PIN이 맞지 않아요. 다시 넣어 주세요.', net:'보드를 받지 못했어요. 인터넷을 확인해 주세요.',
+      ok:'기억했습니다. 다음부터는 바로 열려요.', back:'‹ 테스트 허브', need:'PIN 4자리를 넣어 주세요.'},
+  th:{title:'บอร์ดแพ็คของ · CS วันนี้', sub:'ใส่ PIN ของร้านเพื่อเปิด · ครั้งแรกครั้งเดียว', open:'เปิด',
+      working:'กำลังเปิด…', wrong:'PIN ไม่ถูกต้อง กรุณาลองใหม่', net:'โหลดบอร์ดไม่ได้ ตรวจสอบอินเทอร์เน็ต',
+      ok:'จำไว้แล้ว ครั้งหน้าจะเปิดให้เลย', back:'‹ ฮับทดสอบ', need:'กรอก PIN 4 หลัก'},
+  en:{title:'Today’s dispatch & CS board', sub:'Enter the store PIN · only once on this device', open:'Open',
+      working:'Opening…', wrong:'Wrong PIN. Please try again.', net:'Could not load the board. Check your connection.',
+      ok:'Saved. It will open directly next time.', back:'‹ Test hub', need:'Enter the 4-digit PIN.'}
+};
+function setLang(l){
+  ['ko','th','en'].forEach(x=>document.getElementById('l-'+x).classList.toggle('on',x===l));
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.getAttribute('data-k');
+    if(I18N[l][k]) el.innerHTML=I18N[l][k];
+  });
+  try{localStorage.setItem('board_lang',l);}catch(e){}
+}
+const $=(id)=>document.getElementById(id);
+function say(t,ok){ const m=$('msg'); m.textContent=t||''; m.classList.toggle('ok',!!ok); }
+function b64(s){
+  const bin=atob(s), out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+let payloadCache=null;
+async function load(){
+  if(payloadCache) return payloadCache;
+  const res=await fetch('./dispatch.enc',{cache:'no-cache'});
+  if(!res.ok) throw new Error('http '+res.status);
+  payloadCache=await res.json();
+  return payloadCache;
+}
+async function decrypt(pin){
+  const d=await load();
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey(
+    {name:'PBKDF2',salt:b64(d.salt),iterations:d.it,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},key,b64(d.ct));
+  return new TextDecoder().decode(plain);
+}
+async function open(pin,remember){
+  const l=document.documentElement.lang;
+  $('go').disabled=true; say(I18N[l].working,true);
+  try{
+    const html=await decrypt(pin);
+    if(remember){ try{localStorage.setItem('board_pin',pin);}catch(e){} }
+    document.open(); document.write(html); document.close();
+  }catch(err){
+    $('go').disabled=false;
+    try{localStorage.removeItem('board_pin');}catch(e){}
+    say(String(err && err.message).indexOf('http')===0 ? I18N[l].net : I18N[l].wrong, false);
+    $('pin').value=''; $('pin').focus();
+  }
+}
+function submitPin(){
+  const l=document.documentElement.lang;
+  const pin=($('pin').value||'').replace(/\D/g,'');
+  if(pin.length<4){ say(I18N[l].need,false); return; }
+  open(pin,true);
+}
+$('pin').addEventListener('keydown',(e)=>{ if(e.key==='Enter') submitPin(); });
+(function init(){
+  let l='ko', savedPin='';
+  try{ l=localStorage.getItem('board_lang')||'ko'; savedPin=localStorage.getItem('board_pin')||''; }catch(e){}
+  if(I18N[l]) setLang(l);
+  if(!window.crypto || !crypto.subtle){
+    say('이 브라우저에서는 보안 연결(https)로 열어야 합니다.',false); return;
+  }
+  if(savedPin) open(savedPin,false);
+  else $('pin').focus();
+})();
+</script>
+</body>
+</html>

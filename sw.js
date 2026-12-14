@@ -1,16 +1,22 @@
 /* Dream Sales — 서비스 워커
    앱 껍데기(index.html · manifest · 아이콘)를 캐시해 오프라인에서도 열린다.
-   · 화면 이동(navigation): 네트워크 우선 → 실패하면 캐시(index.html)
+   · 화면 이동(navigation): 네트워크 우선 → 실패하면 그 주소의 캐시 → 없으면 index.html
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    데이터는 기기(localStorage)에 먼저 저장되고, 공용 저장소(Firebase Firestore) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-sales-v16';
+const CACHE = 'dream-sales-v17';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './hub.html',
+  './hub.webmanifest',
+  './hub-icon-192.png',
+  './live.html',
+  './live.webmanifest',
+  './live-icon-192.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -52,14 +58,21 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
+    /* 화면 이동: 네트워크 우선으로 그 주소를 그 주소 이름으로 캐시하고,
+       끊겼을 때는 같은 주소의 캐시 → 없으면 앱 첫 화면(index.html) 순서로 보여 준다.
+       (허브·출고보드는 자기 주소로 캐시되어 오프라인에서도 자기 화면이 뜬다.) */
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(url.href, copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
+        .catch(() => caches.match(url.href)
+          .then((hit) => hit || caches.match('./index.html'))
+          .then((hit) => hit || caches.match('./')))
     );
     return;
   }
