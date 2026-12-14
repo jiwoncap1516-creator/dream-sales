@@ -1755,7 +1755,8 @@
     .modal {
       position: fixed;
       inset: 0;
-      z-index: 120;
+      /* 💬 큰 채팅(140) · 🥇 1등 팝업(150) 위 — 팝업 사진을 눌렀을 때 사진이 가려지지 않게 (#11830) */
+      z-index: 160;
       background: rgba(10, 12, 14, 0.66);
       display: none;
       align-items: center;
