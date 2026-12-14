@@ -2620,20 +2620,58 @@
     /* 👆 손님 큰 버튼 — 방송 보면서 한눈에, 제일 크게 */
     .vc-nick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .vc-nbwrap { gap: 5px; }
-    .vc-nb { min-height: 68px; padding: 9px 11px; border-radius: 15px; }
+    .vc-nb { min-height: 82px; padding: 10px 12px; border-radius: 16px; }
     .vc-nbrow { gap: 10px; }
-    .vc-th { flex: 0 0 50px; width: 50px; height: 50px; border-radius: 12px; }
-    .vc-nb b { font-size: 16px; letter-spacing: -0.4px; line-height: 1.2; }
-    .vc-nb i { font-size: 11.5px; }
+    .vc-th { flex: 0 0 54px; width: 54px; height: 54px; border-radius: 13px; }
+    .vc-nb b { font-size: 18px; letter-spacing: -0.4px; line-height: 1.2; }
+    .vc-nb i { font-size: 15px; }
     .vc-x { flex: 0 0 36px; width: 36px; font-size: 14px; border-radius: 12px; }
     .vc-qtitle { font-size: 11.5px; }
+    /* 가격은 손님 버튼보다 한 단계 작게 — 여섯 개가 한 줄에 조용히 */
     .vc-price { gap: 7px; }
-    .vc-pb { min-height: 60px; padding: 8px 4px; border-radius: 14px; }
-    .vc-pb b { font-size: 19px; }
+    .vc-pb { min-height: 46px; padding: 8px 6px; border-radius: 13px; }
+    .vc-pb b { font-size: 16px; }
     .vc-pb i { font-size: 10px; }
+    /* 🥇 선착순 1·2·3등 — 1등은 가로 전체로 크게, 2·3등은 아래 두 칸 */
+    .vc-nameline { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+    .vc-nameline b { min-width: 0; }
+    .vc-rank {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--head);
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .vc-rank.gold {
+      padding: 3px 10px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 14px;
+    }
+    #voiceNickGrid.chatmode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #voiceNickGrid .vc-nbwrap.chat.top { grid-column: 1 / -1; }
+    #voiceNickGrid .vc-nbwrap.chat.top .vc-nb { min-height: 100px; padding: 12px 14px; border-radius: 18px; }
+    #voiceNickGrid .vc-nbwrap.chat.top .vc-nb b { font-size: 22px; }
+    #voiceNickGrid .vc-nbwrap.chat.top .vc-th { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 15px; }
+    #voiceNickGrid .vc-nbwrap.chat.top .vc-nb i { font-size: 16px; }
+    #voiceNickGrid .vc-nbwrap.chat.top .vc-x { align-self: center; height: 52px; }
+    #voiceNickGrid .vc-nbwrap.chat:not(.top) .vc-nb { min-height: 76px; }
+    #voiceNickGrid .vc-nbwrap.chat:not(.top) .vc-nameline { flex-direction: column; align-items: flex-start; gap: 2px; }
+    #voiceNickGrid .vc-nbwrap.chat:not(.top) .vc-rank { padding: 1px 6px; font-size: 10.5px; }
+    #voiceNickGrid .vc-nbwrap.chat:not(.top) .vc-x { flex: 0 0 30px; width: 30px; }
+    #voiceNickGrid .vc-nbwrap.chat:not(.top) .vc-nb b { font-size: 17px; }
+    #voiceNickGrid .vc-nbwrap.chat:not(.top) .vc-th { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 12px; }
+    #voiceNickGrid .vc-nbwrap.chat:not(.top) .vc-nb i { font-size: 13px; }
     @media (min-width: 620px) {
       .vc-nick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .vc-nb { min-height: 74px; }
+      .vc-nb { min-height: 88px; }
     }
 
     /* ══════════════════════════════════════════════════════════════
@@ -5179,7 +5217,7 @@
       flashMsg(t('trash_restored'));
     }
 
-    /* 🗑️ 영구 삭제 — 한 고객 (2단계 확인은 화면에서) */
+    /* 🗑️ 영구 삭제 — 한 고객 (확인창 없이 누르는 즉시) */
     function trashDelete(key) {
       if (isArchive()) { flashMsg(t('dl_readonly')); return; }
       const entry = trashList().find(g => g.key === key);
@@ -5311,27 +5349,8 @@
         acts.appendChild(db);
         card.appendChild(acts);
 
-        /* 영구 삭제 2단계 확인 */
-        const delConf = document.createElement('div');
-        delConf.className = 'trash-confirm';
-        delConf.hidden = true;
-        const q = document.createElement('span');
-        q.textContent = t('trash_del_q');
-        const yes = document.createElement('button');
-        yes.type = 'button';
-        yes.className = 'btn small red';
-        yes.textContent = t('btn_yes');
-        yes.addEventListener('click', () => trashDelete(entry.key));
-        const no = document.createElement('button');
-        no.type = 'button';
-        no.className = 'btn small';
-        no.textContent = t('btn_no');
-        no.addEventListener('click', () => { delConf.hidden = true; acts.hidden = false; });
-        delConf.appendChild(q);
-        delConf.appendChild(yes);
-        delConf.appendChild(no);
-        card.appendChild(delConf);
-        db.addEventListener('click', () => { acts.hidden = true; delConf.hidden = false; });
+        /* 누르는 즉시 영구 삭제 — 확인창 없이 보드에서 바로 사라진다 */
+        db.addEventListener('click', () => trashDelete(entry.key));
 
         box.appendChild(card);
       });
@@ -10392,7 +10411,7 @@
       vDone('', false);
     }
 
-    /* ── 🖥️ 화면 캡처 (PC 크롬) ───────────────────── */
+    /* ── 🖥️ 화면 캡처 (PC 크롬) — 손님 버튼·줄 사진용(최대 변 480px · 80KB 아래) ── */
     function vSnap() {
       if (!V.screen || !V.screenOn) return Promise.resolve('');
       return new Promise(function (res) {
@@ -10408,6 +10427,22 @@
           res(out);
         } catch (e) { res(''); }
       });
+    }
+    /* 🔍 채팅 글씨 읽기용 — 버튼 썸네일(480px)과 달리 최대 변 960px 로 선명하게 떠서 Vision 에 보낸다 */
+    var V_CHAT_SIZES = [[960, 0.72], [860, 0.68], [780, 0.62], [700, 0.56], [600, 0.5]];
+    var CHAT_READ_MAX_BYTES = 700 * 1024;
+    function vSnapChat() {
+      if (!V.screen || !V.screenOn) return '';
+      try {
+        var v = document.getElementById('voiceVideo');
+        if (!v || !v.videoWidth) return '';
+        var out = '';
+        for (var i = 0; i < V_CHAT_SIZES.length; i++) {
+          out = vGrab(v, V_CHAT_SIZES[i][0], V_CHAT_SIZES[i][1]);
+          if (out && vBytes(out) <= CHAT_READ_MAX_BYTES) break;
+        }
+        return (out && vBytes(out) <= CHAT_READ_MAX_BYTES) ? out : '';
+      } catch (e) { return ''; }
     }
     function vScreenStop() {
       if (V.screen) { try { V.screen.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
@@ -10442,9 +10477,7 @@
         vPaintScreen(true);
         flashMsg(t('voice_screen_ready'));
         vQuickRender();
-        /* 5초마다 채팅을 읽어 "저요"·가격을 쓴 손님을 들어온 순서대로 올리고 그 순간을 캐처 */
-        vChatTimerOn();
-        setTimeout(function () { if (V.screenOn) vChatRead(); }, 1200);
+        /* 💤 자동 스캔은 끔(수동 전용) — 사장님이 🔄 채팅 읽기를 눌렀을 때만 읽는다 (#11707) */
       }).catch(function (err) {
         if (err && err.name === 'NotAllowedError') flashMsg(t('voice_screen_cancel'));
       });
@@ -10511,7 +10544,7 @@
 
     /* ══════════════════════════════════════════════════════════════════
        👆 두 번 눌러 등록 — 손님(닉네임) 큰 버튼 + 가격 큰 버튼
-       · 🖥️ 화면을 연결해 두면 틱톡 채팅에서 지금 살 사람(가격·저요·CF·เอฟ)을 5초마다 읽어
+       · 🖥️ 화면을 연결해 두고 🔄 채팅 읽기를 누르면 틱톡 채팅에서 지금 살 사람(가격·저요·CF·เอฟ)을 읽어
          "들어온 순서(1·2·3…)"대로 맨 위에 올리고, 그 순간 화면 스냅샷을 같이 저장한다
        · 가격까지 있는 채팅 손님은 1번 눌러 바로 등록, 이름만 있으면 이름 → 가격 두 번
        · 화면이 없으면 오늘 산 손님 + 단골 순으로 보여 준다 (새 손님을 등록하면 바로 반영)
@@ -10522,21 +10555,28 @@
       { v: 5000, l: '5천', t: '5พัน' }, { v: 8000, l: '8천', t: '8พัน' }, { v: 10000, l: '1만', t: '1หมื่น' },
       { v: 12000, l: '1.2만', t: '1.2หมื่น' }, { v: 15000, l: '1.5만', t: '1.5หมื่น' }, { v: 20000, l: '2만', t: '2หมื่น' }
     ];
-    /* 손님 버튼 목록 — ① 채팅에서 들어온 순서 ② 오늘 산 손님 ③ 많이 산 단골 (최대 10) */
+    /* 채팅 손님으로 만들면 안 되는 글자 — AI 헛인식 · 구매 의사 말 · 빈 표시 */
+    var V_CHAT_BAD_NICK = {};
+    ['없음', '익명', '손님', '저요', 'CF', 'F', 'เอา', 'รับ', 'ไม่มี', 'ไม่ระบุ', 'unknown', 'none', '-', '?'].forEach(function (s) {
+      V_CHAT_BAD_NICK[s.toLowerCase()] = 1;
+    });
+    /* 손님 버튼 목록 — 채팅 선착순 1·2·3등(최대 3) · 화면 연결 전에만 오늘 산 손님·단골 */
     function vQuickNames() {
       var out = [], seen = {};
-      function add(tt, fb, price, tag, photo, seq, done) {
+      function add(tt, fb, price, tag, photo, seq, done, rank) {
         tt = String(tt || '').trim(); fb = String(fb || '').trim();
         if (!tt && !fb) return;
         var k = vNorm(tt || fb);
         if (!k || seen[k]) return;
         seen[k] = 1;
-        out.push({ tt: tt, fb: fb, price: price || 0, tag: tag || '', photo: photo || '', seq: seq || 0, done: !!done });
+        out.push({ tt: tt, fb: fb, price: price || 0, tag: tag || '', photo: photo || '', seq: seq || 0, done: !!done, rank: rank || 0 });
       }
-      Q.chat.slice().sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); }).forEach(function (c) {
+      Q.chat.slice().sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); }).forEach(function (c, i) {
         var m = vMatch(c.nick);
-        add(c.nick, (m && m.fb) || '', c.price, 'chat', c.photo, c.seq, c.done);
+        add(c.nick, (m && m.fb) || '', c.price, 'chat', c.photo, c.seq, c.done, i + 1);
       });
+      /* 채팅 손님이 있으면 그 1·2·3등 세 칸만 — 단골 fallback 은 화면 연결 전에만 */
+      if (out.length) return out.slice(0, 3);
       var d = todayStr(), all = getSales();
       all.filter(function (x) { return (x.date || d) === d; }).slice().reverse().forEach(function (x) {
         add(x.tt, x.fb, 0, 'today');
@@ -10570,12 +10610,15 @@
       var list = vQuickNames();
       grid.textContent = '';
       var sel = vNorm(Q.tt);
-      var nth = 0;
+      /* 🥇 선착순 1·2·3등 — 1등은 가로 전체로 크게, 2·3등은 아래 두 칸 */
+      var chatN = list.filter(function (c) { return c.tag === 'chat'; }).length;
+      grid.classList.toggle('chatmode', chatN > 0);
       list.forEach(function (c) {
         var on = !!sel && vNorm(c.tt) === sel;
+        var top = c.tag === 'chat' && c.rank === 1;
         /* 감지 손님은 ✕ 로 건너뛰기(등록 안 함) 버튼을 함께 둔다 — 버튼 안에 버튼은 안 되므로 한 줄 포장 */
         var wrap = document.createElement('div');
-        wrap.className = 'vc-nbwrap' + (c.tag === 'chat' ? ' chat' : '');
+        wrap.className = 'vc-nbwrap' + (c.tag === 'chat' ? ' chat' + (top ? ' top' : '') : '');
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'vc-nb' + (on ? ' on' : '') + (c.done ? ' done' : '');
@@ -10592,13 +10635,25 @@
         var col = document.createElement('span');
         col.className = 'vc-nbcol';
         var nm = document.createElement('b');
-        if (c.tag === 'chat') nth++;
-        nm.textContent = (c.tag === 'chat' && !c.done ? nth + '. ' : '') + (c.tt || c.fb || '');
+        nm.textContent = c.tt || c.fb || '';
         var sub = document.createElement('i');
         sub.textContent = c.done ? '✓ ' + t('voice_quick_done')
           : (c.price > 0 ? num(c.price) + t('won')
             : (c.tag === 'chat' ? t('voice_quick_want') : (c.tag === 'today' ? t('voice_quick_today') : t('voice_quick_regular'))));
-        col.appendChild(nm);
+        if (c.tag === 'chat') {
+          /* 🥇 1등 · 🥈 2등 · 🥉 3등 뱃지 */
+          var nl = document.createElement('span');
+          nl.className = 'vc-nameline';
+          var badge = document.createElement('span');
+          badge.className = 'vc-rank' + (c.rank === 1 ? ' gold' : '');
+          var md = c.rank === 2 ? '\uD83E\uDD48' : (c.rank === 3 ? '\uD83E\uDD49' : '\uD83E\uDD47');
+          badge.textContent = md + ' ' + (LANG === 'th' ? 'ที่ ' + c.rank : c.rank + '\uB4F1');
+          nl.appendChild(badge);
+          nl.appendChild(nm);
+          col.appendChild(nl);
+        } else {
+          col.appendChild(nm);
+        }
         col.appendChild(sub);
         row.appendChild(col);
         b.appendChild(row);
@@ -10688,8 +10743,9 @@
       snap.then(function (ph) {
         var id = dsCommitSale({ no: no, tt: tt, fb: fb, amount: price, item: '', voiceRaw: '👆 ' + tt + ' ' + num(price) + t('won'), photo: ph });
         if (!id) { flashMsg(t('voice_quick_need_nick')); return; }
-        /* 등록된 채팅 손님은 ✓ 로 남겨 두 번 클릭을 막는다 */
-        Q.chat.forEach(function (c) { if (vNorm(c.nick) === vNorm(tt)) c.done = true; });
+        /* ✏️ 1명 컨펌 = 그 옷 차례 끝 — 목록을 비워 다음 옷 손님을 바로 받는다 (#11662 · #11665) */
+        Q.chat = [];
+        Q.seq = 0;
         Q.tt = ''; Q.fb = ''; Q.photo = '';
         vAfterSave(id, '', fields, !!ph, ph);
         vQuickRender();
@@ -10709,7 +10765,7 @@
       flashMsg(t('voice_undone'));
     }
 
-    /* ── 🖥️ 틱톡 채팅에서 지금 살 사람 읽기 (5초마다 · 감지 순간 사진) ── */
+    /* ── 🖥️ 틱톡 채팅에서 지금 살 사람 읽기 (수동 🔄 전용 · 감지 순간 사진) ── */
     function vChatSys() {
       return [
         '너는 한국·태국 빈티지 의류 라이브 방송 화면의 채팅·댓글창을 읽는 도우미다.',
@@ -10720,26 +10776,31 @@
         '- price: 그 사람이 적은 가격을 원 단위 정수로 적는다. 소수점은 만원 단위(0.8→8000), "8k"·"8천"→8000, "เอา 500"→500, "팔천"→8000. 없으면 0.',
         '- want: 구매 의사가 보이면 true.',
         '- 건너뛴다: 인사·잡담·질문만 있는 말(สวัสดี · สวย · น่ารัก · เท่าไหร่ · ราคาเท่าไหร่ · 아이고 · 예쁘다 · 사이즈). 이런 사람은 목록에 넣지 않는다.',
+        '화면에 실제 틱톡 라이브 댓글이 뚜렷이 보이지 않으면 반드시 {"chat":[]} 만 답하라. \'나나\', \'저요\' 같은 예시나 화면 밖 글자를 절대 지어내지 마라.',
+        '- 채팅창이 잘렸거나 · 글씨가 흐리거나 · 채팅이 비어 있으면 {"chat":[]} 만 답한다. 한 명도 못 읽었으면 반드시 빈 배열이다.',
+        '- 저요 · เอา · CF · F · f · รับ 같은 구매 의사 말은 닉네임이 아니다. nick 칸에 그 말만 넣지 않는다.',
+        '- 영상 안의 다른 자막·대화·이전 방송 채팅이 보여도 무시한다. 지금 채팅 목록에 실제로 적힌 줄만 읽는다.',
         '채팅에 또렷이 보이는 사람만. 지어내지 않는다. JSON만 답한다.',
         '{"chat":[{"nick":"","price":0,"want":true}]}'
       ].join('\n');
     }
-    function vChatRead() {
+    function vChatRead(manual) {
       if (!V.screenOn) { flashMsg(t('voice_chat_need_screen')); return Promise.resolve(0); }
       if (Q.busy) return Promise.resolve(0);
       Q.busy = true;
       var btn = document.getElementById('voiceChatBtn');
       if (btn) btn.classList.add('on');
+      var hi = vSnapChat();
       return vSnap().then(function (ph) {
-        if (!ph) return 0;
+        if (!hi && !ph) return 0;
         return vAIChat([
           { role: 'system', content: vChatSys() },
           { role: 'user', content: [
             { type: 'text', text: '틱톡 라이브 채팅창에서 지금 살 사람을 찾아 줘.' },
-            { type: 'image_url', image_url: { url: ph } }
+            { type: 'image_url', image_url: { url: hi || ph } }
           ] }
         ], 500).then(function (o) {
-          return vChatMerge(o, ph);
+          return vChatMerge(o, ph, !!manual);
         });
       }).catch(function () { return 0; }).then(function (n) {
         Q.busy = false;
@@ -10748,39 +10809,40 @@
         return n;
       });
     }
-    /* AI 가 읽은 채팅 → 들어온 순서대로 쌓기 (같은 손님은 중복 없이 금액만 갱신, 사진은 처음 감지 순간) */
-    function vChatMerge(o, photo) {
+    /* AI 가 읽은 채팅 → 선착순 1·2·3등으로 교체 (구제 라이브는 옷 한 벌에 최대 3명) */
+    function vChatMerge(o, photo, manual) {
       var arr = (o && o.chat) || [];
-      var added = 0;
+      var fresh = [];
       arr.forEach(function (c) {
         var nick = String((c && c.nick) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
         var k = vNorm(nick);
         if (!k) return;
+        /* AI 헛인식 · placeholder 는 손님으로 만들지 않는다 (없음 · 익명 · 손님 · 저요 · CF …) */
+        if (V_CHAT_BAD_NICK[nick.toLowerCase().replace(/[\s!！~]+$/, '')]) return;
         var price = vAIPrice(c && c.price);
         var hit = null;
-        for (var i = 0; i < Q.chat.length; i++) { if (vNorm(Q.chat[i].nick) === k) { hit = Q.chat[i]; break; } }
+        for (var i = 0; i < fresh.length; i++) { if (vNorm(fresh[i].nick) === k) { hit = fresh[i]; break; } }
         if (hit) {
           if (price > 0) hit.price = price;
           return;
         }
-        Q.seq++;
         /* mine: 이 기기가 방금 읽어서 아직 Firestore에 못 올린 손님 (공유 목록이 비어도 지우지 않음) */
-        Q.chat.push({ nick: nick, price: price, photo: photo || '', at: Date.now(), seq: Q.seq, done: false, mine: 1 });
-        added++;
+        fresh.push({ nick: nick, price: price, photo: photo || '', at: Date.now(), seq: fresh.length + 1, done: false, mine: 1 });
       });
-      if (Q.chat.length > 12) Q.chat = Q.chat.slice(-12);
+      fresh = fresh.slice(0, 3);
+      /* 비수동(자동) 호출은 사장님이 컨펌하기 전 목록을 덮어쓰지 않는다 (#11665) */
+      if (!manual && Q.chat.length) return 0;
+      if (!fresh.length && !manual) return 0;
+      var had = Q.chat.length;
+      /* 새 옷 차례 — 이전 옷 목록은 지우고 이번 선착순 1·2·3등으로 교체 (#11662) */
+      Q.chat = fresh;
+      Q.seq = Q.chat.length;
       vQuickRender();
-      return added;
+      if (!fresh.length && had) vState(t('voice_chat_none'));
+      return Q.chat.length;
     }
-    function vChatTimerOn() {
-      vChatTimerOff();
-      Q.timer = setInterval(function () {
-        if (!V.screenOn || document.hidden || Q.busy) return;
-        var card = document.getElementById('voiceCard');
-        if (card && card.style.display === 'none') return;
-        vChatRead();
-      }, 5000);
-    }
+    /* 💤 자동 스캔은 기본 끔 — API 는 사장님이 🔄 채팅 읽기를 누를 때만 부른다 (#11707)
+       (남은 타이머는 아래 vChatTimerOff 로 정리) */
     function vChatTimerOff() {
       if (Q.timer) { clearInterval(Q.timer); Q.timer = 0; }
     }
@@ -10835,7 +10897,7 @@
     });
     document.getElementById('voiceUndoBtn').addEventListener('click', vUndoLast);
     document.getElementById('voiceQuickUndo').addEventListener('click', vUndoLast);
-    document.getElementById('voiceChatBtn').addEventListener('click', function () { vChatRead(); });
+    document.getElementById('voiceChatBtn').addEventListener('click', function () { vChatRead(true); });
     document.getElementById('voiceQuickSelX').addEventListener('click', function () {
       Q.tt = ''; Q.fb = ''; Q.photo = '';
       vQuickRender();
@@ -10942,7 +11004,7 @@
         quickTap: function (name, price, photo) { vQuickChoose(name, '', price || 0, photo || ''); },
         quickPrice: function (v) { vQuickPrice(v); return { tt: Q.tt, chat: Q.chat.length }; },
         quickCommit: function (name, price, photo) { vQuickChoose(String(name || ''), '', price || 0, photo || ''); },
-        chatMerge: function (o, photo) { return vChatMerge(o, photo || ''); },
+        chatMerge: function (o, photo, manual) { return vChatMerge(o, photo || '', !!manual); },
         chatClear: function () { Q.chat = []; Q.seq = 0; vQuickRender(); },
         chatSkip: function (name) { vChatSkip(String(name || '')); },
         undoLast: function () { vUndoLast(); return V.lastId; },
@@ -11824,6 +11886,8 @@
 
     /* ── 📱 PC 채팅 손님 → Firestore → 폰 (?test=1 미접촉) ─────── */
     var CQ = { on: false, ref: null, sent: false, sig: '', pushedSig: null, pushedAt: 0, remoteAt: 0, timer: 0, skipped: {}, writing: false, state: 'off' };
+    /* 채팅 공유 목록 형식 — 2 부터 선착순 1·2·3등(최대 3명). 옛 버전이 쌓아 둔 목록은 한 번 비운다 */
+    var CQ_VER = 2;
     function cqBoot() {
       if (TEST || OVERLAY || CQ.on) return;
       if (!CL.db || !CL.fs) return;
@@ -11857,7 +11921,7 @@
     }
     function cqPushNow() {
       if (!CQ.on || !CQ.ref || !CL.fs || TEST) return;
-      var items = (Q.chat || []).slice(0, 8);
+      var items = (Q.chat || []).slice(0, 3);
       var sig = items.map(function (c) { return vNorm(c.nick) + ':' + (c.price || 0) + ':' + (c.done ? 1 : 0); }).join('|');
       /* 내가 마지막에 올린 그대로이고 그 뒤 다른 기기 변경이 없었을 때만 건너뜀
          (다른 기기가 ✕ 하거나 새 손님을 올렸으면 같은 내용이라도 다시 맞춰야 함) */
@@ -11867,7 +11931,7 @@
         var out = items.map(function (c, i) {
           return { nick: c.nick, price: c.price || 0, seq: c.seq || 0, done: !!c.done, photo: thumbs[i] || '' };
         });
-        var payload = { items: out, by: CL.dev, t: Date.now(), full: true, n: out.length };
+        var payload = { items: out, by: CL.dev, t: Date.now(), full: true, n: out.length, ver: CQ_VER };
         var js = '';
         try { js = JSON.stringify(payload); } catch (e) { js = ''; }
         if (!js) { CQ.writing = false; return; }
@@ -11886,7 +11950,7 @@
             /* 올라간 손님은 이제 공유 목록이 기준 (다른 기기에서 ✕ 하면 같이 사라짐) */
             items.forEach(function (c) { if (c) c.mine = 0; });
             /* 올리는 사이에 목록이 바뀌었으면 한 번 더 */
-            var nowSig = (Q.chat || []).slice(0, 8).map(function (c) { return vNorm(c.nick) + ':' + (c.price || 0) + ':' + (c.done ? 1 : 0); }).join('|');
+            var nowSig = (Q.chat || []).slice(0, 3).map(function (c) { return vNorm(c.nick) + ':' + (c.price || 0) + ':' + (c.done ? 1 : 0); }).join('|');
             if (nowSig !== CQ.pushedSig) cqPushSoon();
           }).catch(function () { CQ.writing = false; });
         } catch (e) { CQ.writing = false; }
@@ -11895,10 +11959,21 @@
     function cqApply(o) {
       if (!o || !Array.isArray(o.items)) return;
       if (o.by && o.by === CL.dev && Date.now() - (Number(o.t) || 0) < 6000) return;
+      /* 🔄 v9 업데이트 — 옛 버전이 쌓아 둔 목록은 지우고 1·2·3등만 새로 받는다 (#11662) */
+      if (Number(o.ver || 0) < CQ_VER) {
+        if ((Q.chat || []).length) {
+          Q.chat = [];
+          Q.seq = 0;
+          try { vQuickRender(); } catch (e) {}
+          admRenderChatQ();
+        }
+        cqPushSoon();
+        return;
+      }
       var now = Date.now();
       var incoming = [];
       var seen = {};
-      o.items.slice(0, 8).forEach(function (it) {
+      o.items.slice(0, 3).forEach(function (it) {
         var nick = String((it && it.nick) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
         if (!nick) return;
         var k = vNorm(nick);
@@ -11943,7 +12018,7 @@
       } else {
         Q.chat = chat;
       }
-      if (Q.chat.length > 8) Q.chat = Q.chat.slice(-8);
+      if (Q.chat.length > 3) Q.chat = Q.chat.slice(0, 3);
       var after = Q.chat.map(function (c) { return vNorm(c.nick) + (c.done ? '1' : '0') + (c.price || 0); }).join('|');
       if (before === after) return;
       try { vQuickRender(); } catch (e) {}
@@ -11953,7 +12028,7 @@
       var box = document.getElementById('admChatChips');
       if (!box) return;
       box.textContent = '';
-      var live = (Q.chat || []).filter(function (c) { return !c.done; }).slice(0, 8);
+      var live = (Q.chat || []).filter(function (c) { return !c.done; }).slice(0, 3);
       var note = document.getElementById('admChatNote');
       if (note) {
         if (live.length) note.textContent = t('adm_chat_live').replace('{n}', live.length);
