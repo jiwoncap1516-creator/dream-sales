@@ -2546,6 +2546,268 @@
       60% { transform: translateX(-5px); }
       80% { transform: translateX(5px); }
     }
+
+    /* ══════════════════════════════════════════════════════════════
+       🎤 방송 입력판 — 마이크·인식 언어는 슬림, 화면·채팅·손님·가격은 크게
+       (2026-12-14 지원님 "채팅읽기가 어딨어? 마이크는 줄이고 크게가자" · "채팅창 크게 젤 크게")
+       ══════════════════════════════════════════════════════════════ */
+    #voiceCard { padding: 9px; }
+    .vc-topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .vc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-pill .vc-ic { font-size: 14px; line-height: 1; }
+    .vc-pill.on { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .vc-pill.on .vc-ic { animation: vcPulse 1.1s ease-in-out infinite; }
+    .vc-topbar .vc-lang { justify-content: flex-end; }
+    .vc-topbar .vl-b { padding: 5px 8px; font-size: 10px; }
+
+    /* 🖥️ 화면 연결 · 🔄 채팅 읽기 — 큰 버튼 두 개 */
+    .vc-screenrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vc-screenrow.solo { grid-template-columns: 1fr; }
+    .vc-huge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 74px;
+      padding: 12px 8px;
+      border-radius: 15px;
+      border: 1.5px solid var(--line-2);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-huge .vc-ic { font-size: 30px; line-height: 1; }
+    .vc-huge .vc-lb { font-size: 14px; }
+    .vc-huge[hidden] { display: none; }
+    .vc-huge:active { transform: scale(0.985); }
+    .vc-huge.live { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .vc-huge.chat {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 15.5px;
+    }
+    .vc-huge.chat.hot { animation: vcChatGlow 1.6s ease-in-out infinite; }
+    @keyframes vcChatGlow {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+      50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+    }
+
+    /* 👆 손님 큰 버튼 — 방송 보면서 한눈에, 제일 크게 */
+    .vc-nick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .vc-nbwrap { gap: 5px; }
+    .vc-nb { min-height: 68px; padding: 9px 11px; border-radius: 15px; }
+    .vc-nbrow { gap: 10px; }
+    .vc-th { flex: 0 0 50px; width: 50px; height: 50px; border-radius: 12px; }
+    .vc-nb b { font-size: 16px; letter-spacing: -0.4px; line-height: 1.2; }
+    .vc-nb i { font-size: 11.5px; }
+    .vc-x { flex: 0 0 36px; width: 36px; font-size: 14px; border-radius: 12px; }
+    .vc-qtitle { font-size: 11.5px; }
+    .vc-price { gap: 7px; }
+    .vc-pb { min-height: 60px; padding: 8px 4px; border-radius: 14px; }
+    .vc-pb b { font-size: 19px; }
+    .vc-pb i { font-size: 10px; }
+    @media (min-width: 620px) {
+      .vc-nick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .vc-nb { min-height: 74px; }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       🤖 AI 보조 어드민 — 라이브 경매 · 룰렛 · 중간 농담 · 방송 창
+       ══════════════════════════════════════════════════════════════ */
+    .adm-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .adm-lb { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .adm-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--head); border: 1px solid var(--line); }
+    .seg-b {
+      border: 0; background: transparent; color: var(--sub);
+      font-family: var(--sans); font-size: 11.5px; font-weight: 800;
+      padding: 6px 13px; border-radius: 999px; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .seg-b.on { background: var(--accent); color: var(--on-accent); }
+    .adm-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .adm-acts .btn { white-space: normal; text-align: center; padding: 10px 6px; font-size: 12px; }
+    .adm-note { font-size: 10.5px; font-weight: 700; color: var(--sub); line-height: 1.4; }
+    .adm-chatq { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line); }
+
+    .adm-stage {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 10px 8px 11px; border-radius: 14px;
+      background: var(--head); border: 1px solid var(--line);
+    }
+    .adm-stage.run { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 42%, transparent); }
+    .adm-stage.live { background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 48%, transparent); }
+    .adm-stage.done { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 42%, transparent); }
+    .adm-clock {
+      font-family: var(--mono); font-weight: 800; font-size: 58px; line-height: 0.95;
+      letter-spacing: -2.5px; font-variant-numeric: tabular-nums;
+    }
+    .adm-stage.run .adm-clock { color: var(--amber); }
+    .adm-stage.live .adm-clock { color: var(--red); }
+    .adm-stage.done .adm-clock { color: var(--accent); font-size: 44px; letter-spacing: 0; }
+    .adm-stage.live .adm-clock { animation: admBeat .9s ease-in-out infinite; }
+    @keyframes admBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    .adm-clock i { font-family: var(--sans); font-style: normal; font-size: 13px; font-weight: 800; margin-left: 3px; color: var(--sub); }
+    .adm-phase { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: -0.2px; }
+    .adm-bar { width: 100%; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; margin-top: 5px; }
+    .adm-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width .1s linear; }
+    .adm-stage.run .adm-bar i { background: var(--amber); }
+    .adm-stage.live .adm-bar i { background: var(--red); }
+    .adm-topbid { display: flex; align-items: baseline; justify-content: center; gap: 7px; flex-wrap: wrap; min-height: 24px; margin: 4px 0 2px; }
+    .adm-topbid .n { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+    .adm-topbid .a { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--accent); }
+    .adm-topbid .e { font-size: 11px; font-weight: 700; color: var(--sub); }
+    .adm-start {
+      width: 100%; padding: 15px 10px; border-radius: 13px;
+      border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+      font-family: var(--sans); font-size: 15px; font-weight: 800; letter-spacing: -0.3px;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .adm-start:active { filter: brightness(0.95); }
+    .adm-start[disabled] { background: var(--head); border-color: var(--line-2); color: var(--sub); cursor: default; }
+    .adm-start.stop { background: var(--red); border-color: var(--red); color: #fff; }
+    .adm-bids { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .adm-bids button {
+      padding: 12px 2px; border-radius: 11px; border: 1px solid var(--line-2);
+      background: var(--surface); color: var(--text);
+      font-family: var(--sans); font-size: 12px; font-weight: 800;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .adm-bids button:active { background: var(--accent-soft); border-color: var(--accent); }
+    .adm-nicks { display: flex; flex-wrap: wrap; gap: 5px; }
+    .adm-nickchip {
+      display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+      padding: 8px 11px; border-radius: 999px; border: 1px solid var(--line-2);
+      background: var(--surface); color: var(--text);
+      font-family: var(--sans); font-size: 12px; font-weight: 800;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .adm-nickchip img { width: 21px; height: 21px; border-radius: 50%; object-fit: cover; }
+    .adm-nickchip b { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .adm-nickchip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .adm-bidin { display: grid; grid-template-columns: 1fr 88px auto; gap: 5px; }
+    .adm-bidin input {
+      min-width: 0; padding: 11px 9px; border-radius: 11px;
+      border: 1px solid var(--line-2); background: var(--surface); color: var(--text);
+      font-family: var(--sans); font-size: 12.5px; font-weight: 700;
+    }
+    .adm-bidin button { padding: 11px 14px; border-radius: 11px; border: 0; background: var(--accent); color: var(--on-accent); font-family: var(--sans); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .adm-hist { display: flex; flex-direction: column; gap: 3px; max-height: 140px; overflow: auto; }
+    .adm-hist .h { display: flex; justify-content: space-between; gap: 8px; padding: 4px 7px; border-radius: 7px; background: var(--head); font-size: 11px; font-weight: 700; color: var(--sub); }
+    .adm-hist .h b { color: var(--text); }
+    .adm-hist .h.top { background: var(--accent-soft); }
+    .adm-hist .h.top b, .adm-hist .h.top span { color: var(--accent); }
+    .adm-winbox { display: flex; flex-direction: column; gap: 7px; padding: 11px; border-radius: 14px; border: 1.5px solid var(--accent); background: var(--accent-soft); }
+    .adm-winbox .w { font-size: 15px; font-weight: 800; color: var(--accent); text-align: center; line-height: 1.3; }
+    .adm-winbox[hidden] { display: none; }
+    .adm-commit {
+      width: 100%; padding: 15px 10px; border-radius: 13px; border: 0;
+      background: var(--accent); color: var(--on-accent);
+      font-family: var(--sans); font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .adm-commit:active { filter: brightness(0.95); }
+    .adm-commit[hidden] { display: none; }
+    .adm-commit[disabled] { background: var(--line-2); color: var(--sub); cursor: default; }
+
+    /* 🎡 룰렛 */
+    .rou-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    #admRouCanvas { width: 100%; max-width: 360px; aspect-ratio: 1 / 1; height: auto; display: block; touch-action: manipulation; }
+    .rou-win { min-height: 22px; text-align: center; font-size: 15px; font-weight: 800; color: var(--accent); line-height: 1.3; }
+    .rou-win.hit { animation: admPop .5s ease-out; font-size: 19px; }
+    @keyframes admPop { 0% { transform: scale(.72); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+    .rou-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 150px; overflow: auto; }
+    .rou-chip { display: inline-flex; align-items: center; gap: 3px; padding: 6px 9px; border-radius: 999px; background: var(--head); border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; }
+    .rou-chip button { border: 0; background: transparent; color: var(--red); font-size: 12px; font-weight: 800; cursor: pointer; padding: 0 1px; }
+    .rou-chip button[aria-label="이름 수정"] { color: var(--sub); }
+    .rou-chip span[title] { cursor: text; }
+    .rou-edit { width: 92px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--accent); background: var(--surface); color: var(--text); font-family: var(--sans); font-size: 11.5px; font-weight: 800; }
+    .rou-add { display: grid; grid-template-columns: 1fr auto; gap: 5px; }
+    .rou-add input { min-width: 0; padding: 10px 9px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-family: var(--sans); font-size: 12.5px; font-weight: 700; }
+    .rou-add button { padding: 10px 14px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-family: var(--sans); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+
+    /* 🎙️ 중간 농담 */
+    .joke-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); }
+    .joke-toggle .jt-lb { font-size: 12.5px; font-weight: 800; }
+    .joke-toggle .jt-sub { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--sub); }
+    .sw { position: relative; flex: 0 0 auto; width: 46px; height: 26px; border-radius: 999px; border: 0; background: var(--line-2); cursor: pointer; }
+    .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .16s; }
+    .sw.on { background: var(--accent); }
+    .sw.on::after { left: 23px; }
+    .joke-line { padding: 9px 10px; border-radius: 10px; background: var(--head); border-left: 3px solid var(--accent); font-size: 12px; font-weight: 700; line-height: 1.45; min-height: 18px; }
+
+    /* 📺 방송 화면용 창 (?overlay=1) */
+    .ovstage {
+      position: fixed; inset: 0; display: none;
+      flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh;
+      padding: 2vh 2vw; text-align: center;
+      background: rgba(0, 0, 0, .88); color: #fff;
+    }
+    body.ov-mode .ovstage { display: flex; }
+    body.ov-mode .app,
+    body.ov-mode #pinGate,
+    body.ov-mode #toast,
+    body.ov-mode #printHint,
+    body.ov-mode #a4Modal,
+    body.ov-mode #photoModal,
+    body.ov-mode footer.bar { display: none !important; }
+    .ovstage.chroma { background: #00b140; }
+    .ovctl { position: fixed; top: 8px; right: 8px; display: flex; gap: 5px; opacity: .22; transition: opacity .2s; z-index: 5; }
+    .ovctl:hover { opacity: 1; }
+    .ovctl button, .ovctl select {
+      font-family: var(--sans); font-size: 11px; font-weight: 800;
+      padding: 6px 9px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.45); color: #fff; cursor: pointer;
+    }
+    .ov-au { display: none; flex-direction: column; align-items: center; gap: 1vh; }
+    .ov-au.on { display: flex; }
+    .ov-kicker { font-size: clamp(14px, 2.3vw, 30px); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+    .ov-clock {
+      font-family: var(--mono); font-weight: 800; line-height: .88; letter-spacing: -6px;
+      font-size: clamp(96px, 27vh, 460px); font-variant-numeric: tabular-nums;
+      text-shadow: 0 8px 44px rgba(0,0,0,.55);
+    }
+    .ov-au.live .ov-clock { color: #ff5d4f; }
+    .ov-au.run .ov-clock { color: #ffd23f; }
+    .ov-au.done .ov-clock { color: #4ade80; }
+    .ov-name { font-size: clamp(26px, 6vw, 120px); font-weight: 800; line-height: 1.05; }
+    .ov-amt { font-family: var(--mono); font-size: clamp(30px, 7vw, 150px); font-weight: 800; color: #ffd75e; line-height: 1.05; }
+    .ov-amt:empty, .ov-name:empty { display: none; }
+    .ov-rou { display: none; flex-direction: column; align-items: center; gap: 1vh; width: 100%; }
+    .ov-rou.on { display: flex; }
+    #ovCanvas { width: auto; height: min(70vh, 86vw); max-width: 96vw; }
+    .ov-win { min-height: 1px; font-size: clamp(24px, 5vw, 90px); font-weight: 800; color: #ffd75e; text-shadow: 0 4px 28px rgba(0,0,0,.55); }
+    .ov-win:empty { display: none; }
+    .ov-joke { display: none; max-width: 92vw; font-size: clamp(16px, 2.5vw, 40px); font-weight: 800; line-height: 1.35; text-shadow: 0 3px 20px rgba(0,0,0,.5); }
+    .ov-joke.on { display: block; }
+    .ov-idle { font-size: clamp(18px, 2.8vw, 46px); font-weight: 800; opacity: .55; letter-spacing: .02em; }
+
+    @media (max-width: 480px) {
+      .tab { padding: 9px 8px 10px; font-size: 11.5px; }
+    }
   </style>
 </head>
 <body>
@@ -2609,6 +2871,7 @@
       <button type="button" id="tabLiveBtn" class="tab active" data-i18n="tab_live">📊 실시간 정산서</button>
       <button type="button" id="tabCustBtn" class="tab" data-i18n="tab_cust">📋 고객 분류표</button>
       <button type="button" id="tabRevBtn" class="tab" data-i18n="tab_rev">📈 매출 · 셀러</button>
+      <button type="button" id="tabAdminBtn" class="tab" data-i18n="tab_admin">🤖 AI 어드민</button>
     </nav>
 
     <div class="periodbar" id="periodBar">
@@ -2645,22 +2908,26 @@
       <!-- 🎤 방송 음성 입력 (혼자 방송할 때 · 버튼 2개) -->
       <section class="card clip" id="voiceCard">
         <div class="vc-body">
-          <div class="vc-mode" data-i18n="voice_mode">🎤 나혼자 방송모드</div>
-          <div class="vc-lang" id="voiceLang" role="group" data-i18n-aria="voice_lang_aria" aria-label="인식 언어">
-            <span class="vl-ic" aria-hidden="true">🌐</span>
-            <button type="button" class="vl-b" data-vlang="auto" data-i18n="voice_lang_auto" aria-pressed="true">자동</button>
-            <button type="button" class="vl-b" data-vlang="ko" aria-pressed="false">한국어</button>
-            <button type="button" class="vl-b" data-vlang="th" aria-pressed="false">ไทย</button>
-          </div>
-          <div class="vc-btns">
-            <button type="button" class="vc-big" id="voiceMicBtn" aria-label="마이크">
+          <!-- 한 줄 슬림 바: 🎤 마이크(작게) + 🌐 인식 언어 -->
+          <div class="vc-topbar">
+            <button type="button" class="vc-pill" id="voiceMicBtn" aria-label="마이크">
               <span class="vc-ic">🎤</span>
               <span class="vc-lb" data-i18n="voice_mic_short">마이크</span>
             </button>
-            <button type="button" class="vc-big" id="voiceScreenBtn" hidden aria-label="화면">
+            <div class="vc-lang" id="voiceLang" role="group" data-i18n-aria="voice_lang_aria" aria-label="인식 언어">
+              <span class="vl-ic" aria-hidden="true">🌐</span>
+              <button type="button" class="vl-b" data-vlang="auto" data-i18n="voice_lang_auto" aria-pressed="true">자동</button>
+              <button type="button" class="vl-b" data-vlang="ko" aria-pressed="false">한국어</button>
+              <button type="button" class="vl-b" data-vlang="th" aria-pressed="false">ไทย</button>
+            </div>
+          </div>
+          <!-- 🖥️ 화면 연결 · 🔄 채팅 읽기 — 큰 버튼 -->
+          <div class="vc-screenrow solo" id="voiceScreenRow">
+            <button type="button" class="vc-huge" id="voiceScreenBtn" hidden aria-label="화면">
               <span class="vc-ic">🖥️</span>
-              <span class="vc-lb" data-i18n="voice_screen_short">화면</span>
+              <span class="vc-lb" data-i18n="voice_screen_short">화면 연결</span>
             </button>
+            <button type="button" class="vc-huge chat" id="voiceChatBtn" hidden data-i18n="voice_chat_read">🔄 채팅 읽기</button>
           </div>
           <div class="vc-state" id="voiceState" data-i18n="voice_state_idle">번호 · 손님 · 가격</div>
           <div class="vc-meter" id="voiceMeter" hidden><i id="voiceMeterFill"></i></div>
@@ -2684,7 +2951,6 @@
               <span class="vc-qtitle" data-i18n="voice_nick_title">손님 (누구)</span>
               <span class="vc-qacts">
                 <button type="button" class="vc-mini" id="voiceQuickSelX" hidden data-i18n="voice_sel_x">선택 해제</button>
-                <button type="button" class="vc-mini" id="voiceChatBtn" hidden data-i18n="voice_chat_read">🔄 채팅 읽기</button>
                 <button type="button" class="vc-mini" id="voiceQuickClear" hidden data-i18n="voice_list_clear">목록 지우기</button>
               </span>
             </div>
@@ -2997,6 +3263,143 @@
         </div>
       </details>
     </section>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         TAB 4: 🤖 AI 보조 어드민
+         · 🔨 라이브 경매 (60초 → 첫 입찰 5초 → 리셋 → 낙찰/유찰)
+         · 🎡 룰렛 추첨 · 🎙️ 중간 농담 · 📺 방송 화면용 창(?overlay=1)
+         ══════════════════════════════════════════════════════════════ -->
+    <section id="secAdmin" class="pane" style="display:none">
+      <!-- 목소리 언어 · 말 멈추기 · 방송 창 · 실시간 채팅 손님 -->
+      <section class="card" id="admTopCard">
+        <div class="card-head">
+          <span data-i18n="adm_title">🤖 AI 보조 어드민</span>
+          <span class="head-note" id="admNote">대기</span>
+        </div>
+        <div class="card-body">
+          <div class="adm-row">
+            <span class="adm-lb" data-i18n="adm_voice_lang">🗣️ 진행 목소리 언어</span>
+            <span class="adm-seg" id="admVoiceLang" role="group" aria-label="진행 목소리 언어">
+              <button type="button" class="seg-b on" data-vl="th" aria-pressed="true">ไทย</button>
+              <button type="button" class="seg-b" data-vl="ko" aria-pressed="false">한국어</button>
+            </span>
+            <span class="adm-note" id="admVoiceNote"></span>
+          </div>
+          <div class="adm-acts">
+            <button type="button" class="btn" id="admStopBtn" data-i18n="adm_stop">🔇 지금 말 멈추기</button>
+            <button type="button" class="btn" id="admOverlayBtn" data-i18n="adm_overlay">📺 방송 화면용 창 열기</button>
+          </div>
+          <div class="adm-chatq" id="admChatQ">
+            <div class="adm-row">
+              <span class="adm-lb" data-i18n="adm_chatq">📱 채팅 손님 (실시간)</span>
+              <span class="adm-note" id="admChatNote">—</span>
+            </div>
+            <div class="adm-nicks" id="admChatChips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 🔨 AI 라이브 경매 -->
+      <section class="card" id="admAucCard">
+        <div class="card-head">
+          <span data-i18n="adm_auc">🔨 AI 라이브 경매</span>
+          <span class="head-note" data-i18n="adm_auc_rule">시작 60초 · 첫 입찰 5초</span>
+        </div>
+        <div class="card-body">
+          <div class="adm-stage" id="admStage">
+            <div class="adm-clock" id="admClock"><b id="admClockNum">60</b><i id="admClockUnit">초</i></div>
+            <div class="adm-phase" id="admPhase">대기</div>
+            <div class="adm-bar"><i id="admBar"></i></div>
+          </div>
+          <div class="adm-topbid" id="admTopBid"></div>
+          <div class="adm-winbox" id="admWinBox" hidden>
+            <div class="w" id="admWinText"></div>
+            <button type="button" class="adm-commit" id="admCommitBtn">✅ 정산서에 바로 등록</button>
+          </div>
+          <button type="button" class="adm-start" id="admStartBtn">🔨 경매 시작 (60초)</button>
+          <div class="adm-bids" id="admBidGrid">
+            <button type="button" data-add="1000">＋1,000</button>
+            <button type="button" data-add="2000">＋2,000</button>
+            <button type="button" data-add="5000">＋5,000</button>
+            <button type="button" data-add="10000">＋10,000</button>
+          </div>
+          <div class="adm-nicks" id="admNickGrid"></div>
+          <div class="adm-bidin">
+            <input id="admBidName" placeholder="닉네임" autocomplete="off" />
+            <input id="admBidAmt" type="number" inputmode="numeric" placeholder="금액" autocomplete="off" />
+            <button type="button" id="admBidBtn">입찰</button>
+          </div>
+          <div class="adm-hist" id="admHist"></div>
+        </div>
+      </section>
+
+      <!-- 🎡 룰렛 추첨 -->
+      <section class="card" id="admRouCard">
+        <div class="card-head">
+          <span data-i18n="adm_rou">🎡 룰렛 추첨</span>
+          <span class="head-note" id="admRouNote">0명</span>
+        </div>
+        <div class="card-body">
+          <div class="rou-wrap">
+            <canvas id="admRouCanvas" width="320" height="320" aria-label="룰렛"></canvas>
+            <div class="rou-win" id="admRouWin"></div>
+            <div class="duo" style="width:100%">
+              <button type="button" class="btn" id="admRouLoad">👥 오늘 손님 불러오기</button>
+              <button type="button" class="btn primary" id="admRouSpin">🎯 룰렛 돌리기</button>
+            </div>
+            <div class="rou-add" style="width:100%">
+              <input id="admRouName" placeholder="참가자 닉네임" autocomplete="off" />
+              <button type="button" id="admRouAdd">＋ 추가</button>
+            </div>
+            <div class="rou-list" id="admRouList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 🎙️ 방송 중간 농담 -->
+      <section class="card" id="admJokeCard">
+        <div class="card-head">
+          <span data-i18n="adm_joke">🎙️ 방송 중간 농담</span>
+          <span class="head-note" id="admJokeNote"></span>
+        </div>
+        <div class="card-body">
+          <div class="joke-toggle">
+            <span>
+              <span class="jt-lb" data-i18n="adm_joke_auto">중간 농담 자동 (45~60초)</span>
+              <span class="jt-sub" data-i18n="adm_joke_auto_sub">경매 카운트다운 땐 쉬어요</span>
+            </span>
+            <button type="button" class="sw" id="admJokeSw" role="switch" aria-checked="false" aria-label="중간 농담 자동"></button>
+          </div>
+          <button type="button" class="btn" id="admJokeNow" data-i18n="adm_joke_now">💬 지금 농담 한마디</button>
+          <div class="joke-line" id="admJokeLine"></div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- ══ 📺 방송 화면용 깨끗한 창 (?overlay=1) — OBS · 틱톡 LIVE Studio · 보조 폰 거치용 ══ -->
+  <div id="ovStage" class="ovstage" aria-live="polite">
+    <div class="ovctl">
+      <select id="ovMode" aria-label="화면 종류">
+        <option value="auto">자동</option>
+        <option value="auction">경매</option>
+        <option value="roulette">룰렛</option>
+      </select>
+      <button type="button" id="ovChroma">🟩 크로마키</button>
+      <button type="button" id="ovSound" aria-pressed="false">🔇 소리</button>
+    </div>
+    <div class="ov-au" id="ovAu">
+      <div class="ov-kicker" id="ovKicker">🔨 LIVE AUCTION</div>
+      <div class="ov-clock" id="ovClock">60</div>
+      <div class="ov-name" id="ovName"></div>
+      <div class="ov-amt" id="ovAmt"></div>
+    </div>
+    <div class="ov-rou" id="ovRou">
+      <canvas id="ovCanvas" width="900" height="900" aria-label="룰렛"></canvas>
+      <div class="ov-win" id="ovWin"></div>
+    </div>
+    <div class="ov-joke" id="ovJoke"></div>
+    <div class="ov-idle" id="ovIdle">드림스튜디오빈티지</div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -3101,6 +3504,44 @@
         tab_live: '📊 실시간 정산서',
         tab_cust: '📋 고객 분류표',
         tab_rev: '📈 매출 · 셀러',
+        tab_admin: '🤖 AI 어드민',
+        adm_title: '🤖 AI 보조 어드민',
+        adm_voice_lang: '🗣️ 진행 목소리 언어',
+        adm_stop: '🔇 지금 말 멈추기',
+        adm_overlay: '📺 방송 화면용 창 열기',
+        adm_chatq: '📱 채팅 손님 (실시간)',
+        adm_auc: '🔨 AI 라이브 경매',
+        adm_auc_rule: '시작 60초 · 첫 입찰 5초',
+        adm_rou: '🎡 룰렛 추첨',
+        adm_joke: '🎙️ 방송 중간 농담',
+        adm_joke_auto: '중간 농담 자동 (45~60초)',
+        adm_joke_auto_sub: '경매 카운트다운 땐 쉬어요',
+        adm_joke_now: '💬 지금 농담 한마디',
+        adm_start: '🔨 경매 시작 (60초)',
+        adm_start_again: '🔨 다시 경매 시작',
+        adm_commit: '✅ 정산서에 바로 등록',
+        adm_committed: '{name} 낙찰을 정산서에 올렸어요',
+        adm_bid: '입찰',
+        adm_need_name: '닉네임을 골라 주세요',
+        adm_need_amt: '금액을 넣어 주세요',
+        adm_need_higher: '{amt}원보다 높게 넣어 주세요',
+        adm_auc_idle: '먼저 경매를 시작해 주세요',
+        adm_phase_idle: '대기',
+        adm_phase_run: '60초 · 입찰을 기다리는 중',
+        adm_phase_live: '🔥 5초 카운트다운',
+        adm_phase_done: '🎉 낙찰',
+        adm_phase_fail: '유찰 · 다음 옷으로',
+        adm_rou_load: '👥 오늘 손님 불러오기',
+        adm_rou_loaded: '오늘 손님 {n}명을 넣었어요',
+        adm_rou_spin: '🎯 룰렛 돌리기',
+        adm_rou_empty: '참가자를 2명 이상 넣어 주세요',
+        adm_rou_win: '🎉 당첨! {name}',
+        adm_rou_note: '{n}명',
+        adm_chat_live: 'PC 화면에서 읽은 손님 {n}명 · 눌러서 등록',
+        adm_chat_off: 'PC 크롬에서 🎤 방송모드의 🖥️ 화면을 연결하면 여기로 바로 옵니다',
+        adm_no_voice: '이 브라우저에 목소리가 없어 비프음으로 대신해요',
+        adm_overlay_blocked: '팝업이 막혔어요 — 주소창에 ?overlay=1 을 붙여 열어 주세요',
+        adm_said: '읽음',
         period_lb: '기간',
         period_day: '오늘',
         period_week: '이번 주',
@@ -3151,7 +3592,7 @@
         voice_mic_short: '마이크',
         voice_stop: '그만',
         voice_stop_btn: '⏹️ 끝 · 등록',
-        voice_screen_short: '화면',
+        voice_screen_short: '화면 연결',
         voice_screen_on_short: '연결됨',
         voice_state_idle: '번호 · 손님 · 가격',
         voice_listening_short: '듣는 중',
@@ -3429,6 +3870,44 @@
         tab_live: '📊 ใบสรุปยอดสด',
         tab_cust: '📋 ตารางลูกค้า',
         tab_rev: '📈 ยอดขาย · ผู้ขาย',
+        tab_admin: '🤖 แอดมิน AI',
+        adm_title: '🤖 ผู้ช่วยแอดมิน AI',
+        adm_voice_lang: '🗣️ ภาษาเสียงผู้ดำเนินรายการ',
+        adm_stop: '🔇 หยุดพูดเดี๋ยวนี้',
+        adm_overlay: '📺 เปิดหน้าต่างสำหรับหน้าจอไลฟ์',
+        adm_chatq: '📱 ลูกค้าจากแชท (เรียลไทม์)',
+        adm_auc: '🔨 ประมูลสด AI',
+        adm_auc_rule: 'เริ่ม 60 วิ · ประมูลแรก 5 วิ',
+        adm_rou: '🎡 วงล้อจับรางวัล',
+        adm_joke: '🎙️ มุกตลกระหว่างไลฟ์',
+        adm_joke_auto: 'มุกอัตโนมัติ (45~60 วิ)',
+        adm_joke_auto_sub: 'พักตอนนับถอยหลังประมูล',
+        adm_joke_now: '💬 พูดมุกเดี๋ยวนี้',
+        adm_start: '🔨 เริ่มประมูล (60 วิ)',
+        adm_start_again: '🔨 เริ่มประมูลใหม่',
+        adm_commit: '✅ ลงในใบสรุปยอดทันที',
+        adm_committed: 'ลงใบสรุปยอดให้ {name} แล้วค่ะ',
+        adm_bid: 'ให้ราคา',
+        adm_need_name: 'เลือกชื่อลูกค้าก่อนนะคะ',
+        adm_need_amt: 'ใส่ราคาก่อนนะคะ',
+        adm_need_higher: 'ต้องสูงกว่า {amt} วอนค่ะ',
+        adm_auc_idle: 'เริ่มประมูลก่อนนะคะ',
+        adm_phase_idle: 'รออยู่',
+        adm_phase_run: '60 วิ · รอคนยกมือ',
+        adm_phase_live: '🔥 นับถอยหลัง 5 วิ',
+        adm_phase_done: '🎉 ปิดประมูล',
+        adm_phase_fail: 'ไม่มีคนรับ · ไปชิ้นต่อไป',
+        adm_rou_load: '👥 ดึงลูกค้าวันนี้',
+        adm_rou_loaded: 'ใส่ลูกค้าวันนี้ {n} คนแล้วค่ะ',
+        adm_rou_spin: '🎯 หมุนวงล้อ',
+        adm_rou_empty: 'ใส่ชื่ออย่างน้อย 2 คนค่ะ',
+        adm_rou_win: '🎉 ยินดีด้วย! {name}',
+        adm_rou_note: '{n} คน',
+        adm_chat_live: 'ลูกค้าจากแชท {n} คน · แตะเพื่อลงยอด',
+        adm_chat_off: 'เชื่อม 🖥️ หน้าจอในโหมดไลฟ์บน Chrome PC แล้วรายชื่อจะมาที่นี่ค่ะ',
+        adm_no_voice: 'เบราว์เซอร์นี้ไม่มีเสียงพูด ใช้เสียงบี๊บแทนค่ะ',
+        adm_overlay_blocked: 'ป๊อปอัปถูกบล็อก — เติม ?overlay=1 ท้ายที่อยู่แล้วเปิดใหม่ค่ะ',
+        adm_said: 'อ่านแล้ว',
         period_lb: 'ช่วง',
         period_day: 'วันนี้',
         period_week: 'สัปดาห์นี้',
@@ -3479,7 +3958,7 @@
         voice_mic_short: 'ไมค์',
         voice_stop: 'หยุด',
         voice_stop_btn: '⏹️ จบ · บันทึก',
-        voice_screen_short: 'หน้าจอ',
+        voice_screen_short: 'เชื่อมหน้าจอ',
         voice_screen_on_short: 'เชื่อมแล้ว',
         voice_state_idle: 'เลข · ชื่อ · ราคา',
         voice_listening_short: 'กำลังฟัง',
@@ -4136,24 +4615,31 @@
     let hintTimer = null;
 
     function switchTab(tb) {
-      if (tb !== 'cust' && tb !== 'rev') tb = 'live';
+      if (tb !== 'cust' && tb !== 'rev' && tb !== 'admin') tb = 'live';
       currentTab = tb;
       try { sessionStorage.setItem('sb_tab2', tb); } catch (e) {}
       document.getElementById('tabLiveBtn').classList.toggle('active', tb === 'live');
       document.getElementById('tabCustBtn').classList.toggle('active', tb === 'cust');
       document.getElementById('tabRevBtn').classList.toggle('active', tb === 'rev');
+      var ab = document.getElementById('tabAdminBtn');
+      if (ab) ab.classList.toggle('active', tb === 'admin');
       document.getElementById('secLive').style.display = tb === 'live' ? 'flex' : 'none';
       document.getElementById('secCust').style.display = tb === 'cust' ? 'flex' : 'none';
       document.getElementById('secRev').style.display = tb === 'rev' ? 'flex' : 'none';
+      var sa = document.getElementById('secAdmin');
+      if (sa) sa.style.display = tb === 'admin' ? 'flex' : 'none';
       /* 기간 선택은 실시간 정산서·고객 분류표에만 */
-      document.getElementById('periodBar').style.display = tb === 'rev' ? 'none' : 'flex';
+      document.getElementById('periodBar').style.display = (tb === 'rev' || tb === 'admin') ? 'none' : 'flex';
       if (tb === 'cust') renderCust();
       if (tb === 'rev') renderMgr();
+      if (tb === 'admin' && typeof admEnter === 'function') admEnter();
     }
 
     document.getElementById('tabLiveBtn').addEventListener('click', () => switchTab('live'));
     document.getElementById('tabCustBtn').addEventListener('click', () => switchTab('cust'));
     document.getElementById('tabRevBtn').addEventListener('click', () => switchTab('rev'));
+    var tabAdmBtn = document.getElementById('tabAdminBtn');
+    if (tabAdmBtn) tabAdmBtn.addEventListener('click', () => switchTab('admin'));
 
     function flashMsg(text) {
       const el = document.getElementById('toast');
@@ -8422,6 +8908,8 @@
       fs.onSnapshot(fs.collection.apply(null, base.concat(['keep'])), function (qs) { applyMapSnap('keep', qs); });
       fs.onSnapshot(fs.collection.apply(null, base.concat(['trash'])), function (qs) { applyMapSnap('trash', qs); });
       setCloud('live');
+      /* 📱 PC 화면이 읽은 채팅 손님 목록을 폰과 공유 (shops/dream-sales/live/chatQueue) */
+      try { if (typeof cqBoot === 'function') cqBoot(); } catch (e) {}
     }
 
     function cloudBoot() {
@@ -9168,6 +9656,28 @@
       return Math.round((url.length - i - 1) * 3 / 4);
     }
     var V_PHOTO_SIZES = [[480, 0.6], [420, 0.55], [360, 0.5], [300, 0.45], [260, 0.4]];
+    /* 📱 폰으로 넘길 아주 작은 썸네일 (Firestore 1MB 안전 · 8명 합쳐 700KB 아래) */
+    function dsMini(url, maxSide, q) {
+      return new Promise(function (res) {
+        if (!url) { res(''); return; }
+        if (url.length < 12000) { res(url); return; }
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            var sc = Math.min(1, (maxSide || 190) / Math.max(w, h));
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * sc));
+            c.height = Math.max(1, Math.round(h * sc));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            var out = c.toDataURL('image/jpeg', q || 0.5);
+            res(out && out.length < url.length ? out : '');
+          } catch (e) { res(''); }
+        };
+        img.onerror = function () { res(''); };
+        img.src = url;
+      });
+    }
     function vGrab(v, maxSide, q) {
       var w = v.videoWidth || 0, h = v.videoHeight || 0;
       if (!w || !h) return '';
@@ -9179,8 +9689,7 @@
       return c.toDataURL('image/jpeg', q);
     }
     function vShrinkFile(file) {
-      return new Promise(function (res, rej) {
-        var url = '';
+      return new Promise(function (res, rej) {        var url = '';
         try { url = URL.createObjectURL(file); } catch (e) { rej(e); return; }
         var img = new Image();
         img.onload = function () {
@@ -10045,8 +10554,11 @@
       var k = vNorm(tt);
       if (!k) return;
       Q.chat = Q.chat.filter(function (c) { return vNorm(c.nick) !== k; });
+      /* 📱 한 번 건너뛴 손님은 PC가 다시 읽어도 10분은 안 올린다 (폰·PC 공유 목록) */
+      try { CQ.skipped[k] = Date.now(); } catch (e) {}
       if (Q.tt && vNorm(Q.tt) === k) { Q.tt = ''; Q.fb = ''; Q.photo = ''; }
       vQuickRender();
+      try { cqPushSoon(); } catch (e) {}
     }
     function vQuickRender() {
       var grid = document.getElementById('voiceNickGrid');
@@ -10127,11 +10639,16 @@
       var ub = document.getElementById('voiceQuickUndo');
       if (ub) ub.hidden = !V.lastId;
       var cb = document.getElementById('voiceChatBtn');
-      if (cb) cb.hidden = !V.screenOn;
+      if (cb) { cb.hidden = !V.screenOn; cb.classList.toggle('hot', !!V.screenOn); }
+      var rw = document.getElementById('voiceScreenRow');
+      if (rw) rw.classList.toggle('solo', !V.screenOn);
       var xb = document.getElementById('voiceQuickClear');
       if (xb) xb.hidden = !Q.chat.length;
       var sb = document.getElementById('voiceQuickSelX');
       if (sb) sb.hidden = !Q.tt;
+      /* 📱 PC가 읽은 채팅 손님을 폰과 맞춤 (값이 바뀌었을 때만 올림) */
+      try { cqPushSoon(); } catch (e) {}
+      try { admRenderChatQ(); } catch (e) {}
     }
     /* 손님 버튼 — 가격이 있으면 1번에 등록, 없으면 골라 두고 가격 버튼을 기다린다 */
     function vQuickChoose(tt, fb, price, photo) {
@@ -10172,6 +10689,7 @@
         Q.tt = ''; Q.fb = ''; Q.photo = '';
         vAfterSave(id, '', fields, !!ph, ph);
         vQuickRender();
+        try { cqPushSoon(); } catch (e) {}
       });
     }
     /* ↩️ 방금 등록한 줄 취소 — 배너·카드 큰 버튼이 같은 동작 */
@@ -10507,16 +11025,1203 @@
       });
     }
 
+    /* ══════════════════════════════════════════════════════════════════
+       🤖 AI 보조 어드민 — 라이브 경매 · 룰렛 · 중간 농담 · 방송 창
+       (2026-12-14 · 지원님 #11474 #11488 · dream-sales)
+       · 목소리: 브라우저 window.speechSynthesis(th-TH / ko-KR) 우선, 없으면 웹오디오 비프음
+       · 경매: 시작 60초 → 첫 입찰 5초 카운트다운 → 더 높은 입찰마다 5초 리셋 → 0이면 낙찰
+       · 📺 방송 창(?overlay=1)과는 BroadcastChannel + localStorage 로 상태를 맞춤
+       · 📱 PC 채팅 손님은 Firestore shops/dream-sales/live/chatQueue 로 폰과 실시간 공유(?test=1 제외)
+       ══════════════════════════════════════════════════════════════════ */
+    var OVERLAY = /(?:^|[?&])overlay=1(?:&|$)/.test(location.search);
+
+    /* ── 🤖 어드민 순수 로직 (DOM 없이 돌아감 · 시험용) ── */
+    function admSegAt(angle, n) {
+      if (!n) return -1;
+      var seg = 360 / n;
+      var a = ((-angle) % 360 + 360) % 360;
+      return Math.floor(a / seg) % n;
+    }
+    function admRouTarget(base, winIdx, n) {
+      if (!n) return base;
+      var seg = 360 / n;
+      var cur = ((base % 360) + 360) % 360;
+      var want = ((-(winIdx * seg + seg / 2)) % 360 + 360) % 360;
+      var delta = ((want - cur) % 360 + 360) % 360;
+      return base + 360 * 6 + delta;
+    }
+    function admPick(arr, avoid) {
+      if (!arr || !arr.length) return '';
+      if (arr.length === 1) return arr[0];
+      var i = Math.floor(Math.random() * arr.length);
+      var line = arr[i];
+      if (avoid && line === avoid) line = arr[(i + 1) % arr.length];
+      return line;
+    }
+    function admWinText(w, lang, won) {
+      if (!w) return '';
+      var n = String(w.nick || '');
+      var a = num(w.amount) + (won || '');
+      if (lang === 'ko') return n + ' 님 ' + a + ' 낙찰! 축하합니다!';
+      return 'ยินดีด้วยค่ะ ' + n + '! ' + a + ' ปิดประมูลแล้วค่ะ!';
+    }
+    /* 경매 규칙 — 시작 60초 · 첫 입찰 뒤 5초 · 더 높은 입찰마다 5초 리셋 */
+    function admRunLen() { return 60000; }
+    function admLiveLen() { return 5000; }
+    function admBidCheck(phase, topAmount, amount) {
+      if (phase !== 'run' && phase !== 'live') return 'idle';
+      var a = Math.round(Number(amount) || 0);
+      if (!(a > 0)) return 'amt';
+      if (Number(topAmount) > 0 && a <= Number(topAmount)) return 'low';
+      return 'ok';
+    }
+    function admPhaseAfterEnd(awarded) { return awarded ? 'done' : 'fail'; }
+    /* ── 🤖 어드민 순수 로직 끝 ── */
+
+    /* ── 멘트 (태국 어머님·언니 취향 농담 섞어) ── */
+    var ADM_LINES = {
+      start: {
+        th: [
+          'เริ่มประมูลแล้วค่ะแม่! หกสิบวินาที ใครพร้อมก่อนได้ไปเลย!',
+          'เปิดประมูลแล้วค่ะพี่ๆ! ราคาดีจนสามีไม่บ่นแน่นอนค่ะแม่!',
+          'ประมูลเริ่มค่ะ! อย่าลังเลค่ะ เดี๋ยวคนอื่นคว้าไปก่อนนะ!'
+        ],
+        ko: [
+          '경매 시작합니다! 60초, 먼저 입찰하는 분이 임자예요!',
+          '경매 시작! 이 가격이면 남편이 잔소리 못 해요, 어머님들!',
+          '자, 시작합니다! 망설이면 옆 사람이 가져가요!'
+        ]
+      },
+      first: {
+        th: [
+          'มีคนยกมือแล้วค่ะ! ห้าวินาทีสุดท้าย ใครช้าอด ใครไวได้สวย!',
+          'คนแรกมาแล้วค่ะ! ห้าวินาที อย่าลังเลนะคะแม่!'
+        ],
+        ko: [
+          '첫 입찰 들어왔습니다! 5초, 늦으면 놓쳐요!',
+          '첫 손님 나왔어요! 5초 갑니다, 서두르세요!'
+        ]
+      },
+      bid: {
+        th: [
+          'ราคาสูงขึ้นอีกแล้วค่ะแม่! ห้าวินาทีใหม่ เริ่ม!',
+          'มีคนให้มากกว่านี้ค่ะ! อย่าปล่อยให้หลุดมือนะคะ!'
+        ],
+        ko: [
+          '금액 올라갔습니다! 5초 다시 시작!',
+          '더 높은 입찰! 놓치면 아쉬워요!' 
+        ]
+      },
+      mid: {
+        th: ['เหลือสามสิบวินาทีค่ะแม่ ใครเล็งอยู่ยกมือเลย!', 'เหลือสิบนาที... ไม่ใช่ค่ะ เหลือสิบวินาทีค่ะแม่ เร็ว!'],
+        ko: ['30초 남았습니다, 어머님들!', '10초 남았어요, 서두르세요!']
+      },
+      tick: {
+        th: ['ห้า', 'สี่', 'สาม', 'สอง', 'หนึ่ง'],
+        ko: ['오', '사', '삼', '이', '일']
+      },
+      win: {
+        th: [
+          'ยินดีด้วยค่ะแม่! ใส่แล้วสวยปังแน่นอน!',
+          'ปิดประมูลค่ะ! ราคานี้คุ้มมากค่ะแม่!',
+          'ได้ไปแล้วนะคะ! สามีไม่บ่นแน่นอนค่ะ ราคานี้!'
+        ],
+        ko: [
+          '낙찰! 예쁘게 입으세요, 어머님!',
+          '이 가격에 가져가시다니요, 완전 남는 장사예요!',
+          '낙찰입니다! 남편은 모를 거예요, 이 가격이면!'
+        ]
+      },
+      fail: {
+        th: [
+          'ยังไม่มีใครยกมือค่ะ แม่ๆ เร็วๆ นะคะ ของสวยไม่รอใคร!',
+          'ไม่มีคนรับค่ะ ไม่เป็นไรค่ะ เดี๋ยวหาชิ้นใหม่ให้ค่ะ'
+        ],
+        ko: [
+          '입찰이 없었어요. 아쉽지만 다음 옷으로 갑니다!',
+          '유찰이에요. 괜찮아요, 더 예쁜 옷 준비할게요!'
+        ]
+      },
+      rou: {
+        th: [
+          'ยินดีด้วยค่ะ! วันนี้ดวงดีจริงๆ',
+          'คุณคือผู้โชคดีค่ะแม่! สวยทั้งวันแน่นอน',
+          'ได้รางวัลไปเลยค่ะ! แม่คนนี้ดวงแข็งจริง'
+        ],
+        ko: [
+          '축하합니다! 오늘 운이 좋으시네요!',
+          '당첨! 오늘 하루 예쁨 받으세요!',
+          '룰렛이 이분을 골랐네요! 축하드려요!'
+        ]
+      },
+      joke: {
+        th: [
+          'แม่ๆ ค่ะ กดหัวใจให้หน่อยนะคะ หัวใจเยอะ ของยิ่งขายดีค่ะ!',
+          'ชุดนี้ใส่แล้วผอมลงสามกิโลค่ะแม่ รับรอง!',
+          'ซื้อชุดนี้แล้วสามีไม่รู้หรอกค่ะ เราเก็บใบเสร็จไว้ในใจก็พอ',
+          'สวยแบบนี้ไม่ต้องแต่งหน้าเพิ่มค่ะ แค่ยิ้มก็พอ',
+          'พี่ๆ ที่ยังไม่กดหัวใจ รีบกดนะคะ เดี๋ยวของหมดก่อน',
+          'ราคาเท่านี้ ได้ชุดสวยกลับบ้าน คุ้มกว่าซื้อกาแฟอีกค่ะแม่',
+          'ใครยังลังเล ยกมือขึ้นค่ะ เดี๋ยวหนูเลือกให้เอง',
+          'วันนี้แต่งตัวสวยแล้ว ถ่ายรูปคู่กับชุดใหม่ก่อนนะคะแม่',
+          'ซื้อให้ตัวเองบ้างนะคะ แม่ทำงานหนักมาทั้งปีแล้ว',
+          'ของส่งไวค่ะ แม่ได้รับของก่อนวันเกิดแน่นอน'
+        ],
+        ko: [
+          '어머님들, 하트 한 번씩 눌러 주세요! 하트가 많으면 더 많이 보여 드려요!',
+          '이 옷 입으면 3킬로 빠져 보여요, 제가 보장합니다!',
+          '오늘 이거 하나만 사세요. 남편은 모를 거예요, 영수증은 제가 보관할게요',
+          '이 가격이면 커피 한 잔보다 남는 장사예요, 어머님!',
+          '아직 고민하시는 분, 손 들어 주세요. 제가 골라 드릴게요',
+          '예쁜 옷은 오늘 입어야 예뻐요. 다음 주면 다른 분 거예요',
+          '본인한테 한 번 투자하세요. 일 년 내내 일하셨잖아요',
+          '오늘 배송 나가면 주말 전에 받으세요!',
+          '거울 보시고 웃으셨으면 그 옷은 사야 하는 옷이에요',
+          '사이즈 고민되시면 저한테 물어보세요. 제가 다 봐 드려요'
+        ]
+      }
+    };
+
+    var ADM = {
+      dev: '',
+      voiceLang: 'th',
+      noVoice: false,
+      speaking: false,
+      said: [],
+      nick: { nick: '', fb: '' },
+      au: { phase: 'idle', endsAt: 0, total: 0, top: null, bids: [], winner: null, committed: false, lastSec: 0, id: 0 },
+      rou: { items: [], angle: 0, spinning: false, spinFrom: 0, spinTo: 0, spinStart: 0, spinDur: 0, winIdx: 0, winner: '', winAt: 0, tickIdx: -1, edit: -1 },
+      joke: { on: false, timer: 0, last: '', at: 0 },
+      ovMode: 'auto',
+      bus: null,
+      ac: null,
+      pubAt: 0
+    };
+    var AU = ADM.au, ROU = ADM.rou;
+
+    try {
+      var _avl = String(localStorage.getItem('ds_adm_voice') || '');
+      if (_avl === 'ko' || _avl === 'th') ADM.voiceLang = _avl;
+    } catch (e) {}
+    ADM.dev = (function () { try { return dsDevice(); } catch (e) { return 'd0'; } })();
+    /* 탭(창)마다 다른 이름 — 같은 기기의 PC 화면·방송 창이 서로 메시지를 버리지 않게 */
+    ADM.self = ADM.dev + '-' + Math.random().toString(36).slice(2, 7);
+
+    /* ── 🔊 목소리 (speechSynthesis → 없으면 비프음) ──────────── */
+    function admAC() {
+      try {
+        if (!ADM.ac) {
+          var C = window.AudioContext || window.webkitAudioContext;
+          if (!C) return null;
+          ADM.ac = new C();
+        }
+        if (ADM.ac.state === 'suspended') ADM.ac.resume();
+        return ADM.ac;
+      } catch (e) { return null; }
+    }
+    function admBeep(freq, dur, type, gain) {
+      var ac = admAC();
+      if (!ac) return;
+      try {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq || 880;
+        g.gain.value = 0.0001;
+        o.connect(g); g.connect(ac.destination);
+        var t0 = ac.currentTime, d = dur || 0.14;
+        g.gain.exponentialRampToValueAtTime(gain || 0.14, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        o.start(t0); o.stop(t0 + d + 0.02);
+      } catch (e) {}
+    }
+    function admClick() { admBeep(1600 + Math.random() * 300, 0.03, 'square', 0.06); }
+    function admVoiceFor(lang) {
+      var sy = window.speechSynthesis;
+      if (!sy || !sy.getVoices) return null;
+      var vs = [];
+      try { vs = sy.getVoices() || []; } catch (e) { return null; }
+      var pre = String(lang || '').slice(0, 2).toLowerCase();
+      var best = null;
+      for (var i = 0; i < vs.length; i++) {
+        var v = vs[i];
+        var vl = String(v.lang || '').toLowerCase().replace('_', '-');
+        if (vl.indexOf(pre) !== 0) continue;
+        if (!best) best = v;
+        if (vl === String(lang).toLowerCase()) { best = v; if (v.localService) break; }
+      }
+      return best;
+    }
+    function admSpeak(text, cut) {
+      var line = String(text == null ? '' : text).trim();
+      if (!line) return false;
+      var lang = ADM.voiceLang === 'th' ? 'th-TH' : 'ko-KR';
+      ADM.said.push({ text: line, lang: lang, at: Date.now() });
+      if (ADM.said.length > 60) ADM.said = ADM.said.slice(-60);
+      var sy = window.speechSynthesis;
+      if (!sy || typeof window.SpeechSynthesisUtterance !== 'function') { admNoVoice(); return false; }
+      try {
+        if (cut) sy.cancel();
+        var u = new window.SpeechSynthesisUtterance(line);
+        u.lang = lang;
+        var v = admVoiceFor(lang);
+        if (v) { u.voice = v; }
+        u.rate = 1.02; u.pitch = 1.04; u.volume = 1;
+        u.onstart = function () { ADM.speaking = true; };
+        u.onend = function () { ADM.speaking = false; };
+        u.onerror = function () { ADM.speaking = false; };
+        sy.speak(u);
+        ADM.spokeOnce = true;
+        return true;
+      } catch (e) { admNoVoice(); return false; }
+    }
+    function admNoVoice() {
+      if (!ADM.noVoice) {
+        ADM.noVoice = true;
+        try { flashMsg(t('adm_no_voice')); } catch (e) {}
+      }
+      admBeep(700, 0.12, 'triangle', 0.13);
+      admRender();
+    }
+    function admStopSpeak() {
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      ADM.speaking = false;
+      try { if (ADM.ac && ADM.ac.state === 'running') { /* 비프음은 짧아서 그냥 둠 */ } } catch (e) {}
+      flashMsg(t('adm_stop'));
+    }
+    function admSay(key, cut) { return admSpeak(admPick(ADM_LINES[key][ADM.voiceLang === 'th' ? 'th' : 'ko'], ADM.lastSay), cut); }
+
+    /* ── 🔨 경매 ────────────────────────────────── */
+    function auRemain() { return Math.max(0, AU.endsAt - Date.now()); }
+    function auStart() {
+      var now = Date.now();
+      AU.phase = 'run'; AU.total = admRunLen();
+      AU.endsAt = now + admRunLen();
+      AU.top = null; AU.bids = []; AU.winner = null; AU.committed = false;
+      AU.lastSec = 0; AU.id++;
+      AU.at = now;
+      var line = admPick(ADM_LINES.start[ADM.voiceLang === 'th' ? 'th' : 'ko']);
+      ADM.lastSay = line;
+      admSpeak(line, true);
+      admBeep(760, 0.1, 'triangle', 0.14);
+      setTimeout(function () { admBeep(1040, 0.12, 'triangle', 0.14); }, 130);
+      auRender(); admPublish();
+      return AU.id;
+    }
+    function auBid(nick, amount) {
+      nick = String(nick == null ? '' : nick).trim();
+      var amt = Math.round(Number(amount) || 0);
+      if (AU.phase !== 'run' && AU.phase !== 'live') { flashMsg(t('adm_auc_idle')); return ''; }
+      if (!nick) { flashMsg(t('adm_need_name')); return ''; }
+      var chk = admBidCheck(AU.phase, AU.top ? AU.top.amount : 0, amount);
+      if (chk === 'idle') { flashMsg(t('adm_auc_idle')); return ''; }
+      if (chk === 'amt') { flashMsg(t('adm_need_amt')); return ''; }
+      if (chk === 'low') { flashMsg(t('adm_need_higher').replace('{amt}', num(AU.top.amount))); return ''; }
+      var fb = '';
+      try { var m = vMatch(nick); if (m && m.fb) fb = m.fb; } catch (e) {}
+      var first = AU.phase === 'run';
+      AU.top = { nick: nick, fb: fb, amount: amt };
+      AU.bids.push({ nick: nick, amount: amt, at: Date.now() });
+      if (AU.bids.length > 60) AU.bids = AU.bids.slice(-60);
+      AU.phase = 'live';
+      AU.total = admLiveLen();
+      AU.endsAt = Date.now() + admLiveLen();
+      AU.at = Date.now();
+      AU.lastSec = 5;
+      var arr = ADM_LINES[first ? 'first' : 'bid'][ADM.voiceLang === 'th' ? 'th' : 'ko'];
+      var line = admPick(arr, ADM.lastSay);
+      ADM.lastSay = line;
+      var word = ADM_LINES.tick[ADM.voiceLang === 'th' ? 'th' : 'ko'][0];
+      admSpeak(word + '! ' + line, true);
+      admBeep(1180, 0.09, 'square', 0.13);
+      auRender(); admPublish();
+      return nick;
+    }
+    function auEnd(award) {
+      var won = t('won') || '';
+      if (award && AU.top) {
+        AU.phase = admPhaseAfterEnd(true);
+        AU.winner = { nick: AU.top.nick, fb: AU.top.fb, amount: AU.top.amount };
+        AU.committed = false;
+        admSpeak(admWinText(AU.winner, ADM.voiceLang, won) + ' ' + admPick(ADM_LINES.win[ADM.voiceLang === 'th' ? 'th' : 'ko']));
+        admBeep(880, 0.13, 'triangle', 0.16);
+        setTimeout(function () { admBeep(1320, 0.18, 'triangle', 0.16); }, 150);
+        setTimeout(function () { admBeep(1760, 0.22, 'triangle', 0.14); }, 330);
+      } else {
+        AU.phase = admPhaseAfterEnd(false);
+        AU.winner = null;
+        admSay('fail', true);
+        admBeep(300, 0.26, 'sawtooth', 0.11);
+      }
+      AU.endsAt = Date.now();
+      AU.at = Date.now();
+      auRender(); admPublish();
+    }
+    function auCommit() {
+      if (AU.phase !== 'done' || !AU.winner) return '';
+      if (AU.committed) return '';
+      var w = AU.winner;
+      var id = '';
+      try {
+        id = dsCommitSale({
+          no: vNextNo(), tt: w.nick, fb: w.fb || '', amount: w.amount, item: '',
+          voiceRaw: '🔨 경매 낙찰 ' + w.nick + ' ' + num(w.amount) + (t('won') || '')
+        });
+      } catch (e) { id = ''; }
+      if (!id) { flashMsg(t('adm_need_name')); return ''; }
+      AU.committed = true;
+      try { renderAll(); } catch (e) {}
+      auRender();
+      flashMsg(t('adm_committed').replace('{name}', w.nick));
+      admSpeak(ADM.voiceLang === 'th' ? 'ลงในใบสรุปยอดแล้วค่ะ' : '정산서에 올렸습니다', false);
+      admPublish();
+      return id;
+    }
+    function auPaint() {
+      var numEl = document.getElementById('admClockNum');
+      var unit = document.getElementById('admClockUnit');
+      var bar = document.getElementById('admBar');
+      var running = AU.phase === 'run' || AU.phase === 'live';
+      var rem = running ? auRemain() : 0;
+      var sec = Math.ceil(rem / 1000);
+      if (numEl) numEl.textContent = AU.phase === 'done' ? '🎉' : String(Math.max(0, running ? sec : 0));
+      if (unit) unit.textContent = AU.phase === 'done' ? '' : (LANG === 'th' ? 'วิ' : '초');
+      if (bar) bar.style.width = running ? Math.max(0, Math.min(100, rem / (AU.total || 1) * 100)) + '%' : (AU.phase === 'done' ? '100%' : '0%');
+      var note = document.getElementById('admNote');
+      if (note) note.textContent = t('adm_phase_' + AU.phase);
+    }
+    function auRender() {
+      if (OVERLAY) return;
+      var st = document.getElementById('admStage');
+      if (st) st.className = 'adm-stage' + (AU.phase === 'run' ? ' run' : AU.phase === 'live' ? ' live' : AU.phase === 'done' ? ' done' : '');
+      var ph = document.getElementById('admPhase');
+      if (ph) ph.textContent = t('adm_phase_' + AU.phase);
+      auPaint();
+      var sb = document.getElementById('admStartBtn');
+      if (sb) {
+        var running = AU.phase === 'run' || AU.phase === 'live';
+        /* 진행 중에는 실수로 다시 시작하지 않게 잠금 (방송 중 오탭 방지) */
+        sb.disabled = running;
+        sb.textContent = running
+          ? (AU.phase === 'live' ? '🔥 5초 카운트다운 중…' : '⏳ 60초 경매 진행 중…')
+          : t(AU.phase === 'idle' ? 'adm_start' : 'adm_start_again');
+        sb.classList.toggle('stop', false);
+      }
+      var tb = document.getElementById('admTopBid');
+      if (tb) {
+        tb.textContent = '';
+        var src = AU.top || null;
+        if (src) {
+          var n = document.createElement('span'); n.className = 'n'; n.textContent = src.nick;
+          var a = document.createElement('span'); a.className = 'a'; a.textContent = num(src.amount) + (t('won') || '');
+          tb.appendChild(n); tb.appendChild(a);
+        } else if (AU.phase === 'run') {
+          var e1 = document.createElement('span'); e1.className = 'e'; e1.textContent = t('adm_phase_run');
+          tb.appendChild(e1);
+        }
+      }
+      var wb = document.getElementById('admWinBox');
+      if (wb) {
+        var show = AU.phase === 'done' && !!AU.winner;
+        wb.hidden = !show;
+        if (show) {
+          var wt = document.getElementById('admWinText');
+          if (wt) wt.textContent = admWinText(AU.winner, LANG === 'th' ? 'th' : 'ko', t('won') || '');
+          var cb = document.getElementById('admCommitBtn');
+          if (cb) {
+            cb.disabled = !!AU.committed;
+            cb.textContent = AU.committed
+              ? '✓ ' + AU.winner.nick + ' · ' + num(AU.winner.amount) + (t('won') || '')
+              : t('adm_commit');
+          }
+        }
+      }
+      var hist = document.getElementById('admHist');
+      if (hist) {
+        hist.textContent = '';
+        var list = AU.bids.slice(-8).slice().reverse();
+        list.forEach(function (b, i) {
+          var row = document.createElement('div');
+          row.className = 'h' + (i === 0 ? ' top' : '');
+          var nm = document.createElement('b'); nm.textContent = (list.length - i) + '. ' + b.nick;
+          var am = document.createElement('span'); am.textContent = num(b.amount) + (t('won') || '');
+          row.appendChild(nm); row.appendChild(am);
+          hist.appendChild(row);
+        });
+      }
+      auRenderNicks();
+    }
+    function auRenderNicks() {
+      var grid = document.getElementById('admNickGrid');
+      if (!grid) return;
+      grid.textContent = '';
+      var names = [];
+      try { names = vQuickNames(); } catch (e) { names = []; }
+      names.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        var on = !!ADM.nick.nick && vNorm(ADM.nick.nick) === vNorm(c.tt || c.fb);
+        b.className = 'adm-nickchip' + (on ? ' on' : '');
+        if (c.photo) {
+          var im = document.createElement('img');
+          im.src = c.photo; im.alt = '';
+          b.appendChild(im);
+        }
+        var nb = document.createElement('b');
+        nb.textContent = c.tt || c.fb || '';
+        b.appendChild(nb);
+        b.addEventListener('click', function () { admNickPick(c.tt, c.fb); });
+        grid.appendChild(b);
+      });
+    }
+    function admNickPick(nick, fb) {
+      nick = String(nick || '').trim();
+      fb = String(fb || '').trim();
+      if (!fb) { try { var m = vMatch(nick); if (m && m.fb) fb = m.fb; } catch (e) {} }
+      if (ADM.nick.nick && vNorm(ADM.nick.nick) === vNorm(nick)) { ADM.nick = { nick: '', fb: '' }; }
+      else { ADM.nick = { nick: nick, fb: fb }; }
+      var inp = document.getElementById('admBidName');
+      if (inp) inp.value = ADM.nick.nick;
+      auRenderNicks();
+    }
+    function admBidByAdd(add) {
+      var inp = document.getElementById('admBidName');
+      var name = (ADM.nick.nick || (inp && inp.value) || '').trim();
+      if (!name) { flashMsg(t('adm_need_name')); return ''; }
+      var base = AU.top ? AU.top.amount : 0;
+      return auBid(name, base + (Number(add) || 0));
+    }
+    function admBidManual() {
+      var nameEl = document.getElementById('admBidName');
+      var amtEl = document.getElementById('admBidAmt');
+      var name = ((nameEl && nameEl.value) || ADM.nick.nick || '').trim();
+      var amt = amtEl ? amtEl.value : '';
+      var r = auBid(name, amt);
+      if (r && amtEl) amtEl.value = '';
+      return r;
+    }
+
+    /* ── 🎡 룰렛 ────────────────────────────────── */
+    var ROU_COLORS = ['#0f7b4c', '#d99b1f', '#1f56a8', '#b8410c', '#7c3aed', '#0e7490', '#be123c', '#4d7c0f'];
+    function rouDraw(cv) {
+      if (!cv || !cv.getContext) return;
+      var items = ROU.items || [];
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var cssW = cv.clientWidth || parseInt(cv.getAttribute('width'), 10) || 320;
+      var px = Math.max(120, Math.round(cssW * dpr));
+      if (cv.width !== px) { cv.width = px; cv.height = px; }
+      var W = cv.width, R = W / 2, cx = R, cy = R;
+      var ctx = cv.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, W);
+      var n = items.length;
+      if (!n) {
+        ctx.beginPath(); ctx.arc(cx, cy, R * 0.96, 0, Math.PI * 2);
+        ctx.fillStyle = '#ece7dd'; ctx.fill();
+        ctx.fillStyle = '#6f746f';
+        ctx.font = '800 ' + Math.round(W * 0.055) + 'px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('참가자 없음', cx, cy);
+        return;
+      }
+      var seg = 360 / n, r = R * 0.94;
+      var ang = Number(ROU.angle) || 0;
+      for (var i = 0; i < n; i++) {
+        var a0 = (Math.PI * 2 * i) / n + (ang * Math.PI) / 180 - Math.PI / 2;
+        var a1 = (Math.PI * 2 * (i + 1)) / n + (ang * Math.PI) / 180 - Math.PI / 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a0, a1); ctx.closePath();
+        ctx.fillStyle = ROU_COLORS[i % ROU_COLORS.length]; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = Math.max(1, W * 0.004); ctx.stroke();
+        var mid = (a0 + a1) / 2;
+        ctx.save();
+        ctx.translate(cx + Math.cos(mid) * r * 0.6, cy + Math.sin(mid) * r * 0.6);
+        ctx.rotate(mid);
+        ctx.fillStyle = '#fff';
+        ctx.font = '800 ' + Math.max(11, Math.round(W * (n > 14 ? 0.032 : n > 9 ? 0.038 : 0.046))) + 'px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        var label = String(items[i] || '');
+        if (label.length > 11) label = label.slice(0, 10) + '…';
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.14, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.095, 0, Math.PI * 2); ctx.fillStyle = '#191c20'; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - R * 0.99);
+      ctx.lineTo(cx - R * 0.08, cy - R * 0.78);
+      ctx.lineTo(cx + R * 0.08, cy - R * 0.78);
+      ctx.closePath(); ctx.fillStyle = '#b42318'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, W * 0.007); ctx.stroke();
+    }
+    function rouDrawAll() {
+      rouDraw(document.getElementById('admRouCanvas'));
+      rouDraw(document.getElementById('ovCanvas'));
+    }
+    function rouRender() {
+      if (OVERLAY) return;
+      var nt = document.getElementById('admRouNote');
+      if (nt) nt.textContent = t('adm_rou_note').replace('{n}', ROU.items.length);
+      var win = document.getElementById('admRouWin');
+      if (win) {
+        win.textContent = ROU.winner ? t('adm_rou_win').replace('{name}', ROU.winner) : '';
+        win.classList.toggle('hit', !!ROU.winner);
+      }
+      var list = document.getElementById('admRouList');
+      if (list) {
+        list.textContent = '';
+        ROU.items.forEach(function (nm, i) {
+          var c = document.createElement('span');
+          c.className = 'rou-chip';
+          if (ROU.edit === i) {
+            var inp = document.createElement('input');
+            inp.type = 'text';
+            inp.value = nm;
+            inp.className = 'rou-edit';
+            inp.setAttribute('aria-label', '이름 수정');
+            var save = function () {
+              var v = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+              ROU.edit = -1;
+              if (v) ROU.items[i] = v;
+              ROU.winner = ''; ROU.winAt = 0;
+              rouRender(); admPublish();
+            };
+            inp.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter') { e.preventDefault(); save(); }
+              else if (e.key === 'Escape') { ROU.edit = -1; rouRender(); }
+            });
+            inp.addEventListener('blur', save);
+            c.appendChild(inp);
+            list.appendChild(c);
+            setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 0);
+            return;
+          }
+          var s = document.createElement('span');
+          s.textContent = nm;
+          s.title = '눌러서 이름 수정';
+          s.addEventListener('click', function () { ROU.edit = i; rouRender(); });
+          var e2 = document.createElement('button'); e2.type = 'button'; e2.textContent = '✏️';
+          e2.setAttribute('aria-label', '이름 수정');
+          e2.addEventListener('click', function () { ROU.edit = i; rouRender(); });
+          var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕';
+          x.setAttribute('aria-label', '빼기');
+          x.addEventListener('click', function () { rouDel(i); });
+          c.appendChild(s); c.appendChild(e2); c.appendChild(x);
+          list.appendChild(c);
+        });
+      }
+      rouDrawAll();
+    }
+    function rouDel(i) {
+      if (ROU.spinning) return;
+      ROU.edit = -1;
+      ROU.items.splice(i, 1);
+      ROU.winner = ''; ROU.winAt = 0;
+      rouRender(); admPublish();
+    }
+    function rouAdd(nm) {
+      nm = String(nm == null ? '' : nm).replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (!nm) return false;
+      var k = vNorm(nm);
+      if (ROU.items.some(function (x) { return vNorm(x) === k; })) return false;
+      if (ROU.items.length >= 24) { ROU.items.shift(); }
+      ROU.edit = -1;
+      ROU.items.push(nm);
+      ROU.winner = ''; ROU.winAt = 0;
+      rouRender(); admPublish();
+      return true;
+    }
+    function rouLoadToday() {
+      var d = todayStr(), seen = {}, out = [];
+      var list = [];
+      try { list = getSales(); } catch (e) { list = []; }
+      list.forEach(function (x) {
+        if ((x.date || d) !== d) return;
+        var nm = String(x.tt || x.fb || '').trim();
+        if (!nm) return;
+        var k = vNorm(nm);
+        if (!k || seen[k]) return;
+        seen[k] = 1;
+        out.push(nm);
+      });
+      ROU.items = out.slice(0, 24);
+      ROU.winner = ''; ROU.winAt = 0;
+      rouRender(); admPublish();
+      flashMsg(t('adm_rou_loaded').replace('{n}', ROU.items.length));
+      return ROU.items.length;
+    }
+    function rouSpin() {
+      if (ROU.spinning) return '';
+      if (ROU.items.length < 2) { flashMsg(t('adm_rou_empty')); return ''; }
+      var n = ROU.items.length;
+      var win = Math.floor(Math.random() * n);
+      var t0 = Date.now();
+      ROU.winner = ''; ROU.winAt = 0;
+      ROU.winIdx = win;
+      ROU.spinFrom = Number(ROU.angle) || 0;
+      ROU.spinTo = admRouTarget(ROU.spinFrom, win, n);
+      ROU.spinStart = t0;
+      ROU.spinDur = 3800 + Math.floor(Math.random() * 700);
+      ROU.spinning = true;
+      ROU.tickIdx = admSegAt(ROU.angle, n);
+      rouRender();
+      admPublish();
+      rouFrame();
+      return ROU.items[win];
+    }
+    function rouFrame() {
+      if (!ROU.spinning) return;
+      var n = ROU.items.length || 1;
+      var now = Date.now();
+      var p = ROU.spinDur > 0 ? Math.min(1, (now - ROU.spinStart) / ROU.spinDur) : 1;
+      var e = 1 - Math.pow(1 - p, 3);
+      ROU.angle = ROU.spinFrom + (ROU.spinTo - ROU.spinFrom) * e;
+      var idx = admSegAt(ROU.angle, n);
+      if (idx !== ROU.tickIdx) {
+        ROU.tickIdx = idx;
+        if (!OVERLAY) admClick();
+      }
+      rouDrawAll();
+      if (OVERLAY) ovPaint();
+      if (p >= 1) {
+        ROU.spinning = false;
+        ROU.angle = ROU.spinTo;
+        rouDone();
+        return;
+      }
+      requestAnimationFrame(rouFrame);
+    }
+    function rouDone() {
+      var nm = ROU.items[ROU.winIdx] || '';
+      ROU.winner = nm;
+      ROU.winAt = Date.now();
+      if (!OVERLAY) {
+        rouRender();
+        admSpeak(nm + '! ' + admPick(ADM_LINES.rou[ADM.voiceLang === 'th' ? 'th' : 'ko']));
+        admBeep(1046, 0.12, 'triangle', 0.16);
+        setTimeout(function () { admBeep(1568, 0.2, 'triangle', 0.16); }, 160);
+        rouPop();
+      }
+      admPublish();
+      if (OVERLAY) ovPaint();
+    }
+    function rouPop() { try { flashMsg(t('adm_rou_win').replace('{name}', ROU.winner)); } catch (e) {} }
+
+    /* ── 🎙️ 중간 농담 ──────────────────────────── */
+    function jokeShow(line) {
+      ADM.joke.last = line;
+      ADM.joke.at = Date.now();
+      var el = document.getElementById('admJokeLine');
+      if (el) el.textContent = line;
+      var ov = document.getElementById('ovJoke');
+      if (ov) { ov.textContent = line; ov.classList.add('on'); }
+      var note = document.getElementById('admJokeNote');
+      if (note) note.textContent = t('adm_said');
+      admPublish();
+    }
+    function jokeNow(force) {
+      if (!force && (AU.phase === 'live')) return '';
+      var arr = ADM_LINES.joke[ADM.voiceLang === 'th' ? 'th' : 'ko'];
+      var line = admPick(arr, ADM.joke.last);
+      jokeShow(line);
+      admSpeak(line, true);
+      return line;
+    }
+    function jokePlan() {
+      if (ADM.joke.timer) { clearTimeout(ADM.joke.timer); ADM.joke.timer = 0; }
+      if (!ADM.joke.on) return;
+      var wait = 45000 + Math.random() * 15000;
+      ADM.joke.timer = setTimeout(function () {
+        ADM.joke.timer = 0;
+        if (!ADM.joke.on) return;
+        if (AU.phase === 'live') { jokePlan(); return; }
+        jokeNow();
+        jokePlan();
+      }, wait);
+    }
+    function jokeToggle(on) {
+      ADM.joke.on = !!on;
+      var sw = document.getElementById('admJokeSw');
+      if (sw) { sw.classList.toggle('on', ADM.joke.on); sw.setAttribute('aria-checked', ADM.joke.on ? 'true' : 'false'); }
+      var note = document.getElementById('admJokeNote');
+      if (note) note.textContent = ADM.joke.on ? '45~60초' : '';
+      jokePlan();
+      admPublish();
+      return ADM.joke.on;
+    }
+
+    /* ── 📺 방송 창 동기화 ─────────────────────── */
+    function admSnapshot() {
+      return {
+        by: ADM.self, t: Date.now(),
+        au: {
+          phase: AU.phase, endsAt: AU.endsAt, total: AU.total, at: AU.at,
+          top: AU.top, winner: AU.winner, committed: !!AU.committed, id: AU.id
+        },
+        rou: {
+          items: ROU.items.slice(0, 24), angle: ROU.angle, spinning: ROU.spinning,
+          spinFrom: ROU.spinFrom, spinTo: ROU.spinTo, spinStart: ROU.spinStart, spinDur: ROU.spinDur,
+          winIdx: ROU.winIdx, winner: ROU.winner, winAt: ROU.winAt
+        },
+        joke: ADM.joke.last, jokeAt: ADM.joke.at,
+        voiceLang: ADM.voiceLang
+      };
+    }
+    function admPublish() {
+      if (OVERLAY) return;
+      var now = Date.now();
+      if (now - ADM.pubAt < 40) return;
+      ADM.pubAt = now;
+      var s = admSnapshot();
+      try { if (ADM.bus) ADM.bus.postMessage(s); } catch (e) {}
+      try { localStorage.setItem('sb_adm_live', JSON.stringify(s)); } catch (e) {}
+    }
+    function admApplyRemote(s) {
+      if (!s || typeof s !== 'object') return;
+      if (s.by && s.by === ADM.self) return;
+      var a = s.au || {};
+      AU.phase = a.phase || 'idle';
+      AU.endsAt = Number(a.endsAt) || 0;
+      AU.total = Number(a.total) || 0;
+      AU.top = a.top || null;
+      AU.winner = a.winner || null;
+      AU.committed = !!a.committed;
+      AU.at = Number(a.at) || 0;
+      if (s.rou && typeof s.rou === 'object') {
+        var wasSpin = ROU.spinning;
+        ROU.items = Array.isArray(s.rou.items) ? s.rou.items.slice(0, 24) : [];
+        ROU.angle = Number(s.rou.angle) || 0;
+        ROU.spinning = !!s.rou.spinning;
+        ROU.spinFrom = Number(s.rou.spinFrom) || 0;
+        ROU.spinTo = Number(s.rou.spinTo) || 0;
+        ROU.spinStart = Number(s.rou.spinStart) || 0;
+        ROU.spinDur = Number(s.rou.spinDur) || 0;
+        ROU.winIdx = Number(s.rou.winIdx) || 0;
+        ROU.winner = s.rou.winner || '';
+        ROU.winAt = Number(s.rou.winAt) || 0;
+        if (ROU.spinning && !wasSpin) { try { rouFrame(); } catch (e) {} }
+      }
+      if (typeof s.joke === 'string') { ADM.joke.last = s.joke; ADM.joke.at = Number(s.jokeAt) || 0; }
+      if (OVERLAY) { ovPaint(); if (ADM.ovMode !== 'auction') rouDrawAll(); }
+      else { auRender(); rouRender(); }
+    }
+    function admBusInit() {
+      var name = 'ds_admin_live' + (TEST ? '_t' : '');
+      try {
+        if (typeof BroadcastChannel === 'function') {
+          ADM.bus = new BroadcastChannel(name);
+          ADM.bus.onmessage = function (e) { admApplyRemote(e && e.data); };
+        }
+      } catch (e) { ADM.bus = null; }
+      window.addEventListener('storage', function (e) {
+        if (!e || e.key !== 'sb_adm_live' || !e.newValue) return;
+        try { admApplyRemote(JSON.parse(e.newValue)); } catch (err) {}
+      });
+    }
+
+    /* ── 📱 PC 채팅 손님 → Firestore → 폰 (?test=1 미접촉) ─────── */
+    var CQ = { on: false, ref: null, sent: false, sig: '', timer: 0, skipped: {}, writing: false };
+    function cqBoot() {
+      if (TEST || OVERLAY || CQ.on) return;
+      if (!CL.db || !CL.fs) return;
+      try {
+        CQ.ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', 'live', 'chatQueue');
+        CQ.on = true;
+        CL.fs.onSnapshot(CQ.ref, function (snap) {
+          if (!snap || !snap.exists()) return;
+          cqApply(snap.data() || {});
+        }, function (e) { console.warn('[chatQueue]', e && e.message); });
+        cqPushSoon();
+      } catch (e) { CQ.on = false; }
+    }
+    function cqThumb(c) {
+      if (!c) return Promise.resolve('');
+      if (typeof c.thumb === 'string') return Promise.resolve(c.thumb);
+      if (!c.photo) { c.thumb = ''; return Promise.resolve(''); }
+      return dsMini(c.photo, 190, 0.5).then(function (t2) { c.thumb = t2 || ''; return c.thumb; });
+    }
+    function cqPushSoon() {
+      if (TEST || OVERLAY) return;
+      if (!CQ.on) { cqBoot(); return; }
+      if (CQ.timer) return;
+      CQ.timer = setTimeout(function () { CQ.timer = 0; cqPushNow(); }, 800);
+    }
+    function cqPushNow() {
+      if (!CQ.on || !CQ.ref || !CL.fs || TEST) return;
+      var items = (Q.chat || []).slice(0, 8);
+      var sig = items.map(function (c) { return vNorm(c.nick) + ':' + (c.price || 0) + ':' + (c.done ? 1 : 0); }).join('|');
+      if (sig === CQ.sig && CQ.sent) return;
+      CQ.sig = sig;
+      CQ.writing = true;
+      Promise.all(items.map(function (c) { return cqThumb(c); })).then(function (thumbs) {
+        var out = items.map(function (c, i) {
+          return { nick: c.nick, price: c.price || 0, seq: c.seq || 0, done: !!c.done, photo: thumbs[i] || '' };
+        });
+        var payload = { items: out, by: CL.dev, t: Date.now(), full: true, n: out.length };
+        var js = '';
+        try { js = JSON.stringify(payload); } catch (e) { js = ''; }
+        if (!js) return;
+        if (js.length > 700000) {
+          out.forEach(function (o) { o.photo = ''; });
+          payload.items = out;
+          try { js = JSON.stringify(payload); } catch (e) { return; }
+        }
+        if (js.length > 900000) { payload.items = out.slice(0, 3); payload.n = 3; }
+        try {
+          CL.fs.setDoc(CQ.ref, payload, { merge: true }).then(function () {
+            CQ.sent = true; CQ.writing = false;
+          }).catch(function () { CQ.writing = false; });
+        } catch (e) { CQ.writing = false; }
+      }).catch(function () { CQ.writing = false; });
+    }
+    function cqApply(o) {
+      if (!o || !Array.isArray(o.items)) return;
+      if (o.by && o.by === CL.dev && Date.now() - (Number(o.t) || 0) < 6000) return;
+      var now = Date.now();
+      var incoming = [];
+      var seen = {};
+      o.items.slice(0, 8).forEach(function (it) {
+        var nick = String((it && it.nick) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!nick) return;
+        var k = vNorm(nick);
+        if (!k || seen[k]) return;
+        if (CQ.skipped[k] && now - CQ.skipped[k] < 600000) return;
+        seen[k] = 1;
+        incoming.push({
+          nick: nick,
+          price: Math.max(0, Math.round(Number((it && it.price) || 0))),
+          seq: Math.max(0, Number((it && it.seq) || 0)),
+          done: !!(it && it.done),
+          photo: String((it && it.photo) || '')
+        });
+      });
+      var chat = Q.chat || [];
+      var before = chat.map(function (c) { return vNorm(c.nick) + (c.done ? '1' : '0') + (c.price || 0); }).join('|');
+      /* 들어온 순서(seq) 유지 + 같은 손님은 금액·완료만 갱신 */
+      incoming.forEach(function (it) {
+        var k = vNorm(it.nick);
+        var hit = null;
+        for (var i = 0; i < chat.length; i++) { if (vNorm(chat[i].nick) === k) { hit = chat[i]; break; } }
+        if (hit) {
+          hit.price = it.price || hit.price;
+          hit.done = it.done;
+          if (!hit.photo && it.photo) hit.photo = it.photo;
+          if (!hit.seq && it.seq) hit.seq = it.seq;
+          return;
+        }
+        Q.seq = Math.max(Q.seq || 0, it.seq || 0) + (it.seq ? 0 : 1);
+        chat.push({ nick: it.nick, price: it.price, photo: it.photo || '', at: now, seq: it.seq || Q.seq, done: it.done });
+      });
+      /* PC가 보낸 목록에 없는 채팅 손님은 지움 (방금 이 기기에서 만든 것은 5초 보호) */
+      if (o.full !== false) {
+        var keep = {};
+        incoming.forEach(function (it) { keep[vNorm(it.nick)] = 1; });
+        Q.chat = chat.filter(function (c) {
+          if (!c) return false;
+          if (keep[vNorm(c.nick)]) return true;
+          return (now - (c.at || 0)) < 5000 && !incoming.length;
+        });
+      } else {
+        Q.chat = chat;
+      }
+      if (Q.chat.length > 8) Q.chat = Q.chat.slice(-8);
+      var after = Q.chat.map(function (c) { return vNorm(c.nick) + (c.done ? '1' : '0') + (c.price || 0); }).join('|');
+      if (before === after) return;
+      try { vQuickRender(); } catch (e) {}
+      admRenderChatQ();
+    }
+    function admRenderChatQ() {
+      var box = document.getElementById('admChatChips');
+      if (!box) return;
+      box.textContent = '';
+      var live = (Q.chat || []).filter(function (c) { return !c.done; }).slice(0, 8);
+      var note = document.getElementById('admChatNote');
+      if (note) {
+        note.textContent = live.length ? t('adm_chat_live').replace('{n}', live.length)
+          : (CQ.on ? t('adm_chat_live').replace('{n}', 0) : t('adm_chat_off'));
+      }
+      live.forEach(function (c, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'adm-nickchip' + (ADM.nick.nick && vNorm(ADM.nick.nick) === vNorm(c.nick) ? ' on' : '');
+        if (c.photo) {
+          var im = document.createElement('img'); im.src = c.photo; im.alt = '';
+          b.appendChild(im);
+        }
+        var nb = document.createElement('b');
+        nb.textContent = (i + 1) + '. ' + c.nick + (c.price ? ' · ' + num(c.price) : '');
+        b.appendChild(nb);
+        b.addEventListener('click', function () { admNickPick(c.nick, ''); });
+        box.appendChild(b);
+      });
+    }
+
+    /* ── 📺 방송 화면용 창 (?overlay=1) ──────────── */
+    function ovBoot() {
+      document.body.classList.add('ov-mode');
+      var st = document.getElementById('ovStage');
+      if (st) st.hidden = false;
+      ADM.ovMode = 'auto';
+      admBusInit();
+      try {
+        var raw = localStorage.getItem('sb_adm_live');
+        if (raw) admApplyRemote(JSON.parse(raw));
+      } catch (e) {}
+      try {
+        if (localStorage.getItem('ds_ov_chroma') === '1') {
+          if (st) st.classList.add('chroma');
+          var cb = document.getElementById('ovChroma');
+          if (cb) cb.classList.add('on');
+        }
+      } catch (e) {}
+      ovWire();
+      ovPaint();
+      setInterval(ovHeart, 120);
+    }
+    function ovWire() {
+      var cb = document.getElementById('ovChroma');
+      if (cb) cb.addEventListener('click', function () {
+        var st = document.getElementById('ovStage');
+        if (!st) return;
+        var on = !st.classList.contains('chroma');
+        st.classList.toggle('chroma', on);
+        cb.classList.toggle('on', on);
+        try { localStorage.setItem('ds_ov_chroma', on ? '1' : '0'); } catch (e) {}
+      });
+      var sb = document.getElementById('ovSound');
+      if (sb) sb.addEventListener('click', function () {
+        ADM.ovSound = !ADM.ovSound;
+        sb.textContent = ADM.ovSound ? '🔊 소리' : '🔇 소리';
+        sb.setAttribute('aria-pressed', ADM.ovSound ? 'true' : 'false');
+        admBeep(880, 0.08, 'triangle', 0.1);
+      });
+      var md = document.getElementById('ovMode');
+      if (md) md.addEventListener('change', function () { ADM.ovMode = md.value || 'auto'; ovPaint(); });
+    }
+    function ovHeart() {
+      if (ROU.spinning) { rouFrame(); return; }
+      ovPaint();
+    }
+    function ovPaint() {
+      var mode = ADM.ovMode || 'auto';
+      var now = Date.now();
+      var auBusy = AU.phase === 'run' || AU.phase === 'live';
+      var auAt = Number(AU.at) || 0;
+      var rouAt = Number(ROU.winAt) || 0;
+      var rouFresh = rouAt > 0 && now - rouAt < 30000;
+      var showRou;
+      if (mode === 'roulette') showRou = true;
+      else if (mode === 'auction') showRou = false;
+      else if (auBusy) showRou = false;
+      else if (ROU.spinning) showRou = true;
+      else showRou = rouFresh && rouAt > auAt;
+      var auEl = document.getElementById('ovAu');
+      if (auEl) {
+        auEl.className = 'ov-au' + (showRou ? '' : ' on') + (showRou ? '' : ' ' + AU.phase);
+      }
+      var roEl = document.getElementById('ovRou');
+      if (roEl) roEl.classList.toggle('on', !!showRou);
+      var idle = document.getElementById('ovIdle');
+      if (idle) idle.style.display = (!showRou && AU.phase === 'idle') ? '' : 'none';
+      if (!showRou) {
+        var running = AU.phase === 'run' || AU.phase === 'live';
+        var rem = running ? Math.max(0, AU.endsAt - Date.now()) : 0;
+        var sec = Math.ceil(rem / 1000);
+        var cl = document.getElementById('ovClock');
+        if (cl) cl.textContent = AU.phase === 'done' ? '🎉' : String(running ? Math.max(0, sec) : 0);
+        var kick = document.getElementById('ovKicker');
+        if (kick) {
+          kick.textContent = AU.phase === 'live' ? '🔥 5 SEC'
+            : AU.phase === 'run' ? '🔨 LIVE AUCTION'
+              : AU.phase === 'done' ? '🎉 WINNER'
+                : AU.phase === 'fail' ? '— PASS —' : '🔨 LIVE AUCTION';
+        }
+        var nmEl = document.getElementById('ovName');
+        var amEl = document.getElementById('ovAmt');
+        var src = AU.phase === 'done' && AU.winner ? AU.winner : AU.top;
+        if (nmEl) nmEl.textContent = src ? src.nick : '';
+        if (amEl) amEl.textContent = src ? num(src.amount) + (t('won') || '') : '';
+      }
+      var wk = document.getElementById('ovWin');
+      if (wk) wk.textContent = (showRou && ROU.winner) ? '🎉 ' + ROU.winner : '';
+      var jk = document.getElementById('ovJoke');
+      if (jk) {
+        var fresh = ADM.joke.at && Date.now() - ADM.joke.at < 14000;
+        jk.textContent = fresh ? ADM.joke.last : '';
+        jk.classList.toggle('on', !!fresh);
+      }
+    }
+    function admOverlayOpen() {
+      var url = location.pathname + (TEST ? '?test=1&overlay=1' : '?overlay=1');
+      var w = null;
+      try { w = window.open(url, 'ds_overlay', 'width=960,height=740,menubar=no,toolbar=no,location=no'); } catch (e) { w = null; }
+      if (!w) { flashMsg(t('adm_overlay_blocked')); return null; }
+      admPublish();
+      try { w.focus(); } catch (e) {}
+      return w;
+    }
+
+    /* ── 🤖 화면 그리기 · 연결 ─────────────────── */
+    function admRender() {
+      if (OVERLAY) return;
+      var seg = document.getElementById('admVoiceLang');
+      if (seg) {
+        var bs = seg.querySelectorAll('[data-vl]');
+        for (var i = 0; i < bs.length; i++) {
+          var on = bs[i].getAttribute('data-vl') === ADM.voiceLang;
+          bs[i].classList.toggle('on', on);
+          bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+      }
+      var vn = document.getElementById('admVoiceNote');
+      if (vn) vn.textContent = ADM.noVoice ? t('adm_no_voice') : '';
+      auRender();
+      rouRender();
+      admRenderChatQ();
+      var sw = document.getElementById('admJokeSw');
+      if (sw) { sw.classList.toggle('on', ADM.joke.on); sw.setAttribute('aria-checked', ADM.joke.on ? 'true' : 'false'); }
+      var jl = document.getElementById('admJokeLine');
+      if (jl && !jl.textContent) jl.textContent = ADM.joke.last || '';
+    }
+    function admEnter() {
+      if (OVERLAY) return;
+      admRender();
+      rouDrawAll();
+    }
+    function admAfterData() {
+      if (OVERLAY) return;
+      if (currentTab === 'admin') admRender();
+      admRenderChatQ();
+    }
+    function admHeart() {
+      if (OVERLAY) return;
+      if (AU.phase === 'run' || AU.phase === 'live') {
+        var rem = AU.endsAt - Date.now();
+        var sec = Math.ceil(rem / 1000);
+        if (sec !== AU.lastSec) {
+          AU.lastSec = sec;
+          if (AU.phase === 'live') {
+            if (sec >= 1 && sec <= 4) {
+              var w = ADM_LINES.tick[ADM.voiceLang === 'th' ? 'th' : 'ko'][5 - sec];
+              if (w) admSpeak(w, false);
+            }
+            admBeep(sec > 0 ? 1250 : 520, 0.05, 'square', 0.1);
+          } else if (AU.phase === 'run') {
+            if (sec === 30) admSpeak(ADM_LINES.mid[ADM.voiceLang === 'th' ? 'th' : 'ko'][0]);
+            else if (sec === 10) admSpeak(ADM_LINES.mid[ADM.voiceLang === 'th' ? 'th' : 'ko'][1]);
+            else if (sec <= 5 && sec >= 1) admBeep(900, 0.05, 'sine', 0.09);
+          }
+          admPublish();
+        }
+        if (rem <= 0) { auEnd(AU.phase === 'live'); return; }
+        auPaint();
+      }
+    }
+    function admWire() {
+      var seg = document.getElementById('admVoiceLang');
+      if (seg) seg.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-vl]') : null;
+        if (!b) return;
+        var v = b.getAttribute('data-vl');
+        ADM.voiceLang = v === 'ko' ? 'ko' : 'th';
+        try { localStorage.setItem('ds_adm_voice', ADM.voiceLang); } catch (err) {}
+        admRender();
+        admPublish();
+        admSpeak(ADM.voiceLang === 'th' ? 'พร้อมพูดภาษาไทยค่ะ' : '한국어로 말할게요', true);
+      });
+      var stopB = document.getElementById('admStopBtn');
+      if (stopB) stopB.addEventListener('click', admStopSpeak);
+      var ovB = document.getElementById('admOverlayBtn');
+      if (ovB) ovB.addEventListener('click', admOverlayOpen);
+      var stB = document.getElementById('admStartBtn');
+      if (stB) stB.addEventListener('click', function () { auStart(); });
+      var bg = document.getElementById('admBidGrid');
+      if (bg) bg.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('button[data-add]') : null;
+        if (!b) return;
+        admBidByAdd(b.getAttribute('data-add'));
+      });
+      var bb = document.getElementById('admBidBtn');
+      if (bb) bb.addEventListener('click', admBidManual);
+      var nmEl = document.getElementById('admBidName');
+      if (nmEl) nmEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('admBidAmt').focus(); } });
+      var amEl = document.getElementById('admBidAmt');
+      if (amEl) amEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); admBidManual(); } });
+      var cm = document.getElementById('admCommitBtn');
+      if (cm) cm.addEventListener('click', auCommit);
+      var rl = document.getElementById('admRouLoad');
+      if (rl) rl.addEventListener('click', rouLoadToday);
+      var rs = document.getElementById('admRouSpin');
+      if (rs) rs.addEventListener('click', rouSpin);
+      var ra = document.getElementById('admRouAdd');
+      if (ra) ra.addEventListener('click', function () {
+        var inp = document.getElementById('admRouName');
+        if (inp && rouAdd(inp.value)) inp.value = '';
+        if (inp) inp.focus();
+      });
+      var rin = document.getElementById('admRouName');
+      if (rin) rin.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (rouAdd(rin.value)) rin.value = '';
+      });
+      var sw = document.getElementById('admJokeSw');
+      if (sw) sw.addEventListener('click', function () { jokeToggle(!ADM.joke.on); });
+      var jn = document.getElementById('admJokeNow');
+      if (jn) jn.addEventListener('click', function () { jokeNow(true); });
+      var rc = document.getElementById('admRouCanvas');
+      if (rc) rc.addEventListener('click', function () { if (!ROU.spinning && ROU.items.length >= 2) rouSpin(); });
+    }
+
+    /* ── 시험용 손잡이 (127.0.0.1 · ?test=1 에서만) ── */
+    if (TEST || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+      window.__dsAdmin = {
+        state: function () {
+          return {
+            phase: AU.phase, remain: auRemain(), total: AU.total,
+            top: AU.top, winner: AU.winner, committed: !!AU.committed,
+            bids: AU.bids.length, said: ADM.said.slice(-8), voiceLang: ADM.voiceLang,
+            nick: ADM.nick.nick, rou: { items: ROU.items.slice(), winner: ROU.winner, spinning: ROU.spinning, angle: ROU.angle },
+            joke: { on: ADM.joke.on, last: ADM.joke.last }
+          };
+        },
+        start: function () { return auStart(); },
+        bid: function (n, a) { return auBid(n, a); },
+        add: function (v) { return admBidByAdd(v); },
+        manual: function () { return admBidManual(); },
+        commit: function () { return auCommit(); },
+        jump: function (ms) { AU.endsAt = Date.now() - 1; return AU.endsAt; },
+        pick: function (n, fb) { admNickPick(n, fb); return ADM.nick.nick; },
+        voice: function (v) { if (v) { ADM.voiceLang = v === 'ko' ? 'ko' : 'th'; admRender(); } return ADM.voiceLang; },
+        stop: function () { admStopSpeak(); return ADM.said.length; },
+        rouLoad: function () { return rouLoadToday(); },
+        rouAdd: function (n) { return rouAdd(n); },
+        rouSpin: function () { return rouSpin(); },
+        rouItems: function () { return ROU.items.slice(); },
+        jokeNow: function () { return jokeNow(true); },
+        jokeOn: function (v) { return jokeToggle(v); },
+        jokes: function () { return { th: ADM_LINES.joke.th.length, ko: ADM_LINES.joke.ko.length }; },
+        segAt: function (a, n) { return admSegAt(a, n); },
+        target: function (b, w, n) { return admRouTarget(b, w, n); },
+        overlay: function () { return admOverlayOpen(); }
+      };
+    }
+
+    /* 시작 — 이 블록이 화면(dsBoot)보다 먼저 돈다 */
+    admBusInit();
+    try { admWire(); } catch (e) { console.warn('[admin] wire', e); }
+    try { admRender(); } catch (e) { console.warn('[admin] render', e); }
+    setInterval(function () { try { admHeart(); } catch (e) {} }, 100);
+
     /* ── 시작 ─────────────────────────────────────────── */
     function dsBoot() {
       wireDs();
+      if (OVERLAY) { ovBoot(); return; }
       if (TEST) { testBoot(); return; }
       setCloud('boot');
       /* 홈 화면 바로가기(?tab=cust 등)로 열면 그 탭부터 */
       try {
         var q = new URLSearchParams(location.search);
         var tb = q.get('tab');
-        if (tb && { live: 1, cust: 1, rev: 1 }[tb]) switchTab(tb);
+        if (tb && { live: 1, cust: 1, rev: 1, admin: 1 }[tb]) switchTab(tb);
       } catch (e) {}
       var remembered = '';
       try { remembered = localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
@@ -10616,6 +12321,7 @@
       refreshManage();
       renderSearch();
       if (typeof vQuickRender === 'function') vQuickRender();
+      if (typeof admAfterData === 'function') admAfterData();
     }
 
     /* 맨 아래 검색은 펼 때 최신 고객 짝을 다시 그림 */
