@@ -3539,6 +3539,8 @@
         adm_rou_note: '{n}명',
         adm_chat_live: 'PC 화면에서 읽은 손님 {n}명 · 눌러서 등록',
         adm_chat_off: 'PC 크롬에서 🎤 방송모드의 🖥️ 화면을 연결하면 여기로 바로 옵니다',
+        adm_chat_on: '실시간 공유 켜짐 · PC 화면에서 읽은 손님을 기다리는 중',
+        adm_chat_err: '실시간 공유가 막혔어요 · 이 기기에 있는 손님만 보여요',
         adm_no_voice: '이 브라우저에 목소리가 없어 비프음으로 대신해요',
         adm_overlay_blocked: '팝업이 막혔어요 — 주소창에 ?overlay=1 을 붙여 열어 주세요',
         adm_said: '읽음',
@@ -3751,8 +3753,8 @@
         confirm_q: '정말 비울까요?',
         btn_yes: '확인',
         btn_no: '취소',
-        btn_sync: '☁️ สถานะซิงก์',
-        btn_settle_excel: '📄 วันนี้ออก Excel',
+        btn_sync: '☁️ 동기화 상태',
+        btn_settle_excel: '📄 오늘 엑셀 저장',
         dl_today_live: '오늘 (진행중)',
         dl_today_closed: '오늘 마감',
         dl_save: '🌙 마감',
@@ -3905,6 +3907,8 @@
         adm_rou_note: '{n} คน',
         adm_chat_live: 'ลูกค้าจากแชท {n} คน · แตะเพื่อลงยอด',
         adm_chat_off: 'เชื่อม 🖥️ หน้าจอในโหมดไลฟ์บน Chrome PC แล้วรายชื่อจะมาที่นี่ค่ะ',
+        adm_chat_on: 'แชร์เรียลไทม์เปิดอยู่ · รอลูกค้าจากหน้าจอ PC',
+        adm_chat_err: 'แชร์เรียลไทม์ถูกบล็อก · เห็นเฉพาะลูกค้าในเครื่องนี้',
         adm_no_voice: 'เบราว์เซอร์นี้ไม่มีเสียงพูด ใช้เสียงบี๊บแทนค่ะ',
         adm_overlay_blocked: 'ป๊อปอัปถูกบล็อก — เติม ?overlay=1 ท้ายที่อยู่แล้วเปิดใหม่ค่ะ',
         adm_said: 'อ่านแล้ว',
@@ -11383,7 +11387,7 @@
       var running = AU.phase === 'run' || AU.phase === 'live';
       var rem = running ? auRemain() : 0;
       var sec = Math.ceil(rem / 1000);
-      if (numEl) numEl.textContent = AU.phase === 'done' ? '🎉' : String(Math.max(0, running ? sec : 0));
+      if (numEl) numEl.textContent = AU.phase === 'done' ? '🎉' : String(Math.max(0, running ? sec : (AU.phase === 'idle' ? Math.round(admRunLen() / 1000) : 0)));
       if (unit) unit.textContent = AU.phase === 'done' ? '' : (LANG === 'th' ? 'วิ' : '초');
       if (bar) bar.style.width = running ? Math.max(0, Math.min(100, rem / (AU.total || 1) * 100)) + '%' : (AU.phase === 'done' ? '100%' : '0%');
       var note = document.getElementById('admNote');
@@ -11818,7 +11822,7 @@
     }
 
     /* ── 📱 PC 채팅 손님 → Firestore → 폰 (?test=1 미접촉) ─────── */
-    var CQ = { on: false, ref: null, sent: false, sig: '', timer: 0, skipped: {}, writing: false };
+    var CQ = { on: false, ref: null, sent: false, sig: '', timer: 0, skipped: {}, writing: false, state: 'off' };
     function cqBoot() {
       if (TEST || OVERLAY || CQ.on) return;
       if (!CL.db || !CL.fs) return;
@@ -11826,9 +11830,15 @@
         CQ.ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', 'live', 'chatQueue');
         CQ.on = true;
         CL.fs.onSnapshot(CQ.ref, function (snap) {
+          CQ.state = 'on';
+          try { admRenderChatQ(); } catch (e) {}
           if (!snap || !snap.exists()) return;
           cqApply(snap.data() || {});
-        }, function (e) { console.warn('[chatQueue]', e && e.message); });
+        }, function (e) {
+          CQ.state = 'err';
+          console.warn('[chatQueue]', e && e.message);
+          try { admRenderChatQ(); } catch (err) {}
+        });
         cqPushSoon();
       } catch (e) { CQ.on = false; }
     }
@@ -11935,8 +11945,10 @@
       var live = (Q.chat || []).filter(function (c) { return !c.done; }).slice(0, 8);
       var note = document.getElementById('admChatNote');
       if (note) {
-        note.textContent = live.length ? t('adm_chat_live').replace('{n}', live.length)
-          : (CQ.on ? t('adm_chat_live').replace('{n}', 0) : t('adm_chat_off'));
+        if (live.length) note.textContent = t('adm_chat_live').replace('{n}', live.length);
+        else if (CQ.state === 'err') note.textContent = t('adm_chat_err');
+        else if (CQ.state === 'on') note.textContent = t('adm_chat_on');
+        else note.textContent = t('adm_chat_off');
       }
       live.forEach(function (c, i) {
         var b = document.createElement('button');
