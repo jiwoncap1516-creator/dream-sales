@@ -58,6 +58,7 @@
 html, body {
   margin: 0;
   padding: 0;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--ds-bg);
   color: var(--ds-ink);
   font-family: var(--ds-sans);
@@ -71,13 +72,13 @@ html, body {
   height: 3px;
   background: linear-gradient(90deg, var(--ds-red), var(--ds-gold) 45%, var(--ds-gold-2));
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 70;
 }
 
 .ds-head {
   position: sticky;
-  top: 3px;
+  top: calc(3px + env(safe-area-inset-top, 0px));
   z-index: 60;
   background: color-mix(in srgb, var(--ds-bg) 92%, transparent);
   backdrop-filter: blur(14px);
