@@ -367,6 +367,21 @@ html, body {
   white-space: nowrap;
 }
 
+/* 웹 버전 안내 (보관함) */
+.ds-web-note {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: #8a5f14;
+  background: rgba(230, 194, 122, .14);
+  border: 1px dashed rgba(230, 194, 122, .55);
+  border-radius: 8px;
+  padding: 8px 9px;
+}
+@media (prefers-color-scheme: dark) {
+  .ds-web-note { color: #e6c27a; }
+}
+
 /* ── 🎤 말로 치수 입력 버튼 + 시트 ─────────────────────────────────── */
 
 .ds-voice-btn {
@@ -3544,6 +3559,7 @@ html #panePromo, #panePromo {
       sheet_copied: '복사했어요 ✓',
       sheet_note: '웹에서는 이 문구를 복사해 피클 채팅에 붙여넣으면 제작이 진행돼요. 피클 앱에서 열면 버튼 한 번으로 바로 요청이 전송됩니다.',
       sheet_fail: '복사가 안 됐어요. 길게 눌러 직접 복사해 주세요.',
+      web_archive_note: '웹 버전에서는 보관함 저장이 안 돼요. 피클 앱의 드림 스튜디오에서 저장하면 보관함에 쌓입니다.',
       voice_btn: '말로 치수 입력',
       voice_title: '🎤 말로 치수 입력',
       voice_placeholder: '가단 56 총장 63 가격 3만5천',
@@ -3573,6 +3589,7 @@ html #panePromo, #panePromo {
       sheet_copied: 'คัดลอกแล้ว ✓',
       sheet_note: 'บนเว็บ ให้คัดลอกข้อความนี้ไปวางในแชท Pickle เพื่อสั่งผลิต ถ้าเปิดในแอป Pickle ปุ่มเดียวจะส่งคำขอให้เลยค่ะ',
       sheet_fail: 'คัดลอกไม่ได้ กดค้างเพื่อคัดลอกเองนะคะ',
+      web_archive_note: 'บนเว็บบันทึกเข้าคลังไม่ได้ ให้บันทึกในแอป Pickle (สตูดิโอ 드림) ค่ะ',
       voice_btn: 'พูดขนาด',
       voice_title: '🎤 พูดขนาด',
       voice_placeholder: 'รอบอก 56 ความยาว 63 ราคา 35000',
@@ -3602,6 +3619,7 @@ html #panePromo, #panePromo {
       sheet_copied: 'Copied ✓',
       sheet_note: 'On the web, copy this text and paste it into the Pickle chat to start production. Opened inside the Pickle app, one tap sends the request right away.',
       sheet_fail: 'Copy did not work. Press and hold to copy by hand.',
+      web_archive_note: 'Saving to the archive works inside the Pickle app, not on the web.',
       voice_btn: 'Speak sizes',
       voice_title: '🎤 Speak the sizes',
       voice_placeholder: 'chest 56 length 63 price 35000',
@@ -3962,7 +3980,7 @@ html #panePromo, #panePromo {
         <div class="card-title"><span class="step-num">7</span> <span data-i18n="s7_title">피클 보관함 (번호별 저장)</span></div>
         <button id="saveToPickleBtn" type="button" class="btn-sm accent" data-i18n="save_btn">💾 피클에 현재 상품 저장</button>
       </div>
-      <p class="hint" id="archiveHint" data-i18n="archive_hint">상품 번호별로 사진(원본+완성컷)·실측·설명글을 피클에 저장해 두고 언제든 다시 불러올 수 있어요.</p>
+      <p class="hint" id="archiveHint" data-i18n="archive_hint">상품 번호별로 사진(원본+완성컷)·실측·설명글을 피클에 저장해 두고 언제든 다시 불러올 수 있어요.</p><p class="ds-web-note" data-web-note></p>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
         <button id="jumpReviewBtn" type="button" class="btn-sm accent" data-i18n="jump_review">👀 검수 시작 · 1건씩</button>
       </div>
@@ -9157,6 +9175,8 @@ html #panePromo, #panePromo {
     }
     var sh = $('dsSheet');
     if (sh && !sh.hidden) paintSheet();
+    var wn = document.querySelector('[data-web-note]');
+    if (wn) wn.textContent = s('web_archive_note');
   }
 
   function pushLang() {
