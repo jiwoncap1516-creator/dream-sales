@@ -157,6 +157,59 @@
     }
     .mb-txt { flex: 1 1 160px; font-size: 11px; font-weight: 800; line-height: 1.3; }
 
+    /* ── 🔀 큰 모드 탭 2개 (화면 맨 위 · Dream Delivery 와 같은 모양) ──
+       🏪 매장 어드민 = 기존 버전(직접 입력) · 🧪 나혼자 방송 = 테스트 버전(방송 도구·게임)
+       누르면 파라미터(test=1)를 바꿔 그 모드로 다시 열린다 — 데이터 저장소가 완전히 다르므로 새로고침이 안전하다 */
+    .modetabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .modetabs .mt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      font-family: var(--sans);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sub);
+      border-radius: 12px;
+      padding: 9px 9px;
+      cursor: pointer;
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .modetabs .mt-ic { font-size: 19px; line-height: 1; flex: 0 0 auto; }
+    .modetabs .mt-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .modetabs .mt-t { font-size: 13.5px; font-weight: 900; letter-spacing: -.4px; color: inherit; }
+    .modetabs .mt-s {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: .85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modetabs .mt.active {
+      background: var(--head-on);
+      color: var(--ink);
+      border-color: var(--line-2);
+    }
+    .modetabs .mt.mt-admin.active { box-shadow: var(--shadow), inset 0 -3px 0 var(--accent); color: var(--accent); }
+    .modetabs .mt.mt-solo.active { box-shadow: var(--shadow), inset 0 -3px 0 #6d4bd1; color: #6d4bd1; }
+    .modetabs .mt:active { transform: translateY(1px); }
+    @media (max-width: 360px) { .modetabs .mt-s { display: none; } }
+
+    /* 🏪 어드민(운영) 모드에서는 게임·방송 도구 탭(AI 어드민) 자체가 없다 */
+    html.mode-admin #tabAdminBtn { display: none !important; }
+    /* 🧪 나혼자 방송 모드에서는 어드민 전용 단골 등록 칸을 두 번 그리지 않는다 */
+    html.mode-solo #admReg { display: none !important; }
+
     /* ── 머리 ─────────────────────────────────── */
     .topbar {
       display: flex;
@@ -3708,6 +3761,23 @@
     </div>
   </div>
   <div class="app">
+    <!-- 🔀 큰 모드 탭 2개 — Dream Delivery 와 통일 (#14011) -->
+    <nav class="modetabs" id="modeTabs" role="tablist" aria-label="Mode / โหมด / 모드">
+      <button type="button" class="mt mt-admin" data-mode="admin" role="tab" aria-selected="true">
+        <span class="mt-ic" aria-hidden="true">🏪</span>
+        <span class="mt-tx">
+          <span class="mt-t" data-i18n="mode_admin">매장 어드민</span>
+          <span class="mt-s" data-i18n="mode_admin_s">번호 · 손님 · 금액 직접 입력 · 단골 등록</span>
+        </span>
+      </button>
+      <button type="button" class="mt mt-solo" data-mode="solo" role="tab" aria-selected="false">
+        <span class="mt-ic" aria-hidden="true">🧪</span>
+        <span class="mt-tx">
+          <span class="mt-t" data-i18n="mode_solo">나혼자 방송</span>
+          <span class="mt-s" data-i18n="mode_solo_s">마이크 · 큰 채팅 · AI 도구·게임</span>
+        </span>
+      </button>
+    </nav>
     <div class="testbar" id="testBar" hidden>
       <span class="tb-txt" data-i18n="test_banner">🧪 테스트 · 나혼자 방송모드 — 실제 정산서·직원과 분리됨</span>
       <button type="button" class="tb-clear" id="testClearBtn" data-i18n="test_clear">🧹 테스트 비우기</button>
@@ -3907,6 +3977,20 @@
               </tr>
             </tbody>
           </table>
+        </div>
+        <!-- 👥 단골 등록 — 🏪 매장 어드민(운영) 화면용 (#14011: 기존 버전엔 단골등록 정도만)
+             · 🧪 나혼자 방송모드에서는 숨김(방송 화면의 단골 등록과 같은 목록 sb_regulars 를 씀) -->
+        <div class="vc-reg" id="admReg">
+          <div class="vc-qhead">
+            <span class="vc-qtitle" data-i18n="voice_reg_title">👥 단골 이름 등록</span>
+            <span class="vc-qacts"><span class="vc-qnote" data-i18n="adm_reg_note">단골 칩을 누르면 손님 칸에 넣어요</span></span>
+          </div>
+          <div class="vc-regrow">
+            <input id="admRegName" class="vc-regin" type="text" autocomplete="off" maxlength="24"
+                   placeholder="단골 이름 (틱톡·페북)" data-i18n-ph="voice_reg_ph" aria-label="단골 이름" />
+            <button type="button" class="vc-regadd" id="admRegAdd" data-i18n="voice_reg_add">➕ 추가</button>
+          </div>
+          <div class="vc-regchips" id="admRegChips"></div>
         </div>
         <div id="fbMultiChips" class="fb-chips" style="display:none"></div>
         <div class="entry-act">
@@ -4165,6 +4249,17 @@
          · 🎡 룰렛 추첨 · 🎙️ 중간 농담 · 📺 방송 화면용 창(?overlay=1)
          ══════════════════════════════════════════════════════════════ -->
     <section id="secAdmin" class="pane" style="display:none">
+      <!-- 🧰 화면 인식 · 크롬 확장 연결 안내 (#14011 — 복잡한 도구는 이 탭으로 모은다) -->
+      <section class="card" id="admToolsCard">
+        <div class="card-head">
+          <span data-i18n="adm_tools_title">🧰 화면 인식 · 크롬 확장 연결</span>
+        </div>
+        <div class="card-body">
+          <div class="hint" data-i18n="adm_tools_ocr">🖥️ 화면 텍스트 인식 — 🎤 라이브 정산 탭에서 🖥️ 화면 연결을 켜면 틱톡 화면을 읽어 목걸이 번호표·가격·닉네임을 붙여요.</div>
+          <div class="hint" data-i18n="adm_tools_ext">🧩 크롬 확장(드림 0.5초 채팅 연결)은 PC 크롬에서 틱톡·유튜브 채팅을 이 앱의 💬 큰 채팅창·1등 손님으로 바로 보내요.</div>
+        </div>
+      </section>
+
       <!-- 목소리 언어 · 말 멈추기 · 방송 창 · 실시간 채팅 손님 -->
       <section class="card" id="admTopCard">
         <div class="card-head">
@@ -4498,9 +4593,19 @@
         backup_note_reset: '백업 파일을 저장했어요 · 새 날은 🌙 마감으로 시작해요',
         ins_hint: '📱 폰 홈 화면에 추가하면 앱처럼 열려요 (아이폰: 공유 → 홈 화면에 추가)',
         tab_live: '📊 실시간 정산서',
+        tab_live_solo: '🎤 라이브 정산',
         tab_cust: '📋 고객 분류표',
         tab_rev: '📈 매출 · 셀러',
         tab_admin: '🤖 AI 어드민',
+        tab_admin_solo: '🎮 AI 도구·게임',
+        mode_admin: '매장 어드민',
+        mode_admin_s: '번호 · 손님 · 금액 직접 입력 · 단골 등록',
+        mode_solo: '나혼자 방송',
+        mode_solo_s: '마이크 · 큰 채팅 · AI 도구·게임',
+        adm_reg_note: '단골 칩을 누르면 손님 칸에 넣어요',
+        adm_tools_title: '🧰 화면 인식 · 크롬 확장 연결',
+        adm_tools_ocr: '🖥️ 화면 텍스트 인식 — 🎤 라이브 정산 탭에서 🖥️ 화면 연결을 켜면 틱톡 화면을 읽어 목걸이 번호표·가격·닉네임을 붙여요.',
+        adm_tools_ext: '🧩 크롬 확장(드림 0.5초 채팅 연결)은 PC 크롬에서 틱톡·유튜브 채팅을 이 앱의 💬 큰 채팅창·1등 손님으로 바로 보내요.',
         adm_title: '🤖 AI 보조 어드민',
         adm_voice_lang: '🗣️ 진행 목소리 언어',
         adm_stop: '🔇 지금 말 멈추기',
@@ -4814,10 +4919,10 @@
         dl_saved: '오늘 일과를 마감 저장했어요 · 날짜별로 볼 수 있어요',
         dl_empty: '오늘 입력한 판매 내역이 없어요',
         dl_none: '그 날짜엔 마감 기록이 없어요',
-        dl_viewing: '{d} 마감 기록을 열었어요',
+        dl_viewing: '{d} 기록을 열었어요 · 고친 분류는 그날 기록에 저장돼요',
         dl_viewing_strip: '📅 {d} 마감 기록 보는 중',
         dl_back: '오늘 작업으로',
-        dl_readonly: '마감 기록은 보기만 돼요 · 오늘 작업에서 고쳐 주세요',
+        dl_readonly: '지난 날짜 기록에서는 영구삭제·비우기를 하지 않아요',
         dl_pick: '📅 날짜',
         dl_pick_lb: '저장된 날짜 중에서 골라요',
         dl_del: '🗑️ 이 날짜 삭제',
@@ -4922,9 +5027,19 @@
         backup_note_reset: 'บันทึกไฟล์สำรองแล้ว · เริ่มวันใหม่ด้วย 🌙 ปิดวัน',
         ins_hint: '📱 เพิ่มไปที่หน้าจอโฮมเพื่อเปิดเหมือนแอป (iPhone: แชร์ → เพิ่มไปที่หน้าจอโฮม)',
         tab_live: '📊 ใบสรุปยอดสด',
+        tab_live_solo: '🎤 สรุปยอดไลฟ์',
         tab_cust: '📋 ตารางลูกค้า',
         tab_rev: '📈 ยอดขาย · ผู้ขาย',
         tab_admin: '🤖 แอดมิน AI',
+        tab_admin_solo: '🎮 เครื่องมือ AI · เกม',
+        mode_admin: 'แอดมินร้าน',
+        mode_admin_s: 'กรอกเลข · ลูกค้า · ราคาเอง · ลงทะเบียนลูกค้าประจำ',
+        mode_solo: 'ไลฟ์คนเดียว',
+        mode_solo_s: 'ไมค์ · แชทใหญ่ · เครื่องมือ AI · เกม',
+        adm_reg_note: 'แตะชื่อลูกค้าประจำเพื่อใส่ในช่องลูกค้า',
+        adm_tools_title: '🧰 การอ่านหน้าจอ · เชื่อมต่อส่วนขยาย Chrome',
+        adm_tools_ocr: '🖥️ อ่านข้อความหน้าจอ — เปิด 🖥️ เชื่อมต่อหน้าจอในแท็บ 🎤 สรุปยอดไลฟ์ แล้วระบบจะอ่านหน้าจอ TikTok เพื่อติดหมายเลข · ราคา · ชื่อลูกค้า',
+        adm_tools_ext: '🧩 ส่วนขยาย Chrome (เชื่อมแชท 0.5 วินาที) ส่งแชท TikTok · YouTube จาก PC เข้า 💬 แชทใหญ่ · ลูกค้าอันดับ 1 ของแอปนี้ทันที',
         adm_title: '🤖 ผู้ช่วยแอดมิน AI',
         adm_voice_lang: '🗣️ ภาษาเสียงผู้ดำเนินรายการ',
         adm_stop: '🔇 หยุดพูดเดี๋ยวนี้',
@@ -5238,10 +5353,10 @@
         dl_saved: 'บันทึกปิดยอดวันนี้แล้ว · ดูตามวันได้',
         dl_empty: 'วันนี้ยังไม่มีรายการขาย',
         dl_none: 'วันนั้นไม่มีบันทึกปิดยอด',
-        dl_viewing: 'เปิดบันทึกของ {d} แล้ว',
+        dl_viewing: 'เปิดบันทึกของ {d} แล้ว · แก้สถานะแล้วจะบันทึกในบันทึกวันนั้น',
         dl_viewing_strip: '📅 กำลังดูบันทึกปิดยอด {d}',
         dl_back: 'กลับไปงานวันนี้',
-        dl_readonly: 'บันทึกปิดยอดดูได้อย่างเดียว · แก้ที่งานวันนี้',
+        dl_readonly: 'บันทึกวันก่อนไม่ลบถาวร·ไม่ล้างทั้งหมด',
         dl_pick: '📅 วันที่',
         dl_pick_lb: 'เลือกจากวันที่ที่บันทึกไว้',
         dl_del: '🗑️ ลบวันนี้',
@@ -5357,9 +5472,19 @@
         backup_note_reset: "Backup saved · start a new day with 🌙 Close day",
         ins_hint: "📱 Add to your phone's home screen to open it like an app (iPhone: Share → Add to Home Screen)",
         tab_live: "📊 Live settlement",
+        tab_live_solo: "🎤 Live settle",
         tab_cust: "📋 Sort sheet",
         tab_rev: "📈 Sales · Sellers",
         tab_admin: "🤖 AI Admin",
+        tab_admin_solo: "🎮 AI tools · Games",
+        mode_admin: "Shop admin",
+        mode_admin_s: "Type no. · buyer · price · add regulars",
+        mode_solo: "Solo live",
+        mode_solo_s: "Mic · big chat · AI tools · games",
+        adm_reg_note: "Tap a regular chip to fill the buyer field",
+        adm_tools_title: "🧰 Screen read · Chrome extension",
+        adm_tools_ocr: "🖥️ Screen text read — turn on 🖥️ Screen in the 🎤 Live tab and the TikTok screen is read for neck-tag no. · price · nickname.",
+        adm_tools_ext: "🧩 The Chrome extension (0.5s chat link) sends TikTok · YouTube chat straight into this app's 💬 big chat · 1st-place buyer.",
         adm_title: "🤖 AI assistant admin",
         adm_voice_lang: "🗣️ Voice language",
         adm_stop: "🔇 Stop speaking now",
@@ -5668,10 +5793,10 @@
         dl_saved: "Saved today's day as closed · you can view it by date",
         dl_empty: "No sales entered today",
         dl_none: "No close record for that date",
-        dl_viewing: "Opened the {d} close record",
+        dl_viewing: "Opened the {d} record · changes are saved into that day's record",
         dl_viewing_strip: "📅 Viewing the {d} close record",
         dl_back: "To today's work",
-        dl_readonly: "Close records are view only · please fix it in today's work",
+        dl_readonly: "Past records can't be permanently deleted or emptied",
         dl_pick: "📅 Date",
         dl_pick_lb: "Pick from the saved dates",
         dl_del: "🗑️ Delete this date",
@@ -5834,6 +5959,16 @@
 
     function isArchive() { return !!archiveRec; }
     function refToday() { return archiveRec ? archiveRec.date : todayStr(); }
+
+    /* 📅 지난 날짜 기록을 고치면 그날 보관본(sb_daylog_YYYY-MM-DD)에 그대로 저장 (#14046)
+       · setJSON → lsSet → cloudPush(kv) 로 로컬 + Firestore 에 같이 남는다
+       · 새로고침·다른 날짜를 갔다 와도 상태가 유지된다 */
+    function saveArchive() {
+      if (!archiveRec) return false;
+      archiveRec.savedAt = new Date().toISOString();
+      setJSON(K.daylogPrefix + archiveRec.date, archiveRec);
+      return true;
+    }
 
     function getDaylogIndex() {
       const idx = getJSON(K.daylogIdx, []);
@@ -6186,6 +6321,8 @@
 
     function switchTab(tb) {
       if (tb !== 'cust' && tb !== 'rev' && tb !== 'admin') tb = 'live';
+      /* 🏪 어드민(운영) 모드에는 AI 도구·게임 탭이 없다 — 저장돼 있던 탭이어도 실시간 정산서로 */
+      if (tb === 'admin' && !TEST) tb = 'live';
       currentTab = tb;
       try { sessionStorage.setItem('sb_tab2', tb); } catch (e) {}
       document.getElementById('tabLiveBtn').classList.toggle('active', tb === 'live');
@@ -6645,6 +6782,23 @@
 
     /* 휴지통 목록: 새 장부 + 예전 취소 기록을 고객(페북ID)별로 합침 · 최근 취소 순 */
     function trashList() {
+      /* 📅 마감 기록 보기 — 그날 보관본에서 취소(🚫) 표시된 고객만 (#14046) */
+      if (archiveRec) {
+        const mapA = {};
+        const orderA = [];
+        (archiveRec.sales || []).forEach(x => {
+          if (!x || !x.canceled || !x.id) return;
+          const k = fbKeyOf(x);
+          if (!mapA[k]) {
+            mapA[k] = { key: k, tt: x.tt || '-', fb: x.fb || '-', at: x.canceledAt || '', items: [] };
+            orderA.push(k);
+          }
+          mapA[k].items.push(x);
+          if (x.canceledAt && String(x.canceledAt) > String(mapA[k].at)) mapA[k].at = x.canceledAt;
+        });
+        return orderA.map(k => mapA[k]).filter(g => g.items.length)
+          .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      }
       const map = {};
       const order = [];
       const seen = {};
@@ -6718,7 +6872,26 @@
 
     /* ↩️ 휴지통 고객 한 명 되살리기 */
     function trashRestore(key) {
-      if (isArchive()) { flashMsg(t('dl_readonly')); return; }
+      /* 📅 마감 기록 보기 — 취소 표시만 지우고 그날 보관본에 저장 (#14046) */
+      if (isArchive()) {
+        const entryA = trashList().find(g => g.key === key);
+        if (!entryA || !entryA.items.length) return;
+        const idsA = {};
+        entryA.items.forEach(it => { if (it && it.id) idsA[it.id] = 1; });
+        (archiveRec.sales || []).forEach(x => {
+          if (!idsA[x.id]) return;
+          x.canceled = false;
+          delete x.canceledAt;
+        });
+        saveArchive();
+        oneFilter = 'all';
+        const listA = custFiltered(custGroupsNow());
+        const iA = listA.findIndex(o => o.key === key);
+        oneIdx = iA < 0 ? 0 : iA;
+        renderAll();
+        flashMsg(t('trash_restored'));
+        return;
+      }
       const entry = trashList().find(g => g.key === key);
       if (!entry || !entry.items.length) return;
       const ids = getJSON(K.saleIds, []);
@@ -6777,6 +6950,8 @@
     }
     function isKeptGroup(g) {
       if (!g || !g.items || !g.items.length) return false;
+      /* 📅 마감 기록 보기 — 그날 보관본에 찍힌 보류(📦) 표시로 판단 (#14046) */
+      if (archiveRec) return g.items.some(x => x.kept);
       if (g.items.some(x => x.carry)) return true;
       return keepHasAny(g.items.map(x => x.id));
     }
@@ -6798,7 +6973,8 @@
       const emptyBtn = document.getElementById('trashEmptyBtn');
       const conf = document.getElementById('trashEmptyConfirm');
       conf.hidden = true;
-      emptyBtn.hidden = false;
+      /* 📅 마감 기록 보기 — 비우기는 오늘 휴지통에서만 (지난 기록은 남긴다) */
+      emptyBtn.hidden = !!archiveRec;
       document.getElementById('trashTitle').textContent = t('trash_title') + ' · ' + list.length + t('one_people');
       emptyBtn.textContent = t('trash_empty_btn');
       emptyBtn.disabled = !list.length;
@@ -8015,7 +8191,8 @@
       const sales = archiveRec ? (archiveRec.sales || []) : getSales();
       const seen = {};
       sales.forEach(x => { seen[x.id] = true; });
-      sales.filter(inPeriod).forEach(x => add(x, false));
+      /* 📅 마감 기록 보기 — 취소(🚫) 표시된 줄은 그날 표에서 빼고 휴지통 폴더로 (#14046) */
+      sales.filter(x => !x.canceled && inPeriod(x)).forEach(x => add(x, false));
 
       if (!archiveRec) {
         /* 🔒 마감(회차 저장)된 날의 상품은 그 회차 분류표에만 남기고
@@ -8317,8 +8494,16 @@
         pay.className = 'pay ' + (allPaid ? 'paid' : 'unpaid');
         pay.textContent = allPaid ? t('paid_done') : t('paid_unpaid');
         pay.addEventListener('click', () => {
-          if (isArchive()) { flashMsg(t('dl_readonly')); return; }
           const next = allPaid ? 'unpaid' : 'paid';
+          /* 📅 마감 기록 보기 — 입금 표시를 그날 보관본에 저장 (#14046) */
+          if (isArchive()) {
+            const idsP = {};
+            g.items.forEach(x => { if (x.id) idsP[x.id] = 1; });
+            (archiveRec.sales || []).forEach(x => { if (idsP[x.id]) x.paid = next; });
+            saveArchive();
+            renderAll();
+            return;
+          }
           g.items.forEach(x => setItemPaid(x, next));
           renderAll();
         });
@@ -8817,7 +9002,26 @@
 
     /* ✅ 포장완료 → 입금완료까지 한 번에, 끽킵 상품은 빠짐 */
     function groupPack(key) {
-      if (isArchive()) { flashMsg(t('dl_readonly')); return; }
+      /* 📅 마감 기록 보기 — 그날 보관본에 그대로 저장 (#14046) */
+      if (isArchive()) {
+        const curA = custGroupsNow().find(o => o.key === key);
+        if (!curA) return;
+        const idsA = {};
+        curA.g.items.forEach(x => { if (x.id) idsA[x.id] = 1; });
+        (archiveRec.sales || []).forEach(x => {
+          if (!idsA[x.id]) return;
+          x.packed = true;
+          x.done = true;
+          x.paid = 'paid';
+          x.kept = false;
+          x.canceled = false;
+        });
+        saveArchive();
+        renderAll();
+        flashMsg(t('msg_packed'));
+        afterOneAction(key);
+        return;
+      }
       const cur = custGroupsNow().find(o => o.key === key);
       if (!cur) return;
       const g = cur.g;
@@ -8841,7 +9045,25 @@
 
     /* 📦 킵 / 보류 — 포장 전까지 계속 남김 (다음 구매에 자동 합산) */
     function groupKeep(key) {
-      if (isArchive()) { flashMsg(t('dl_readonly')); return; }
+      /* 📅 마감 기록 보기 — 그날 보관본에 보류(📦) 표시를 저장 (#14046) */
+      if (isArchive()) {
+        const curA = custGroupsNow().find(o => o.key === key);
+        if (!curA) return;
+        const idsA = {};
+        curA.g.items.forEach(x => { if (x.id) idsA[x.id] = 1; });
+        (archiveRec.sales || []).forEach(x => {
+          if (!idsA[x.id]) return;
+          x.packed = false;
+          x.done = false;
+          x.kept = true;
+          x.canceled = false;
+        });
+        saveArchive();
+        renderAll();
+        flashMsg(t('msg_kept'));
+        afterOneAction(key);
+        return;
+      }
       const cur = custGroupsNow().find(o => o.key === key);
       if (!cur) return;
       cur.g.items.forEach(x => {
@@ -8856,7 +9078,27 @@
 
     /* 🚫 취소 / 미입금 삭제 — 오늘 목록·끽에서 빼고 백업에 넣어 둠 */
     function groupCancel(key) {
-      if (isArchive()) { flashMsg(t('dl_readonly')); return; }
+      /* 📅 마감 기록 보기 — 그날 보관본 안에서만 취소 표시 (줄은 남아 있고 휴지통 폴더에서 되살림) */
+      if (isArchive()) {
+        const curA = custGroupsNow().find(o => o.key === key);
+        if (!curA) return;
+        const idsA = {};
+        curA.g.items.forEach(x => { if (x.id) idsA[x.id] = 1; });
+        const nowIso = new Date().toISOString();
+        (archiveRec.sales || []).forEach(x => {
+          if (!idsA[x.id]) return;
+          x.canceled = true;
+          x.packed = false;
+          x.done = false;
+          x.kept = false;
+          x.canceledAt = nowIso;
+        });
+        saveArchive();
+        renderAll();
+        flashMsg(t('msg_canceled'));
+        afterOneAction(key);
+        return;
+      }
       const cur = custGroupsNow().find(o => o.key === key);
       if (!cur) return;
       const g = cur.g;
@@ -9142,15 +9384,23 @@
       memo.placeholder = t('one_memo');
       memo.setAttribute('aria-label', t('one_memo'));
       memo.value = memoOf(g.tt, g.fb);
-      if (isArchive()) {
-        memo.disabled = true;
-      } else {
-        let tmr = null;
-        const saveNow = () => { clearTimeout(tmr); tmr = null; setMemo(g.tt, g.fb, memo.value); };
-        memo.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(saveNow, 400); });
-        memo.addEventListener('blur', saveNow);
-        memo.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveNow(); });
-      }
+      let tmr = null;
+      const saveNow = () => {
+        clearTimeout(tmr); tmr = null;
+        /* 📅 마감 기록 보기 — 메모도 그날 보관본에 저장 (#14046) */
+        if (isArchive()) {
+          try {
+            archiveRec.memos = archiveRec.memos || {};
+            archiveRec.memos[(g.tt || '-') + '||' + (g.fb || '-')] = memo.value;
+            saveArchive();
+          } catch (e) {}
+          return;
+        }
+        setMemo(g.tt, g.fb, memo.value);
+      };
+      memo.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(saveNow, 400); });
+      memo.addEventListener('blur', saveNow);
+      memo.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveNow(); });
       card.appendChild(memo);
 
       /* 💰 입금 완료 표시 — 카드 맨 아래에 조그많게 (안 눌러도 포장완료가 자동 입금) */
@@ -9163,8 +9413,16 @@
         ? '💰 ' + t('paid_done') + ' ✓'
         : '💰 ' + t('paid_unpaid') + ' · ' + t('one_pay_hint');
       payBtn.addEventListener('click', () => {
-        if (isArchive()) { flashMsg(t('dl_readonly')); return; }
         const to = paidAll ? 'unpaid' : 'paid';
+        /* 📅 마감 기록 보기 — 입금 표시를 그날 보관본에 그대로 저장 (#14046) */
+        if (isArchive()) {
+          const idsP = {};
+          g.items.forEach(x => { if (x.id) idsP[x.id] = 1; });
+          (archiveRec.sales || []).forEach(x => { if (idsP[x.id]) x.paid = to; });
+          saveArchive();
+          renderCustOne();
+          return;
+        }
         g.items.forEach(x => setItemPaid(x, to));
         renderCustOne();
       });
@@ -12171,6 +12429,8 @@
     function vRegRender() {
       var box = document.getElementById('voiceRegChips');
       if (!box) return;
+      /* 👥 매장 어드민 화면의 단골 칩도 같은 목록으로 (#14011) — 목록이 비면 일찍 돌아가므로 먼저 그린다 */
+      try { admRegRender(); } catch (e) {}
       box.textContent = '';
       var list = vRegGet();
       if (!list.length) {
@@ -12228,6 +12488,78 @@
         e.stopPropagation();
       });
       try { vRegRender(); } catch (e) {}
+    })();
+
+    /* ══════════════════════════════════════════════════════════════════
+       👥 단골 등록 — 🏪 매장 어드민(운영) 화면용 (#14011)
+       지원님 "기존버전엔 단골등록정도만 하고"
+       · 손님 입력 칸 바로 아래에서 이름을 넣어 ➕ 추가 / 칩을 누르면 손님 칸에 그대로
+       · 저장은 나혼자 방송모드와 같은 sb_regulars (기기 + Firestore kv) — 두 모드가 한 목록
+       ══════════════════════════════════════════════════════════════════ */
+    function admRegRender() {
+      var box = document.getElementById('admRegChips');
+      if (!box) return;
+      box.textContent = '';
+      var list = vRegGet();
+      if (!list.length) {
+        var e0 = document.createElement('span');
+        e0.className = 'vc-regempty';
+        e0.textContent = t('voice_reg_empty');
+        box.appendChild(e0);
+        return;
+      }
+      list.forEach(function (r) {
+        var wrap = document.createElement('span');
+        wrap.className = 'vc-rchipwrap';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vc-rchip';
+        b.textContent = r.tt || r.fb;
+        b.title = t('adm_reg_note');
+        b.addEventListener('click', function () {
+          var tt = document.getElementById('saleTt');
+          var fb = document.getElementById('saleFb');
+          if (tt && r.tt) tt.value = r.tt;
+          if (fb && r.fb && !(fb.value || '').trim()) fb.value = r.fb;
+          if (tt) { try { tt.focus(); } catch (e1) {} }
+        });
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'vc-rx';
+        x.textContent = '✕';
+        x.setAttribute('aria-label', t('voice_reg_del_aria'));
+        x.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (vRegDel(r.tt)) flashMsg(t('voice_reg_deleted').replace('{name}', r.tt));
+          vRegRender();
+        });
+        wrap.appendChild(b);
+        wrap.appendChild(x);
+        box.appendChild(wrap);
+      });
+    }
+    function admRegGo() {
+      var inp = document.getElementById('admRegName');
+      var raw = inp ? String(inp.value || '') : '';
+      var name = raw.replace(/\s+/g, ' ').trim();
+      if (!name) { if (inp) { try { inp.focus(); } catch (e) {} } return; }
+      if (vRegAdd(name)) {
+        flashMsg(t('voice_reg_added').replace('{name}', name.slice(0, 24)));
+        if (inp) inp.value = '';
+      } else {
+        flashMsg(t('voice_reg_dup').replace('{name}', name.slice(0, 24)));
+      }
+      vRegRender();
+      if (inp) { try { inp.focus(); } catch (e) {} }
+    }
+    (function () {
+      var add = document.getElementById('admRegAdd');
+      var inp = document.getElementById('admRegName');
+      if (add) add.addEventListener('click', function (e) { e.preventDefault(); admRegGo(); });
+      if (inp) inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); admRegGo(); }
+        e.stopPropagation();
+      });
     })();
     /* ✕ 감지 손님 건너뛰기 — 등록하지 않고 목록에서 지운다 (다음 순위만 남는다) */
     function vChatSkip(tt) {
@@ -15257,6 +15589,7 @@
       refreshManage();
       renderSearch();
       if (typeof vQuickRender === 'function') vQuickRender();
+      if (typeof vRegRender === 'function') vRegRender();   /* 👥 단골 칩 — 다른 기기에서 바뀌어도 바로 */
       if (typeof vLiveMiniRender === 'function') vLiveMiniRender();
       if (typeof admAfterData === 'function') admAfterData();
     }
@@ -15268,6 +15601,39 @@
 
     document.getElementById('saleDate').value = todayStr();
     fillNotice();
+
+    /* ── 🔀 큰 모드 탭 2개 (화면 맨 위 · Dream Delivery 와 통일 · #14011) ── */
+    (function () {
+      var nav = document.getElementById('modeTabs');
+      var tl = document.getElementById('tabLiveBtn');
+      var ta = document.getElementById('tabAdminBtn');
+      /* 탭 이름은 모드마다 다르게 — 🏪 실시간 정산서 ↔ 🧪 라이브 정산 */
+      if (tl) tl.setAttribute('data-i18n', TEST ? 'tab_live_solo' : 'tab_live');
+      if (ta) ta.setAttribute('data-i18n', TEST ? 'tab_admin_solo' : 'tab_admin');
+      if (!nav) return;
+      function paintMode() {
+        Array.prototype.forEach.call(nav.children, function (b) {
+          var on = (b.getAttribute('data-mode') === 'solo') === TEST;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      paintMode();
+      nav.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('button[data-mode]') : null;
+        if (!b) return;
+        var solo = b.getAttribute('data-mode') === 'solo';
+        if (solo === TEST) return;   /* 이미 그 모드 */
+        /* 두 모드는 저장소부터 다르다(sb_* ↔ ds_test_*) — 파라미터를 바꿔 그 모드로 다시 연다 */
+        try {
+          var u = new URL(location.href);
+          if (solo) u.searchParams.set('test', '1');
+          else { u.searchParams.delete('test'); u.searchParams.delete('cftest'); }
+          var s = u.toString();
+          if (s !== location.href) location.href = s; else location.reload();
+        } catch (e) { location.reload(); }
+      });
+    })();
 
     applyI18n();
     switchTab(currentTab);
