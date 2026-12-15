@@ -4,21 +4,24 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    데이터는 기기(localStorage)에 먼저 저장되고, 공용 저장소(Firebase Firestore) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-sales-v21';   /* v21: 🔀 모드 탭 2개(🏪 어드민/🧪 나혼자 방송) · 어드민 단골 등록 · 🎤 라이브 정산/🎮 AI 도구·게임 분리 · 📅 지난 날짜 1명씩 검수 저장 (#14011 · #14046) */
+const CACHE = 'dream-sales-v22';   /* v22: 📲 아이폰 홈 화면 추가 지원 — 180 아이콘 · iOS Safari/인앱 브라우저 홈 화면 추가 안내 (#14128) */
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './icon-180.png',
   './hub.html',
   './hub.webmanifest',
   './hub-icon-192.png',
   './hub-icon-512.png',
+  './hub-icon-180.png',
   './live.html',
   './live.webmanifest',
   './live-icon-192.png',
-  './live-icon-512.png'
+  './live-icon-512.png',
+  './live-icon-180.png'
 ];
 
 self.addEventListener('install', (e) => {

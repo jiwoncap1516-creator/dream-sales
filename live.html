@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="드림 매장">
 <link rel="manifest" href="./live.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./live-icon-192.png">
-<link rel="apple-touch-icon" href="./live-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./live-icon-180.png">
 <title>Dream Store Hub · 드림 실제 매장 허브</title>
 <style>
   :root{--bg:#14161B;--card:#1E2129;--bd:#2E3340;--gold:#E6C27A;--txt:#F3F4F6;--sub:#9CA3AF;}
@@ -43,6 +43,14 @@
   .go{font-size:24px;color:var(--gold);font-weight:800;line-height:1;padding-left:2px;}
   .note{margin-top:22px;text-align:center;font-size:12px;color:var(--sub);line-height:1.7;}
   .note b{color:var(--gold);font-weight:700;}
+  .ios-hint{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:9px 11px;border-radius:12px;background:var(--card);border:1px solid var(--bd);}
+  .ios-hint[hidden]{display:none!important;}
+  .ih-ic{font-size:16px;line-height:1.3;flex:0 0 auto;}
+  .ih-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px;}
+  .ih-tx b{font-size:12px;font-weight:800;line-height:1.3;color:var(--txt);}
+  .ih-tx span{font-size:11px;line-height:1.5;color:var(--sub);}
+  .ih-tx span[hidden]{display:none;}
+  .ih-x{border:none;background:transparent;color:var(--sub);font-size:13px;padding:2px 4px;cursor:pointer;flex:0 0 auto;line-height:1.3;}
 </style>
 </head>
 <body>
@@ -112,6 +120,17 @@
   <div class="note"><span data-k="note">홈 화면에 추가하면 한 번에 열려요 · Dream Studio</span></div>
 </div>
 
+<!-- 📲 아이폰 홈 화면 추가 안내 (#14128 — iOS 사파리·인앱 브라우저에서만 · 홈 화면 앱이면 숨김) -->
+<div class="ios-hint" id="iosAddHint" hidden>
+  <span class="ih-ic" aria-hidden="true">📲</span>
+  <span class="ih-tx">
+    <b data-k="ios_title">📲 홈 화면에 앱으로 추가</b>
+    <span id="iosAddSafari" data-k="ios_safari">① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요</span>
+    <span id="iosAddInapp" data-k="ios_inapp" hidden>카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요</span>
+  </span>
+  <button type="button" class="ih-x" id="iosAddClose" aria-label="닫기">✕</button>
+</div>
+
 <script>
 const I18N = {
   ko: {
@@ -121,7 +140,10 @@ const I18N = {
     t3:'🥕 당근 · 번장 (Karrot)', d3:'사진 · 상품 올리기 · 시세 확인 · 판매 기록',
     t4:'⚖️ 헌옷 내수 계산기 (Naesu)', d4:'무게 · 단가 계산 · 정산서 · 엑셀 저장',
     t5:'🎬 드림 스튜디오 (Studio)', d5:'라이브 방송 · 영상 · 상품 콘텐츠 작업',
-    note:'홈 화면에 추가하면 한 번에 열려요 · Dream Studio'
+    note:'홈 화면에 추가하면 한 번에 열려요 · Dream Studio',
+    ios_title:'📲 홈 화면에 앱으로 추가',
+    ios_safari:'① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요',
+    ios_inapp:'카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요'
   },
   th: {
     title:'🏢 ฮับหน้าร้านจริง Dream', sub:'สำหรับพนักงาน · เจ้าของร้านใช้จริง',
@@ -130,7 +152,10 @@ const I18N = {
     t3:'🥕 당근 · 번개 (Karrot)', d3:'ลงรูป · ลงสินค้า · ดูราคาตลาด · บันทึกการขาย',
     t4:'⚖️ เครื่องคิดเลขเสื้อผ้ามือสอง (Naesu)', d4:'คิดน้ำหนัก · ราคาต่อหน่วย · ใบสรุปยอด · Excel',
     t5:'🎬 สตูดิโอ (Studio)', d5:'ไลฟ์สด · วิดีโอ · งานคอนเทนต์สินค้า',
-    note:'เพิ่มลงหน้าจอหลักเพื่อเปิดได้ในแตะเดียว · Dream Studio'
+    note:'เพิ่มลงหน้าจอหลักเพื่อเปิดได้ในแตะเดียว · Dream Studio',
+    ios_title:'📲 เพิ่มไปยังหน้าจอโฮม',
+    ios_safari:'① กดปุ่มแชร์ (□↑) ด้านล่าง → ② เลือก \'เพิ่มไปยังหน้าจอโฮม\'',
+    ios_inapp:'เปิดจากแอปอื่น (คาคาอาว · ไลน์) — กด \'เปิดด้วย Safari\' ก่อนนะคะ'
   },
   en: {
     title:'🏢 Dream Store Hub', sub:'For staff · owner daily use',
@@ -139,7 +164,10 @@ const I18N = {
     t3:'🥕 Karrot · Bunjang', d3:'Photos · listings · market price · sales log',
     t4:'⚖️ Used-clothes Calculator', d4:'Weight · unit price · settlement · Excel',
     t5:'🎬 Dream Studio', d5:'Live shows · video · product content',
-    note:'Add to Home Screen for one-tap access · Dream Studio'
+    note:'Add to Home Screen for one-tap access · Dream Studio',
+    ios_title:"📲 Add to Home Screen",
+    ios_safari:"① Tap the Share button (□↑) below → ② choose 'Add to Home Screen'",
+    ios_inapp:"Opened inside another app (KakaoTalk · LINE) — please tap 'Open in Safari' first"
   }
 };
 function setLang(l){
@@ -151,6 +179,24 @@ function setLang(l){
   });
   try{ localStorage.setItem('hub_lang', l); }catch(e){}
 }
+
+/* ── 📲 아이폰 홈 화면 추가 안내 (#14128) ── */
+(function(){
+  const ua = navigator.userAgent || '';
+  const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = (navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const el = document.getElementById('iosAddHint');
+  if (!el || !iOS || standalone) return;
+  try { if (localStorage.getItem('ds_ios_hint') === 'off') return; } catch(e){}
+  const inapp = /KAKAOTALK|FBIOS|FB_IAB|FBAN|Line\/|LINE\/|Instagram|NAVER|Daum|Snapchat|inapp/i.test(ua);
+  const s1 = document.getElementById('iosAddSafari');
+  const s2 = document.getElementById('iosAddInapp');
+  if (s1) s1.hidden = inapp;
+  if (s2) s2.hidden = !inapp;
+  el.hidden = false;
+  const x = document.getElementById('iosAddClose');
+  if (x) x.addEventListener('click', () => { el.hidden = true; try { localStorage.setItem('ds_ios_hint','off'); } catch(e){} });
+})();
 try{
   const saved = localStorage.getItem('hub_lang');
   if(saved && I18N[saved]) setLang(saved);

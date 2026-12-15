@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="드림 테스트">
 <link rel="manifest" href="./hub.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./hub-icon-192.png">
-<link rel="apple-touch-icon" href="./hub-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./hub-icon-180.png">
 <title>Dream Test Hub · 드림 테스트 허브</title>
 <style>
   :root{--bg:#14161B;--card:#1E2129;--bd:#2E3340;--gold:#E6C27A;--txt:#F3F4F6;--sub:#9CA3AF;--warn:#F0A35E;}
@@ -56,6 +56,14 @@
   .sched b{color:var(--gold);}
   .note{margin-top:18px;text-align:center;font-size:12px;color:var(--sub);line-height:1.7;}
   .note b{color:var(--gold);}
+  .ios-hint{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:9px 11px;border-radius:12px;background:var(--card);border:1px solid var(--bd);}
+  .ios-hint[hidden]{display:none!important;}
+  .ih-ic{font-size:16px;line-height:1.3;flex:0 0 auto;}
+  .ih-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px;}
+  .ih-tx b{font-size:12px;font-weight:800;line-height:1.3;color:var(--txt);}
+  .ih-tx span{font-size:11px;line-height:1.5;color:var(--sub);}
+  .ih-tx span[hidden]{display:none;}
+  .ih-x{border:none;background:transparent;color:var(--sub);font-size:13px;padding:2px 4px;cursor:pointer;flex:0 0 auto;line-height:1.3;}
 </style>
 </head>
 <body>
@@ -126,6 +134,17 @@
   <div class="note"><span data-k="note">즐겨찾기 · 홈 화면에 추가해서 한 번에 여세요</span></div>
 </div>
 
+<!-- 📲 아이폰 홈 화면 추가 안내 (#14128 — iOS 사파리·인앱 브라우저에서만 · 홈 화면 앱이면 숨김) -->
+<div class="ios-hint" id="iosAddHint" hidden>
+  <span class="ih-ic" aria-hidden="true">📲</span>
+  <span class="ih-tx">
+    <b data-k="ios_title">📲 홈 화면에 앱으로 추가</b>
+    <span id="iosAddSafari" data-k="ios_safari">① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요</span>
+    <span id="iosAddInapp" data-k="ios_inapp" hidden>카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요</span>
+  </span>
+  <button type="button" class="ih-x" id="iosAddClose" aria-label="닫기">✕</button>
+</div>
+
 <script>
 const I18N = {
   ko: {
@@ -142,7 +161,10 @@ const I18N = {
     ext_4:'틱톡/유튜브 라이브 창 열고 확장 팝업에서 <b>테스트</b> 스위치 켜면 <b>나혼자 방송모드(?test=1)</b>로 0.5초 전송!',
     cta:'📋 오늘 출고·CS 보드 바로 열기 ›',
     fb_p:'• 매일 <b>07:30</b>에 페북 메신저(안 읽음 유지)를 자동 스캔해 <b>드림정산 테스트</b>에만 기록하고, <b>08:00</b>에 출고지시서(HTML/A4) + CJ 송장 엑셀 + 미입금 + CS 요약을 피클 채팅으로 올려 드립니다.<br>• 위 버튼이나 카드를 누르면 오늘 보드를 폰에서 바로 확인하실 수 있어요.',
-    note:'즐겨찾기 · 홈 화면에 추가해서 한 번에 여세요'
+    note:'즐겨찾기 · 홈 화면에 추가해서 한 번에 여세요',
+    ios_title:'📲 홈 화면에 앱으로 추가',
+    ios_safari:'① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요',
+    ios_inapp:'카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요'
   },
   th: {
     title:'🧪 ฮับทดสอบ Dream', sub:'สำหรับซ้อม · ทดลองเท่านั้น',
@@ -158,7 +180,10 @@ const I18N = {
     ext_4:'เปิดหน้าไลฟ์ TikTok/YouTube แล้วเปิดสวิตช์ <b>ทดสอบ</b> ในส่วนขยาย เพื่อส่งเข้า <b>โหมดไลฟ์(?test=1)</b> ใน 0.5 วิ!',
     cta:'📋 เปิดบอร์ดแพ็คของ · CS วันนี้ ›',
     fb_p:'• ทุก <b>07:30</b> ระบบจะสแกนแชท FB (คงสถานะยังไม่อ่าน) บันทึกเฉพาะใน <b>Dream Sales ทดสอบ</b> และส่งใบจัดส่ง A4 + Excel CJ + ยอดค้าง + CS ให้ตอน <b>08:00</b><br>• กดปุ่มหรือการ์ดด้านบนเพื่อดูบอร์ดของวันนี้บนมือถือได้เลย',
-    note:'บุ๊กมาร์ก · เพิ่มลงหน้าจอหลักเพื่อเปิดในแตะเดียว'
+    note:'บุ๊กมาร์ก · เพิ่มลงหน้าจอหลักเพื่อเปิดในแตะเดียว',
+    ios_title:'📲 เพิ่มไปยังหน้าจอโฮม',
+    ios_safari:'① กดปุ่มแชร์ (□↑) ด้านล่าง → ② เลือก \'เพิ่มไปยังหน้าจอโฮม\'',
+    ios_inapp:'เปิดจากแอปอื่น (คาคาอาว · ไลน์) — กด \'เปิดด้วย Safari\' ก่อนนะคะ'
   },
   en: {
     title:'🧪 Dream Test Hub', sub:'Practice & testing only',
@@ -174,7 +199,10 @@ const I18N = {
     ext_4:'Open TikTok/YouTube Live and toggle <b>Test</b> in the extension popup to stream to <b>Solo Live(?test=1)</b> in 0.5s!',
     cta:'📋 Open today’s dispatch & CS board ›',
     fb_p:'• At <b>07:30</b> daily, scans FB Messenger (preserving unread), logs only to <b>Dream Sales Test</b>, and delivers A4 dispatch + CJ Excel + unpaid + CS summary at <b>08:00</b>.<br>• Tap the button or card above to check today’s board on your phone.',
-    note:'Bookmark · Add to Home Screen for one-tap access'
+    note:'Bookmark · Add to Home Screen for one-tap access',
+    ios_title:"📲 Add to Home Screen",
+    ios_safari:"① Tap the Share button (□↑) below → ② choose 'Add to Home Screen'",
+    ios_inapp:"Opened inside another app (KakaoTalk · LINE) — please tap 'Open in Safari' first"
   }
 };
 function setLang(l){
@@ -186,6 +214,24 @@ function setLang(l){
   });
   try{ localStorage.setItem('hub_lang', l); }catch(e){}
 }
+
+/* ── 📲 아이폰 홈 화면 추가 안내 (#14128) ── */
+(function(){
+  const ua = navigator.userAgent || '';
+  const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = (navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const el = document.getElementById('iosAddHint');
+  if (!el || !iOS || standalone) return;
+  try { if (localStorage.getItem('ds_ios_hint') === 'off') return; } catch(e){}
+  const inapp = /KAKAOTALK|FBIOS|FB_IAB|FBAN|Line\/|LINE\/|Instagram|NAVER|Daum|Snapchat|inapp/i.test(ua);
+  const s1 = document.getElementById('iosAddSafari');
+  const s2 = document.getElementById('iosAddInapp');
+  if (s1) s1.hidden = inapp;
+  if (s2) s2.hidden = !inapp;
+  el.hidden = false;
+  const x = document.getElementById('iosAddClose');
+  if (x) x.addEventListener('click', () => { el.hidden = true; try { localStorage.setItem('ds_ios_hint','off'); } catch(e){} });
+})();
 function togglePanel(id){
   document.getElementById('p-'+id).classList.toggle('open');
 }

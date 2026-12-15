@@ -6,7 +6,7 @@
 <title>드림 스튜디오 · Dream Studio</title>
 <meta name="description" content="드림스튜디오빈티지 — 상품 업로드 · 상품 영상 · 매장 홍보를 한 화면에서." />
 <link rel="manifest" href="manifest.json" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="드림 스튜디오" />
@@ -76,6 +76,16 @@ html, body {
   z-index: 70;
 }
 
+.ds-head {
+/* 📲 아이폰 홈 화면 추가 안내 (#14128) */
+.ios-hint{display:flex;align-items:flex-start;gap:8px;margin:10px 12px 0;padding:9px 11px;border-radius:12px;background:var(--ds-card);border:1px solid var(--ds-line);}
+.ios-hint[hidden]{display:none!important;}
+.ih-ic{font-size:16px;line-height:1.3;flex:0 0 auto;}
+.ih-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px;}
+.ih-tx b{font-size:12px;font-weight:800;line-height:1.3;color:var(--ds-ink);}
+.ih-tx span{font-size:11px;line-height:1.5;color:var(--ds-ink2);}
+.ih-tx span[hidden]{display:none;}
+.ih-x{border:none;background:transparent;color:var(--ds-ink2);font-size:13px;padding:2px 4px;cursor:pointer;flex:0 0 auto;line-height:1.3;}
 .ds-head {
   position: sticky;
   top: calc(3px + env(safe-area-inset-top, 0px));
@@ -3560,6 +3570,9 @@ html #panePromo, #panePromo {
       sheet_note: '웹에서는 이 문구를 복사해 피클 채팅에 붙여넣으면 제작이 진행돼요. 피클 앱에서 열면 버튼 한 번으로 바로 요청이 전송됩니다.',
       sheet_fail: '복사가 안 됐어요. 길게 눌러 직접 복사해 주세요.',
       web_archive_note: '웹 버전에서는 보관함 저장이 안 돼요. 피클 앱의 드림 스튜디오에서 저장하면 보관함에 쌓입니다.',
+      ios_title: '📲 홈 화면에 앱으로 추가',
+      ios_safari: '① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요',
+      ios_inapp: '카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요',
       voice_btn: '말로 치수 입력',
       voice_title: '🎤 말로 치수 입력',
       voice_placeholder: '가단 56 총장 63 가격 3만5천',
@@ -3590,6 +3603,9 @@ html #panePromo, #panePromo {
       sheet_note: 'บนเว็บ ให้คัดลอกข้อความนี้ไปวางในแชท Pickle เพื่อสั่งผลิต ถ้าเปิดในแอป Pickle ปุ่มเดียวจะส่งคำขอให้เลยค่ะ',
       sheet_fail: 'คัดลอกไม่ได้ กดค้างเพื่อคัดลอกเองนะคะ',
       web_archive_note: 'บนเว็บบันทึกเข้าคลังไม่ได้ ให้บันทึกในแอป Pickle (สตูดิโอ 드림) ค่ะ',
+      ios_title: '📲 เพิ่มไปยังหน้าจอโฮม',
+      ios_safari: '① กดปุ่มแชร์ (□↑) ด้านล่าง → ② เลือก \'เพิ่มไปยังหน้าจอโฮม\'',
+      ios_inapp: 'เปิดจากแอปอื่น (คาคาอาว · ไลน์) — กด \'เปิดด้วย Safari\' ก่อนนะคะ',
       voice_btn: 'พูดขนาด',
       voice_title: '🎤 พูดขนาด',
       voice_placeholder: 'รอบอก 56 ความยาว 63 ราคา 35000',
@@ -3620,6 +3636,9 @@ html #panePromo, #panePromo {
       sheet_note: 'On the web, copy this text and paste it into the Pickle chat to start production. Opened inside the Pickle app, one tap sends the request right away.',
       sheet_fail: 'Copy did not work. Press and hold to copy by hand.',
       web_archive_note: 'Saving to the archive works inside the Pickle app, not on the web.',
+      ios_title: "📲 Add to Home Screen",
+      ios_safari: "① Tap the Share button (□↑) below → ② choose 'Add to Home Screen'",
+      ios_inapp: "Opened inside another app (KakaoTalk · LINE) — please tap 'Open in Safari' first",
       voice_btn: 'Speak sizes',
       voice_title: '🎤 Speak the sizes',
       voice_placeholder: 'chest 56 length 63 price 35000',
@@ -3771,6 +3790,17 @@ html #panePromo, #panePromo {
     </nav>
   </div>
 </header>
+
+<!-- 📲 아이폰 홈 화면 추가 안내 (#14128 — iOS 사파리·인앱 브라우저에서만 · 홈 화면 앱이면 숨김) -->
+<div class="ios-hint" id="iosAddHint" hidden>
+  <span class="ih-ic" aria-hidden="true">📲</span>
+  <span class="ih-tx">
+    <b data-s="ios_title">📲 홈 화면에 앱으로 추가</b>
+    <span id="iosAddSafari" data-s="ios_safari">① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요</span>
+    <span id="iosAddInapp" data-s="ios_inapp" hidden>카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요</span>
+  </span>
+  <button type="button" class="ih-x" id="iosAddClose" aria-label="닫기">✕</button>
+</div>
 
 <section class="pane" id="paneUpload" role="tabpanel" aria-labelledby="tab-upload" data-app="upload">
 <div class="ds-apptools"><button id="jumpArchiveBtn" type="button" class="btn-sm accent" style="padding:5px 9px;font-size:11px;">📦 보관함 (0)</button><span class="badge" id="photoCountBadge">0장</span></div>
@@ -9670,6 +9700,27 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 }
+</script>
+
+<!-- 📲 아이폰 홈 화면 추가 안내 (#14128 — 텍스트는 paintShell 의 data-s 로 채워짐) -->
+<script>
+(function () {
+  'use strict';
+  var ua = navigator.userAgent || '';
+  var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = (navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var el = document.getElementById('iosAddHint');
+  if (!el || !iOS || standalone) return;
+  try { if (localStorage.getItem('ds_ios_hint') === 'off') return; } catch (e) {}
+  var inapp = /KAKAOTALK|FBIOS|FB_IAB|FBAN|Line\/|LINE\/|Instagram|NAVER|Daum|Snapchat|inapp/i.test(ua);
+  var s1 = document.getElementById('iosAddSafari');
+  var s2 = document.getElementById('iosAddInapp');
+  if (s1) s1.hidden = inapp;
+  if (s2) s2.hidden = !inapp;
+  el.hidden = false;
+  var x = document.getElementById('iosAddClose');
+  if (x) x.addEventListener('click', function () { el.hidden = true; try { localStorage.setItem('ds_ios_hint', 'off'); } catch (e) {} });
+})();
 </script>
 </body>
 </html>

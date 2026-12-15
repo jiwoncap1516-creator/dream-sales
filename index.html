@@ -35,10 +35,10 @@
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#0f7b4c" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="드림 정산" />
   <meta name="application-name" content="드림 정산" />
   <!-- 2026-12-13: 앱 탭 순서 1순위 — 정산 → 페북 CS·택배 순으로 고정 (최종, 12-13 15:40 재확인). 화면·저장값 변화 없음. -->
@@ -204,6 +204,24 @@
     .modetabs .mt.mt-solo.active { box-shadow: var(--shadow), inset 0 -3px 0 #6d4bd1; color: #6d4bd1; }
     .modetabs .mt:active { transform: translateY(1px); }
     @media (max-width: 360px) { .modetabs .mt-s { display: none; } }
+
+    /* ── 📲 아이폰 홈 화면 추가 안내 (#14128 · iOS 사파리·인앱 브라우저에서만) ── */
+    .ios-hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .ios-hint[hidden] { display: none !important; }
+    .ih-ic { font-size: 16px; line-height: 1.3; flex: 0 0 auto; }
+    .ih-tx { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+    .ih-tx b { font-size: 12px; font-weight: 900; line-height: 1.3; }
+    .ih-tx span { font-size: 11px; line-height: 1.45; color: var(--sub); }
+    .ih-tx span[hidden] { display: none; }
+    .ih-x { border: none; background: transparent; color: var(--sub); font-size: 13px; padding: 2px 4px; cursor: pointer; flex: 0 0 auto; line-height: 1.3; }
 
     /* 🏪 어드민(운영) 모드에서는 게임·방송 도구 탭(AI 어드민) 자체가 없다 */
     html.mode-admin #tabAdminBtn { display: none !important; }
@@ -3778,6 +3796,16 @@
         </span>
       </button>
     </nav>
+    <!-- 📲 아이폰 홈 화면 추가 안내 (#14128 — 아이폰/아이패드 브라우저에서만 · 홈 화면 앱이면 숨김) -->
+    <div class="ios-hint" id="iosAddHint" hidden>
+      <span class="ih-ic" aria-hidden="true">📲</span>
+      <span class="ih-tx">
+        <b data-i18n="ios_add_title">📲 홈 화면에 앱으로 추가</b>
+        <span id="iosAddSafari" data-i18n="ios_add_safari">① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요</span>
+        <span id="iosAddInapp" data-i18n="ios_add_inapp" hidden>카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요</span>
+      </span>
+      <button type="button" class="ih-x" id="iosAddClose" aria-label="닫기">✕</button>
+    </div>
     <div class="testbar" id="testBar" hidden>
       <span class="tb-txt" data-i18n="test_banner">🧪 테스트 · 나혼자 방송모드 — 실제 정산서·직원과 분리됨</span>
       <button type="button" class="tb-clear" id="testClearBtn" data-i18n="test_clear">🧹 테스트 비우기</button>
@@ -4602,6 +4630,9 @@
         mode_admin_s: '번호 · 손님 · 금액 직접 입력 · 단골 등록',
         mode_solo: '나혼자 방송',
         mode_solo_s: '마이크 · 큰 채팅 · AI 도구·게임',
+        ios_add_title: '📲 홈 화면에 앱으로 추가',
+        ios_add_safari: '① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요',
+        ios_add_inapp: '카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요',
         adm_reg_note: '단골 칩을 누르면 손님 칸에 넣어요',
         adm_tools_title: '🧰 화면 인식 · 크롬 확장 연결',
         adm_tools_ocr: '🖥️ 화면 텍스트 인식 — 🎤 라이브 정산 탭에서 🖥️ 화면 연결을 켜면 틱톡 화면을 읽어 목걸이 번호표·가격·닉네임을 붙여요.',
@@ -5036,6 +5067,9 @@
         mode_admin_s: 'กรอกเลข · ลูกค้า · ราคาเอง · ลงทะเบียนลูกค้าประจำ',
         mode_solo: 'ไลฟ์คนเดียว',
         mode_solo_s: 'ไมค์ · แชทใหญ่ · เครื่องมือ AI · เกม',
+        ios_add_title: '📲 เพิ่มไปยังหน้าจอโฮม',
+        ios_add_safari: '① กดปุ่มแชร์ (□↑) ด้านล่าง → ② เลือก \'เพิ่มไปยังหน้าจอโฮม\'',
+        ios_add_inapp: 'เปิดจากแอปอื่น (คาคาอาว · ไลน์) — กด \'เปิดด้วย Safari\' ก่อนนะคะ',
         adm_reg_note: 'แตะชื่อลูกค้าประจำเพื่อใส่ในช่องลูกค้า',
         adm_tools_title: '🧰 การอ่านหน้าจอ · เชื่อมต่อส่วนขยาย Chrome',
         adm_tools_ocr: '🖥️ อ่านข้อความหน้าจอ — เปิด 🖥️ เชื่อมต่อหน้าจอในแท็บ 🎤 สรุปยอดไลฟ์ แล้วระบบจะอ่านหน้าจอ TikTok เพื่อติดหมายเลข · ราคา · ชื่อลูกค้า',
@@ -5481,6 +5515,9 @@
         mode_admin_s: "Type no. · buyer · price · add regulars",
         mode_solo: "Solo live",
         mode_solo_s: "Mic · big chat · AI tools · games",
+        ios_add_title: "📲 Add to Home Screen",
+        ios_add_safari: "① Tap the Share button (□↑) below → ② choose 'Add to Home Screen'",
+        ios_add_inapp: "Opened inside another app (KakaoTalk · LINE) — please tap 'Open in Safari' first",
         adm_reg_note: "Tap a regular chip to fill the buyer field",
         adm_tools_title: "🧰 Screen read · Chrome extension",
         adm_tools_ocr: "🖥️ Screen text read — turn on 🖥️ Screen in the 🎤 Live tab and the TikTok screen is read for neck-tag no. · price · nickname.",
@@ -15632,6 +15669,27 @@
           var s = u.toString();
           if (s !== location.href) location.href = s; else location.reload();
         } catch (e) { location.reload(); }
+      });
+    })();
+
+    /* ── 📲 아이폰 홈 화면 추가 안내 (#14128) ── */
+    (function () {
+      var ua = navigator.userAgent || '';
+      var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var standalone = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      var el = document.getElementById('iosAddHint');
+      if (!el || !iOS || standalone) return;
+      try { if (localStorage.getItem('ds_ios_hint') === 'off') return; } catch (e) {}
+      var inapp = /KAKAOTALK|FBIOS|FB_IAB|FBAN|Line\/|LINE\/|Instagram|NAVER|Daum|Snapchat|inapp/i.test(ua);
+      var s1 = document.getElementById('iosAddSafari');
+      var s2 = document.getElementById('iosAddInapp');
+      if (s1) s1.hidden = inapp;
+      if (s2) s2.hidden = !inapp;
+      el.hidden = false;
+      var x = document.getElementById('iosAddClose');
+      if (x) x.addEventListener('click', function () {
+        el.hidden = true;
+        try { localStorage.setItem('ds_ios_hint', 'off'); } catch (e) {}
       });
     })();
 
