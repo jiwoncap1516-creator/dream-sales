@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14161B">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>🧪 전 앱 테스트 보드 · Dream Test Board</title>
+<style>
+  :root{--bg:#14161B;--card:#1E2129;--card2:#191C23;--bd:#2E3340;--gold:#E6C27A;--txt:#F3F4F6;--sub:#9CA3AF;
+        --ok:#7FD1A8;--err:#F08C7E;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{min-height:100dvh;background:radial-gradient(900px 420px at 50% -150px,rgba(230,194,122,.12),transparent 70%),var(--bg);
+    color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;
+    padding:calc(16px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;}
+  [hidden]{display:none!important;}
+  .wrap{width:100%;max-width:1040px;}
+
+  /* ── 헤더 ── */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;}
+  .bico{width:44px;height:44px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-size:23px;background:linear-gradient(160deg,rgba(230,194,122,.22),rgba(230,194,122,.04));
+    border:1px solid rgba(230,194,122,.4);}
+  .btxt{min-width:0;}
+  .btxt h1{margin:0;font-size:18.5px;font-weight:800;color:var(--gold);letter-spacing:-.3px;line-height:1.25;}
+  .btxt p{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.35;}
+  .langs{display:flex;gap:3px;background:var(--card);padding:3px;border-radius:10px;border:1px solid var(--bd);flex-shrink:0;}
+  .langs button{border:0;background:transparent;color:var(--sub);font-size:11.5px;font-weight:700;padding:6px 8px;
+    border-radius:7px;cursor:pointer;font-family:inherit;}
+  .langs button.on{background:var(--gold);color:#14161B;}
+
+  /* ── 액션 바 ── */
+  .bar{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px;}
+  .btn{flex:1 1 auto;min-width:0;border:1px solid var(--bd);background:var(--card);color:var(--txt);border-radius:12px;
+    padding:11px 10px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;line-height:1.2;}
+  .btn:active{transform:scale(.985);}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:#14161B;flex:1 1 100%;}
+  .btn.primary:disabled{opacity:.7;cursor:default;}
+  .btn.ghost{color:#D6B47A;}
+  @media(min-width:700px){.btn.primary{flex:1.6 1 auto;}}
+
+  /* ── 요약 ── */
+  .stat{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .sum{font-size:13px;font-weight:800;color:#E5E7EB;}
+  .sum b{color:var(--gold);font-size:15px;}
+  .sum i{font-style:normal;color:var(--err);font-weight:900;}
+  .cloud{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid var(--bd);
+    background:var(--card2);color:var(--sub);white-space:nowrap;}
+  .cloud.live{color:#9EE3C2;border-color:rgba(127,209,168,.4);background:rgba(127,209,168,.1);}
+  .cloud.local,.cloud.err{color:#F5B2A7;border-color:rgba(240,140,126,.4);background:rgba(240,140,126,.08);}
+  .pbar{height:8px;border-radius:99px;background:#20242D;overflow:hidden;margin:8px 0 0;border:1px solid var(--bd);}
+  .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--gold));transition:width .25s;}
+  .lastline{display:flex;justify-content:space-between;gap:8px;margin:7px 0 0;font-size:11px;color:var(--sub);}
+
+  /* ── 필터 탭 ── */
+  .tabs{display:flex;gap:5px;background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:4px;margin:12px 0 14px;}
+  .tabs button{flex:1;border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:800;padding:9px 4px;
+    border-radius:9px;font-family:inherit;cursor:pointer;white-space:nowrap;}
+  .tabs button.on{background:var(--gold);color:#14161B;}
+
+  /* ── 카드 ── */
+  .cards{display:grid;grid-template-columns:1fr;gap:14px;}
+  @media(min-width:820px){.cards{grid-template-columns:1fr 1fr;align-items:start;}}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--card);
+    border:1px solid var(--bd);border-radius:18px;padding:14px 14px 6px;box-shadow:0 8px 20px rgba(0,0,0,.22);}
+  .card.done{border-color:rgba(127,209,168,.45);}
+  .card.bad{border-color:rgba(240,140,126,.45);}
+  .chead{display:flex;align-items:flex-start;gap:11px;}
+  .cico{width:44px;height:44px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-size:22px;background:linear-gradient(160deg,rgba(230,194,122,.2),rgba(230,194,122,.03));border:1px solid rgba(230,194,122,.32);}
+  .cmeta{min-width:0;flex:1;}
+  .crow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .crow h2{margin:0;font-size:15.5px;font-weight:800;color:#fff;line-height:1.3;letter-spacing:-.2px;}
+  .tag{font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(230,194,122,.15);color:var(--gold);
+    border:1px solid rgba(230,194,122,.28);white-space:nowrap;}
+  .cdesc{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.45;}
+  .brow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 0;}
+  .abadge{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid var(--bd);
+    background:var(--card2);color:var(--sub);white-space:nowrap;}
+  .abadge.ok{color:#9EE3C2;border-color:rgba(127,209,168,.45);background:rgba(127,209,168,.12);}
+  .abadge.bad{color:#F5B2A7;border-color:rgba(240,140,126,.45);background:rgba(240,140,126,.12);}
+  .cnt{font-size:11.5px;font-weight:900;color:var(--gold);}
+  .open{display:flex;align-items:center;justify-content:center;gap:6px;margin:9px 0 2px;text-decoration:none;
+    background:rgba(230,194,122,.12);border:1px solid rgba(230,194,122,.42);color:var(--gold);border-radius:11px;
+    padding:10px;font-size:12.5px;font-weight:900;}
+  .open:active{transform:scale(.99);}
+  .items{list-style:none;margin:4px 0 0;padding:0;}
+  .items li{padding:8px 0;border-top:1px dashed rgba(255,255,255,.07);}
+  .irow{display:flex;align-items:center;gap:8px;}
+  .tbtn{flex:0 0 auto;min-width:86px;border:1px solid var(--bd);background:#15181E;color:var(--sub);border-radius:9px;
+    padding:9px 7px;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;line-height:1.15;}
+  .tbtn:active{transform:scale(.97);}
+  .tbtn.pass{background:rgba(127,209,168,.16);border-color:rgba(127,209,168,.6);color:#A7E7C9;}
+  .tbtn.fail{background:rgba(240,140,126,.16);border-color:rgba(240,140,126,.6);color:#F7BAAE;}
+  .ilab{flex:1;min-width:0;font-size:12.5px;line-height:1.4;color:#DDE1E7;}
+  .memo{width:100%;margin-top:6px;background:#15181E;border:1px solid var(--bd);border-radius:9px;color:var(--txt);
+    font-family:inherit;font-size:12px;padding:8px 10px;outline:none;}
+  .memo::placeholder{color:#6B7280;}
+  .memo:focus{border-color:rgba(230,194,122,.6);box-shadow:0 0 0 2px rgba(230,194,122,.1);}
+  .empty{margin:26px 0;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.6;}
+  .foot{margin:24px 0 0;text-align:center;font-size:12px;color:var(--sub);line-height:1.7;}
+  .foot a{color:var(--gold);text-decoration:none;font-weight:800;}
+
+  /* ── 토스트 ── */
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+    background:#242832;border:1px solid var(--bd);color:var(--txt);font-size:12.5px;font-weight:800;
+    padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+    z-index:60;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);line-height:1.4;}
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+
+  /* ── PIN 게이트 ── */
+  .gate{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(700px 350px at 50% -120px,rgba(230,194,122,.16),transparent 70%),var(--bg);}
+  .gate-card{width:100%;max-width:340px;background:var(--card);border:1px solid var(--bd);border-radius:20px;
+    padding:22px 20px 18px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5);}
+  .gate-card.shake{animation:shake .4s;}
+  @keyframes shake{25%{transform:translateX(-6px);}50%{transform:translateX(6px);}75%{transform:translateX(-4px);}}
+  .gico{font-size:32px;line-height:1;}
+  .gate-card h1{margin:9px 0 4px;font-size:17.5px;font-weight:800;color:var(--gold);}
+  .gate-card p{margin:0 0 14px;font-size:12px;color:var(--sub);line-height:1.5;}
+  .gate-card .langs{justify-content:center;margin:0 auto 14px;width:max-content;}
+  .gate-card input{width:100%;text-align:center;letter-spacing:12px;font-size:26px;font-weight:800;color:var(--txt);
+    background:#14161B;border:1px solid var(--bd);border-radius:14px;padding:13px 10px 13px 22px;outline:none;font-family:inherit;}
+  .gate-card input:focus{border-color:rgba(230,194,122,.75);box-shadow:0 0 0 3px rgba(230,194,122,.12);}
+  .gate-card .gbtn{width:100%;margin-top:10px;border:0;border-radius:14px;background:var(--gold);color:#14161B;
+    font-size:15px;font-weight:900;padding:13px;font-family:inherit;cursor:pointer;}
+  .gmsg{min-height:18px;margin-top:9px;font-size:12px;font-weight:700;color:var(--err);line-height:1.4;}
+</style>
+</head>
+<body>
+
+<!-- 🔒 PIN 게이트 -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gico">🧪</div>
+    <h1 data-k="pinTitle">전 앱 테스트 보드</h1>
+    <p data-k="pinSub">매장 PIN 4자리를 넣어 주세요</p>
+    <div class="langs">
+      <button onclick="setLang('ko')" id="gko" class="on">한국어</button>
+      <button onclick="setLang('th')" id="gth">ไทย</button>
+      <button onclick="setLang('en')" id="gen">EN</button>
+    </div>
+    <input id="pin" type="tel" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-label="PIN">
+    <button class="gbtn" id="gateGo" data-k="pinOpen">열기</button>
+    <div class="gmsg" id="gmsg"></div>
+  </div>
+</div>
+
+<!-- 📋 보드 -->
+<div class="wrap" id="wrap" hidden>
+  <div class="top">
+    <div class="brand">
+      <div class="bico">🧪</div>
+      <div class="btxt">
+        <h1 data-k="title">🧪 전 앱 테스트 보드</h1>
+        <p data-k="sub">테스트 허브 · 매장 허브의 모든 앱을 한 화면에서 점검</p>
+      </div>
+    </div>
+    <div class="langs">
+      <button onclick="setLang('ko')" id="l-ko" class="on">한국어</button>
+      <button onclick="setLang('th')" id="l-th">ไทย</button>
+      <button onclick="setLang('en')" id="l-en">EN</button>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="btn primary" id="btnAuto" data-k="auto">🔍 전체 자동 점검</button>
+    <button class="btn" id="btnCopy" data-k="copy">📋 문제 리포트 복사</button>
+    <button class="btn ghost" id="btnReset" data-k="reset">🔄 전체 초기화</button>
+  </div>
+
+  <div class="stat">
+    <span class="sum" id="sum"></span>
+    <span class="cloud boot" id="cloud"></span>
+  </div>
+  <div class="pbar"><i id="bar"></i></div>
+  <div class="lastline"><span id="last"></span><span id="autoSum"></span></div>
+
+  <div class="tabs" id="tabs">
+    <button data-f="all" data-k="fAll">전체</button>
+    <button data-f="fail" data-k="fFail">❌ 안됨만</button>
+    <button data-f="todo" data-k="fTodo">⬜ 미완료만</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+  <div class="empty" id="empty" hidden data-k="nothing">표시할 항목이 없어요</div>
+
+  <div class="foot"><a href="./hub.html" data-k="backHub">‹ 테스트 허브</a></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   🧪 전 앱 테스트 보드
+   · 테스트 허브 + 실제 매장 허브의 앱 8개를 한 화면에 모아
+     자동 점검(HTTP 200 · sw.js 캐시 버전 · 응답 시간)과
+     ✅ 통과 / ❌ 안됨 / ⬜ 미완료 체크 + 한 줄 메모를 남긴다.
+   · 체크 기록은 기기(localStorage)에 먼저 저장하고
+     Firestore shops/dream-sales/test_board/state 로 실시간 공유한다.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 1. 앱 정의 ─────────────────────────────────────────────── */
+const APPS = [
+  { id:'sales', icon:'📊', hub:'live',
+    url:'https://jiwoncap1516-creator.github.io/dream-sales/',
+    sw:'https://jiwoncap1516-creator.github.io/dream-sales/sw.js',
+    name:{ko:'드림 정산', th:'Dream Sales · คิดยอด', en:'Dream Sales'},
+    desc:{ko:'어드민 입력·저장 · 단골 등록 · 지난 날짜 검수 · A4 출력',
+          th:'แอดมินกรอก·บันทึก · ลูกค้าประจำ · ตรวจย้อนหลัง · พิมพ์ A4',
+          en:'Admin entry & save · regulars · past-date review · A4 print'},
+    items:[
+      {ko:'어드민 입력·저장', th:'กรอก·บันทึกโหมดแอดมิน', en:'Admin entry & save'},
+      {ko:'단골 등록', th:'ลงทะเบียนลูกค้าประจำ', en:'Regular customer register'},
+      {ko:'지난 날짜 1명씩 검수', th:'ตรวจย้อนหลังทีละคน', en:'Review past dates one by one'},
+      {ko:'A4 출력', th:'พิมพ์ A4', en:'Print A4'}
+    ]},
+
+  { id:'live', icon:'🎤', hub:'test',
+    url:'https://jiwoncap1516-creator.github.io/dream-sales/?test=1&cftest=1',
+    sw:'https://jiwoncap1516-creator.github.io/dream-sales/sw.js',
+    name:{ko:'나혼자 방송모드', th:'โหมดไลฟ์คนเดียว', en:'Solo Live Mode'},
+    desc:{ko:'3단 큰 채팅창 · 0.5초 확장 수신 · 1등 사진 팝업 · AI 도구·게임',
+          th:'แชทใหญ่ 3 ชั้น · รับจากส่วนขยาย 0.5 วิ · ป๊อปอัปภาพผู้ชนะ · เครื่องมือ AI·เกม',
+          en:'3-tier big chat · 0.5s extension feed · winner photo popup · AI tools & games'},
+    items:[
+      {ko:'3단 큰 채팅창 레이아웃', th:'เลย์เอาต์แชทใหญ่ 3 ชั้น', en:'3-tier big chat layout'},
+      {ko:'0.5초 크롬 확장 실시간 수신', th:'รับแชทสดจากส่วนขยาย Chrome 0.5 วิ', en:'Chrome extension live feed in 0.5s'},
+      {ko:'1등 큰 사진 팝업', th:'ป๊อปอัปภาพใหญ่ผู้ชนะ', en:'Big photo popup for 1st buyer'},
+      {ko:'AI 도구·게임 탭', th:'แท็บเครื่องมือ AI · เกม', en:'AI tools & games tab'}
+    ]},
+
+  { id:'delivery', icon:'📦', hub:'live',
+    url:'https://jiwoncap1516-creator.github.io/dream-delivery/',
+    sw:'https://jiwoncap1516-creator.github.io/dream-delivery/sw.js',
+    name:{ko:'드림 택배·CS', th:'Dream Delivery · CS', en:'Dream Delivery · CS'},
+    desc:{ko:'직원 등록·사장 비교 보드 · 주소 찾기 · AI 4단계 · CJ 엑셀',
+          th:'ลงทะเบียนพนักงาน·บอร์ดเทียบของเจ้าของ · ค้นหาที่อยู่ · AI 4 ขั้น · Excel CJ',
+          en:'Staff entry & owner compare board · address lookup · AI 4 steps · CJ excel'},
+    items:[
+      {ko:'직원 등록·사장 큰 비교 보드', th:'ลงทะเบียนพนักงาน·บอร์ดเทียบใหญ่', en:'Staff entry & owner compare board'},
+      {ko:'행안부 주소 찾기·지번 층수 분리', th:'ค้นหาที่อยู่ 행안부·แยกชั้นที่ดิน', en:'Address lookup & floor/unit split'},
+      {ko:'AI 테스트 4단계', th:'ทดสอบ AI 4 ขั้นตอน', en:'AI test in 4 steps'},
+      {ko:'CJ 일반·도로명없음 엑셀 & 보관함 이동', th:'Excel CJ ปกติ·ไม่มีถนน & ย้ายเข้าคลัง', en:'CJ excel (normal / no road name) & archive move'}
+    ]},
+
+  { id:'karrot', icon:'🥕', hub:'live',
+    url:'https://jiwoncap1516-creator.github.io/dream-karrot/',
+    sw:'https://jiwoncap1516-creator.github.io/dream-karrot/sw.js',
+    name:{ko:'당근·번장', th:'Karrot · Bunjang', en:'Karrot · Bunjang'},
+    desc:{ko:'8컷 분할 · AI 분석 · 필수값 검증 · 8장 저장·공유 · 상품관리',
+          th:'แบ่ง 8 ช่อง · วิเคราะห์ AI · ตรวจค่าจำเป็น · บันทึก 8 รูป·แชร์ · จัดการสินค้า',
+          en:'8-cut split · AI analysis · required fields · save all 8 & share · product list'},
+    items:[
+      {ko:'8컷 분할(원본 우선+확대)', th:'แบ่ง 8 ช่อง (ต้นฉบับก่อน+ขยาย)', en:'8-cut split (original first + zoom)'},
+      {ko:'AI 분석·저장(가격 X+멘트)', th:'วิเคราะห์ AI · บันทึก (ราคา X + คำโฆษณา)', en:'AI analysis & save (price X + pitch)'},
+      {ko:'필수값(가격·가단·총장·제목·멘트) 검증', th:'ตรวจค่าจำเป็น (ราคา·ความกว้าง·ความยาว·ชื่อ·คำโฆษณา)', en:'Required fields check (price · width · length · title · pitch)'},
+      {ko:'크롬 8장 전체 저장·카톡 공유', th:'บันทึก 8 รูปทั้งหมดบน Chrome · แชร์ KakaoTalk', en:'Chrome save all 8 & KakaoTalk share'},
+      {ko:'상품관리 검색·날짜정렬', th:'จัดการสินค้า ค้นหา · เรียงตามวันที่', en:'Product search & date sort'}
+    ]},
+
+  { id:'naesu', icon:'⚖️', hub:'live',
+    url:'https://jiwoncap1516-creator.github.io/dream-naesu/',
+    sw:'https://jiwoncap1516-creator.github.io/dream-naesu/sw.js',
+    name:{ko:'헌옷 내수 계산기', th:'เครื่องคิดเสื้อผ้ามือสอง', en:'Used-Clothes Calculator'},
+    desc:{ko:'AI 저울 읽기 · 사진 옮기기 · 초안 유지 · 저장 내역·카톡 공유',
+          th:'AI อ่านตาชั่ง · ย้ายรูป · คงฉบับร่าง · ประวัติที่บันทึก·แชร์ KakaoTalk',
+          en:'AI scale reading · photo move · draft keep · saved history & KakaoTalk share'},
+    items:[
+      {ko:'AI 저울 읽기', th:'อ่านตาชั่งด้วย AI', en:'AI scale reading'},
+      {ko:'사진 옮기기 버튼', th:'ปุ่มย้ายรูป', en:'Photo move button'},
+      {ko:'초안 유지·초기화', th:'คงฉบับร่าง · รีเซ็ต', en:'Draft keep & reset'},
+      {ko:'저장 내역·카톡 공유', th:'ประวัติที่บันทึก · แชร์ KakaoTalk', en:'Saved history & KakaoTalk share'}
+    ]},
+
+  { id:'duck', icon:'🦆', hub:'live',
+    url:'https://jiwoncap1516-creator.github.io/dream-naesu/duck/',
+    sw:'https://jiwoncap1516-creator.github.io/dream-naesu/duck/sw.js',
+    name:{ko:'오리털 계산기', th:'เครื่องคิดขนเป็ด', en:'Duck Feather Calculator'},
+    desc:{ko:'날짜별 무게 입력 · kg당 시세 합산 · 카톡 공유',
+          th:'กรอกน้ำหนักตามวันที่ · บวกราคาต่อกิโล · แชร์ KakaoTalk',
+          en:'Weight entry by date · sum price per kg · KakaoTalk share'},
+    items:[
+      {ko:'날짜별 무게 입력', th:'กรอกน้ำหนักตามวันที่', en:'Weight entry by date'},
+      {ko:'kg당 시세 합산', th:'บวกราคาต่อกิโล', en:'Sum price per kg'},
+      {ko:'카톡 공유', th:'แชร์ KakaoTalk', en:'KakaoTalk share'}
+    ]},
+
+  { id:'studio', icon:'🎬', hub:'live',
+    url:'https://jiwoncap1516-creator.github.io/dream-sales/studio/',
+    sw:'https://jiwoncap1516-creator.github.io/dream-sales/sw.js',
+    name:{ko:'드림 스튜디오', th:'Dream Studio', en:'Dream Studio'},
+    desc:{ko:'상품 업로드·상품 영상·매장 홍보 3탭 · 말로 치수 · 슬랜더 모델',
+          th:'3 แท็บ: อัปโหลดสินค้า · วิดีโอ · โปรโมทร้าน · พูดขนาด · นางแบบสลิม',
+          en:'3 tabs: upload · product video · shop promo · size by voice · slim model'},
+    items:[
+      {ko:'상품 업로드·상품 영상·매장 홍보 3탭', th:'3 แท็บ: อัปโหลด · วิดีโอ · โปรโมทร้าน', en:'Upload / product video / shop promo tabs'},
+      {ko:'말로 치수 입력', th:'กรอกขนาดด้วยเสียง', en:'Size entry by voice'},
+      {ko:'슬랜더 모델 생성', th:'สร้างนางแบบสลิม', en:'Slim model generation'}
+    ]},
+
+  { id:'dispatch', icon:'🌅', hub:'test',
+    url:'https://jiwoncap1516-creator.github.io/dream-sales/dispatch.html?v=2',
+    sw:'https://jiwoncap1516-creator.github.io/dream-sales/sw.js',
+    name:{ko:'아침 출고·CS 보드', th:'บอร์ดแพ็คของ·CS เช้า', en:'Morning Dispatch · CS'},
+    desc:{ko:'1515 암호화 잠금 · 출고 지시서 · 출고 완료 체크',
+          th:'ล็อกเข้ารหัส 1515 · ใบสั่งส่งของ · ติ๊กส่งครบ',
+          en:'1515 encrypted lock · dispatch sheet · completion check'},
+    items:[
+      {ko:'1515 암호화 잠금 해제', th:'ปลดล็อกด้วยรหัส 1515', en:'Unlock with 1515'},
+      {ko:'출고 지시서·출고 완료 체크', th:'ใบสั่งส่งของ · ติ๊กส่งครบ', en:'Dispatch sheet & completion check'}
+    ]}
+];
+
+/* ── 2. 문구 (한국어 · ไทย · EN) ──────────────────────────────── */
+const I18N = {
+  ko:{title:'🧪 전 앱 테스트 보드', sub:'테스트 허브 · 매장 허브의 모든 앱을 한 화면에서 점검',
+    auto:'🔍 전체 자동 점검', autoBusy:'⏳ 점검 중…', copy:'📋 문제 리포트 복사', reset:'🔄 전체 초기화',
+    fAll:'전체', fFail:'❌ 안됨만', fTodo:'⬜ 미완료만',
+    summary:'통과 <b>{p}</b> / 전체 {m} · 안됨 <i>{f}</i>',
+    openLbl:'앱 열기', memoPh:'메모 (한 줄)',
+    badgeIdle:'⬜ 미점검', badgeOk:'🟢 정상', badgeBad:'🔴 오류', checking:'⏳ 점검 중',
+    lastCheck:'마지막 점검 {t}', neverChecked:'아직 점검 전',
+    autoSum:'자동 점검 {n}/8 정상',
+    tagLive:'매장 허브', tagTest:'테스트 허브',
+    stTodo:'미완료', stPass:'통과', stFail:'안됨',
+    copyDone:'문제 리포트를 복사했어요 — 피클 채팅에 붙여넣으세요',
+    copyNone:'❌ 안됨으로 표시한 항목이 없어요',
+    resetAsk:'체크 상태와 메모를 모두 초기화할까요?', resetDone:'초기화했어요',
+    cloudBoot:'☁️ 연결 중', cloudLive:'☁️ 실시간 공유', cloudLocal:'📴 이 기기만', cloudErr:'⚠️ 공유 끊김',
+    reportTitle:'🧪 전 앱 테스트 보드 — 문제 리포트', reportFoot:'※ 통과 {p} / 전체 {m} · 안됨 {f}',
+    nothing:'표시할 항목이 없어요',
+    pinTitle:'전 앱 테스트 보드', pinSub:'매장 PIN 4자리를 넣어 주세요', pinOpen:'열기',
+    pinWrong:'PIN이 맞지 않아요. 다시 넣어 주세요.', pinNeed:'PIN 4자리를 넣어 주세요.',
+    backHub:'‹ 테스트 허브'},
+
+  th:{title:'🧪 บอร์ดทดสอบทุกแอป', sub:'รวมทุกแอปของฮับทดสอบ · ฮับร้านจริง ไว้ตรวจในหน้าเดียว',
+    auto:'🔍 ตรวจอัตโนมัติทั้งหมด', autoBusy:'⏳ กำลังตรวจ…', copy:'📋 คัดลอกรายงานปัญหา', reset:'🔄 รีเซ็ตทั้งหมด',
+    fAll:'ทั้งหมด', fFail:'❌ เฉพาะที่ไม่ได้', fTodo:'⬜ เฉพาะที่ยังไม่ตรวจ',
+    summary:'ผ่าน <b>{p}</b> / ทั้งหมด {m} · ไม่ได้ <i>{f}</i>',
+    openLbl:'เปิดแอป', memoPh:'บันทึกสั้น ๆ (บรรทัดเดียว)',
+    badgeIdle:'⬜ ยังไม่ตรวจ', badgeOk:'🟢 ปกติ', badgeBad:'🔴 ผิดพลาด', checking:'⏳ กำลังตรวจ',
+    lastCheck:'ตรวจล่าสุด {t}', neverChecked:'ยังไม่ได้ตรวจ',
+    autoSum:'ตรวจอัตโนมัติ ปกติ {n}/8',
+    tagLive:'ฮับร้านจริง', tagTest:'ฮับทดสอบ',
+    stTodo:'ยังไม่ตรวจ', stPass:'ผ่าน', stFail:'ไม่ได้',
+    copyDone:'คัดลอกรายงานแล้ว — วางในแชท Pickle ได้เลย',
+    copyNone:'ยังไม่มีรายการที่ทำ ❌',
+    resetAsk:'ล้างสถานะตรวจและบันทึกทั้งหมดหรือไม่?', resetDone:'รีเซ็ตแล้ว',
+    cloudBoot:'☁️ กำลังเชื่อมต่อ', cloudLive:'☁️ ใช้ร่วมเรียลไทม์', cloudLocal:'📴 เฉพาะเครื่องนี้', cloudErr:'⚠️ แชร์ขาด',
+    reportTitle:'🧪 บอร์ดทดสอบทุกแอป — รายงานปัญหา', reportFoot:'※ ผ่าน {p} / ทั้งหมด {m} · ไม่ได้ {f}',
+    nothing:'ไม่มีรายการที่จะแสดง',
+    pinTitle:'บอร์ดทดสอบทุกแอป', pinSub:'ใส่ PIN ร้าน 4 หลัก', pinOpen:'เปิด',
+    pinWrong:'PIN ไม่ถูกต้อง ลองอีกครั้ง', pinNeed:'กรอก PIN 4 หลัก',
+    backHub:'‹ ฮับทดสอบ'},
+
+  en:{title:'🧪 All-App Test Board', sub:'Every app of the test hub and the store hub, checked in one screen',
+    auto:'🔍 Auto-check all', autoBusy:'⏳ Checking…', copy:'📋 Copy issue report', reset:'🔄 Reset all',
+    fAll:'All', fFail:'❌ Failed only', fTodo:'⬜ Untested only',
+    summary:'Pass <b>{p}</b> / {m} · Failed <i>{f}</i>',
+    openLbl:'Open app', memoPh:'Note (one line)',
+    badgeIdle:'⬜ Not checked', badgeOk:'🟢 OK', badgeBad:'🔴 Error', checking:'⏳ Checking',
+    lastCheck:'Last check {t}', neverChecked:'Not checked yet',
+    autoSum:'Auto-check {n}/8 OK',
+    tagLive:'Store hub', tagTest:'Test hub',
+    stTodo:'Untested', stPass:'Pass', stFail:'Failed',
+    copyDone:'Issue report copied — paste it into the Pickle chat',
+    copyNone:'No item marked ❌ yet',
+    resetAsk:'Reset all check marks and notes?', resetDone:'Reset done',
+    cloudBoot:'☁️ Connecting', cloudLive:'☁️ Live shared', cloudLocal:'📴 This device only', cloudErr:'⚠️ Sharing lost',
+    reportTitle:'🧪 All-App Test Board — Issue report', reportFoot:'※ Pass {p} / {m} · Failed {f}',
+    nothing:'Nothing to show',
+    pinTitle:'All-App Test Board', pinSub:'Enter the 4-digit store PIN', pinOpen:'Open',
+    pinWrong:'Wrong PIN. Please try again.', pinNeed:'Enter the 4-digit PIN.',
+    backHub:'‹ Test hub'}
+};
+
+/* ── 3. 작은 도구들 ─────────────────────────────────────────── */
+const LS = {state:'tb_state', lang:'tb_lang', pin:'tb_pin_ok', dev:'tb_dev', last:'tb_last'};
+const PIN_PEPPER = 'tb:';
+const DEF_PIN = '1515';
+const $ = (id) => document.getElementById(id);
+const H = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t = (k) => (I18N[LANG] && I18N[LANG][k] != null) ? I18N[LANG][k] : (I18N.ko[k] != null ? I18N.ko[k] : k);
+const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
+const p2 = (n) => ('0' + n).slice(-2);
+function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+async function sha256(s){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join('');
+}
+function secs(ms){ return (ms/1000).toFixed(ms < 1000 ? 2 : 1) + 's'; }
+function hhmmss(d){ return p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+function stamp(d){ return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+
+let LANG = 'ko';
+let FILTER = 'all';
+let RENDERED = false;
+let LAST_CHECK = 0;
+let S = { ts:0, items:{} };          /* 체크 상태: { 'sales_0': {s:'pass'|'fail'|'', m:'메모'} } */
+const AUTO = {};                      /* 자동 점검 결과: appId → {state,ver,ms,swMs,note,at} */
+const REFS = new Map();               /* key → {btn, memo, li} */
+
+/* ── 4. 상태 저장 / 불러오기 ────────────────────────────────── */
+(function loadLocal(){
+  const raw = lsGet(LS.state);
+  if(!raw) return;
+  try{
+    const o = JSON.parse(raw);
+    if(o && typeof o === 'object'){
+      S.items = (o.items && typeof o.items === 'object') ? o.items : {};
+      S.ts = +o.ts || 0;
+    }
+  }catch(e){}
+})();
+LAST_CHECK = +lsGet(LS.last) || 0;
+
+function saveLocal(){
+  try{ localStorage.setItem(LS.state, JSON.stringify({ts:S.ts, items:S.items})); }catch(e){}
+}
+function itemOf(key){ return S.items[key] || null; }
+function itemSt(key){ const o = itemOf(key); return (o && o.s) || ''; }
+function itemMemo(key){ const o = itemOf(key); return (o && o.m) || ''; }
+function setItem(key, patch){
+  const cur = Object.assign({s:'', m:''}, itemOf(key) || {}, patch);
+  if(!cur.s && !cur.m) delete S.items[key]; else S.items[key] = cur;
+  S.ts = Date.now();
+  saveLocal();
+  schedulePush();
+  syncAll();
+}
+
+/* ── 5. 화면 그리기 ─────────────────────────────────────────── */
+function render(){
+  const wrap = $('cards');
+  REFS.clear();
+  wrap.innerHTML = APPS.map(app => {
+    const lis = app.items.map((it, i) => {
+      const key = app.id + '_' + i;
+      return '<li data-key="' + key + '">'
+        + '<div class="irow"><button class="tbtn" type="button" data-tb="' + key + '"></button>'
+        + '<span class="ilab">' + H(it[LANG] || it.ko) + '</span></div>'
+        + '<input class="memo" type="text" maxlength="120" autocomplete="off" data-memo="' + key + '" placeholder="' + H(t('memoPh')) + '">'
+        + '</li>';
+    }).join('');
+    return '<section class="card" data-app="' + app.id + '">'
+      + '<div class="chead"><div class="cico">' + app.icon + '</div>'
+      + '<div class="cmeta"><div class="crow"><h2>' + H(app.name[LANG] || app.name.ko) + '</h2>'
+      + '<span class="tag">' + H(t(app.hub === 'test' ? 'tagTest' : 'tagLive')) + '</span></div>'
+      + '<p class="cdesc">' + H(app.desc[LANG] || app.desc.ko) + '</p></div></div>'
+      + '<div class="brow"><span class="abadge" id="b-' + app.id + '"></span><span class="cnt" id="c-' + app.id + '"></span></div>'
+      + '<a class="open" href="' + app.url + '" target="_blank" rel="noopener">🔗 ' + H(t('openLbl')) + '</a>'
+      + '<ul class="items">' + lis + '</ul></section>';
+  }).join('');
+
+  APPS.forEach(app => app.items.forEach((it, i) => {
+    const key = app.id + '_' + i;
+    const btn = wrap.querySelector('[data-tb="' + key + '"]');
+    const memo = wrap.querySelector('[data-memo="' + key + '"]');
+    const li = wrap.querySelector('li[data-key="' + key + '"]');
+    if(!btn || !memo || !li) return;
+    REFS.set(key, {btn, memo, li});
+    btn.addEventListener('click', () => cycle(key));
+    memo.addEventListener('input', () => { setItem(key, {m: memo.value.trim()}); });
+  }));
+
+  RENDERED = true;
+  syncAll();
+  paintAuto();
+}
+
+function syncAll(){
+  let pass = 0, fail = 0, total = 0;
+  const per = {};
+  APPS.forEach(app => { per[app.id] = {p:0, f:0, n:0}; });
+
+  APPS.forEach(app => app.items.forEach((it, i) => {
+    const key = app.id + '_' + i;
+    const st = itemSt(key);
+    total++; per[app.id].n++;
+    if(st === 'pass'){ pass++; per[app.id].p++; }
+    else if(st === 'fail'){ fail++; per[app.id].f++; }
+
+    const r = REFS.get(key);
+    if(!r) return;
+    r.btn.className = 'tbtn' + (st === 'pass' ? ' pass' : st === 'fail' ? ' fail' : '');
+    r.btn.textContent = st === 'pass' ? ('✅ ' + t('stPass')) : st === 'fail' ? ('❌ ' + t('stFail')) : ('⬜ ' + t('stTodo'));
+    r.btn.setAttribute('aria-label', r.btn.textContent);
+    if(document.activeElement !== r.memo){
+      const m = itemMemo(key);
+      if(r.memo.value !== m) r.memo.value = m;
+    }
+  }));
+
+  $('sum').innerHTML = fmt(t('summary'), {p:pass, m:total, f:fail});
+  $('bar').style.width = total ? (pass / total * 100).toFixed(1) + '%' : '0%';
+
+  APPS.forEach(app => {
+    const c = per[app.id];
+    const el = $('c-' + app.id);
+    if(el) el.textContent = c.p + '/' + c.n;
+    const card = document.querySelector('.card[data-app="' + app.id + '"]');
+    if(card){
+      card.classList.toggle('done', c.n > 0 && c.p === c.n);
+      card.classList.toggle('bad', c.f > 0);
+    }
+  });
+  applyFilter();
+}
+
+function visibleItem(st){
+  return FILTER === 'all' || (FILTER === 'fail' && st === 'fail') || (FILTER === 'todo' && st === '');
+}
+function applyFilter(){
+  APPS.forEach(app => app.items.forEach((it, i) => {
+    const key = app.id + '_' + i;
+    const r = REFS.get(key);
+    if(r) r.li.hidden = !visibleItem(itemSt(key));
+  }));
+  let anyCard = false;
+  APPS.forEach(app => {
+    const card = document.querySelector('.card[data-app="' + app.id + '"]');
+    if(!card) return;
+    const any = app.items.some((it, i) => visibleItem(itemSt(app.id + '_' + i)));
+    card.hidden = !any;
+    if(any) anyCard = true;
+  });
+  $('empty').hidden = anyCard;
+}
+
+function cycle(key){
+  const cur = itemSt(key);
+  const next = cur === '' ? 'pass' : cur === 'pass' ? 'fail' : '';
+  setItem(key, {s:next});
+}
+
+/* ── 6. 머리말 · 요약 · 언어 ───────────────────────────────── */
+function paintStatic(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.getAttribute('data-k');
+    const v = t(k);
+    if(v !== k || I18N[LANG][k] != null) el.textContent = v;
+  });
+  ['ko','th','en'].forEach(l => {
+    ['l-', 'g'].forEach(pfx => {
+      const b = $(pfx + l);
+      if(b) b.classList.toggle('on', l === LANG);
+    });
+  });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === FILTER));
+  const ab = $('btnAuto');
+  if(ab) ab.textContent = ab.disabled ? t('autoBusy') : t('auto');
+  paintAuto();
+}
+function setLang(l){
+  if(!I18N[l]) return;
+  LANG = l;
+  lsSet(LS.lang, l);
+  paintStatic();
+  if(RENDERED) render();
+  else { $('sum').innerHTML = fmt(t('summary'), {p:0, m:0, f:0}); }
+}
+function setCloud(state){
+  const el = $('cloud');
+  if(!el) return;
+  const map = {boot:'cloudBoot', live:'cloudLive', local:'cloudLocal', err:'cloudErr'};
+  el.className = 'cloud ' + state;
+  el.textContent = t(map[state] || 'cloudLocal');
+  el.dataset.state = state;
+}
+
+/* ── 7. 🔍 전체 자동 점검 ─────────────────────────────────── */
+function waitSignal(ms){
+  if(window.AbortSignal && AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
+
+async function probe(app){
+  const res = {state:'bad', ver:'', ms:0, swMs:0, note:'', at:Date.now()};
+  let appOk = false, appMs = 0, appNote = '';
+
+  /* 앱 주소 (HEAD → 실패하면 GET) */
+  try{
+    const t0 = performance.now();
+    const r = await fetch(app.url, {method:'HEAD', cache:'no-store', signal:waitSignal(12000)});
+    appMs = Math.round(performance.now() - t0);
+    if(r.ok) appOk = true; else appNote = 'HTTP ' + r.status;
+  }catch(e){ appNote = ''; }
+  if(!appOk){
+    try{
+      const t1 = performance.now();
+      const r2 = await fetch(app.url, {cache:'no-store', signal:waitSignal(12000)});
+      appMs = Math.round(performance.now() - t1);
+      appOk = r2.ok;
+      appNote = r2.ok ? '' : 'HTTP ' + r2.status;
+    }catch(e2){ appNote = 'NO-NET'; }
+  }
+
+  /* 서비스 워커 캐시 버전 */
+  let swOk = false, ver = '', swMs = 0, swNote = '';
+  try{
+    const t2 = performance.now();
+    const r3 = await fetch(app.sw, {cache:'no-store', signal:waitSignal(12000)});
+    swMs = Math.round(performance.now() - t2);
+    if(r3.ok){
+      const txt = await r3.text();
+      const m = txt.match(/CACHE\s*=\s*['"]([^'"]+)['"]/);
+      const raw = m ? m[1] : '';
+      const mv = raw.match(/v\d+(?:\.\d+)*/);
+      ver = mv ? mv[0] : (raw ? raw.slice(-6) : '');
+      swOk = true;
+    }else swNote = 'HTTP ' + r3.status;
+  }catch(e3){ swNote = 'NO-NET'; }
+
+  res.ms = appMs; res.swMs = swMs; res.ver = ver;
+  res.state = (appOk && swOk) ? 'ok' : 'bad';
+  res.note = (appOk ? 'app 200 · ' + appMs + 'ms' : 'app ' + (appNote || 'fail'))
+           + ' / ' + (swOk ? ('sw ' + (ver || 'ok') + ' · ' + swMs + 'ms') : ('sw ' + (swNote || 'fail')));
+  AUTO[app.id] = res;
+  paintAuto();
+  return res;
+}
+
+async function checkAll(){
+  const btn = $('btnAuto');
+  if(btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = t('autoBusy');
+  APPS.forEach(a => { AUTO[a.id] = {state:'busy'}; });
+  paintAuto();
+  await Promise.all(APPS.map(a => probe(a)));
+  LAST_CHECK = Date.now();
+  lsSet(LS.last, String(LAST_CHECK));
+  btn.disabled = false;
+  btn.textContent = t('auto');
+  paintAuto();
+  toast(fmt(t('lastCheck'), {t: hhmmss(new Date(LAST_CHECK))}));
+}
+
+function paintAuto(){
+  APPS.forEach(app => {
+    const b = $('b-' + app.id);
+    if(!b) return;
+    const a = AUTO[app.id];
+    if(!a){
+      b.className = 'abadge';
+      b.textContent = t('badgeIdle');
+      b.title = '';
+      return;
+    }
+    if(a.state === 'busy'){
+      b.className = 'abadge';
+      b.textContent = t('checking');
+      b.title = '';
+      return;
+    }
+    if(a.state === 'ok'){
+      b.className = 'abadge ok';
+      b.textContent = t('badgeOk') + (a.ver ? ' · ' + a.ver : '') + (a.ms ? ' · ' + secs(a.ms) : '');
+    }else{
+      b.className = 'abadge bad';
+      b.textContent = t('badgeBad') + (a.ver ? ' · ' + a.ver : '');
+    }
+    b.title = a.note || '';
+  });
+
+  const last = $('last');
+  if(last) last.textContent = LAST_CHECK ? fmt(t('lastCheck'), {t: hhmmss(new Date(LAST_CHECK))}) : t('neverChecked');
+
+  const as = $('autoSum');
+  if(as){
+    const n = APPS.filter(a => AUTO[a.id] && AUTO[a.id].state === 'ok').length;
+    const done = APPS.some(a => AUTO[a.id] && AUTO[a.id].state !== 'busy');
+    as.textContent = done ? fmt(t('autoSum'), {n}) : '';
+  }
+}
+
+/* ── 8. 📋 문제 리포트 복사 ───────────────────────────────── */
+function reportText(){
+  const lines = [t('reportTitle'), stamp(new Date()), ''];
+  let pass = 0, fail = 0, total = 0;
+  APPS.forEach(app => {
+    const rows = [];
+    app.items.forEach((it, i) => {
+      const key = app.id + '_' + i;
+      const st = itemSt(key);
+      total++;
+      if(st === 'pass') pass++;
+      if(st === 'fail'){
+        fail++;
+        const m = itemMemo(key);
+        rows.push('  · ' + (it[LANG] || it.ko) + (m ? '\n     ↳ ' + m : ''));
+      }
+    });
+    if(rows.length){
+      lines.push('❌ ' + (app.name[LANG] || app.name.ko) + '  (' + app.url + ')');
+      lines.push.apply(lines, rows);
+      lines.push('');
+    }
+  });
+  if(!fail) return '';
+  lines.push(fmt(t('reportFoot'), {p:pass, m:total, f:fail}));
+  return lines.join('\n');
+}
+
+async function copyReport(){
+  const txt = reportText();
+  if(!txt){ toast(t('copyNone')); return; }
+  let ok = false;
+  try{ await navigator.clipboard.writeText(txt); ok = true; }catch(e){}
+  if(!ok){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+  }
+  toast(ok ? t('copyDone') : txt);
+}
+
+/* ── 9. 🔄 전체 초기화 ───────────────────────────────────── */
+function resetAll(){
+  if(!confirm(t('resetAsk'))) return;
+  S.items = {};
+  S.ts = Date.now();
+  saveLocal();
+  pushNow(true);
+  APPS.forEach(app => app.items.forEach((it, i) => {
+    const r = REFS.get(app.id + '_' + i);
+    if(r) r.memo.value = '';
+  }));
+  syncAll();
+  toast(t('resetDone'));
+}
+
+let toastT = 0;
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+/* ── 10. 🔒 PIN 잠금 (1515 · 기기당 1회) ─────────────────── */
+let DEF_HASH = '';
+async function gateInit(){
+  try{ DEF_HASH = await sha256(PIN_PEPPER + DEF_PIN); }catch(e){ DEF_HASH = ''; }
+  const saved = lsGet(LS.pin);
+  if(saved && (saved === DEF_HASH || (CL.pinHash && saved === CL.pinHash))){
+    unlock();
+    return;
+  }
+  const inp = $('pin');
+  if(inp){ inp.focus(); }
+}
+function gmsg(s){ const el = $('gmsg'); if(el) el.textContent = s || ''; }
+async function tryPin(){
+  const inp = $('pin');
+  const v = (inp.value || '').replace(/\D/g, '').slice(0, 4);
+  if(v.length < 4){ gmsg(t('pinNeed')); return; }
+  let h = '';
+  try{ h = await sha256(PIN_PEPPER + v); }catch(e){ gmsg(t('pinWrong')); return; }
+  const target = CL.pinHash || DEF_HASH;
+  if(target && h === target){
+    lsSet(LS.pin, h);
+    gmsg('');
+    unlock();
+  }else{
+    gmsg(t('pinWrong'));
+    const card = document.querySelector('.gate-card');
+    if(card){ card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 430); }
+    inp.value = '';
+    inp.focus();
+  }
+}
+function unlock(){
+  $('gate').hidden = true;
+  $('wrap').hidden = false;
+  if(!RENDERED) render(); else syncAll();
+}
+function recheckGate(){
+  if(!CL.pinHash || !DEF_HASH) return;
+  const saved = lsGet(LS.pin);
+  if(saved && saved !== CL.pinHash && saved !== DEF_HASH){
+    $('gate').hidden = false;
+    $('wrap').hidden = true;
+  }
+}
+
+/* ── 11. ☁️ Firebase 실시간 공유 ─────────────────────────── */
+const FB_CONF = {
+  apiKey: 'AIzaSyBCHp7YWGhFD3lV7tHjDM5MMXDvDSv_nP4',
+  authDomain: 'dream-karrot-shop.firebaseapp.com',
+  projectId: 'dream-karrot-shop',
+  storageBucket: 'dream-karrot-shop.firebasestorage.app',
+  messagingSenderId: '388518468471',
+  appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
+};
+const SHOP = ['shops', 'dream-sales'];
+const ST_SEGS = SHOP.concat(['test_board', 'state']);
+const CFG_SEGS = SHOP.concat(['test_board', 'config']);
+
+const CL = {db:null, fs:null, on:false, pinHash:'', stRef:null, cfgRef:null, unsub:null};
+const DEV = (function(){
+  let d = lsGet(LS.dev);
+  if(!d){ d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); lsSet(LS.dev, d); }
+  return d;
+})();
+
+let pushT = 0;
+function schedulePush(){
+  if(!CL.on) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => pushNow(false), 600);
+}
+async function pushNow(force){
+  if(!CL.fs || !CL.stRef) return;
+  if(!CL.on && !force) return;
+  try{
+    await CL.fs.setDoc(CL.stRef, {blob: JSON.stringify(S.items), ts: S.ts || Date.now(), dev: DEV}, {merge:true});
+  }catch(e){
+    console.warn('[cloud] push', e && e.message);
+    setCloud('err');
+  }
+}
+function applyRemote(d){
+  let items = null;
+  try{ items = d.blob ? JSON.parse(d.blob) : (d.items || null); }catch(e){ items = null; }
+  S.items = (items && typeof items === 'object') ? items : {};
+  S.ts = +d.ts || 0;
+  saveLocal();
+  if(RENDERED) syncAll();
+}
+
+async function boot(){
+  setCloud('boot');
+  try{
+    const mods = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+    ]);
+    const appM = mods[0], authM = mods[1], fsM = mods[2];
+    const app = (appM.getApps && appM.getApps().length) ? appM.getApp() : appM.initializeApp(FB_CONF);
+    CL.fs = fsM;
+    CL.db = fsM.getFirestore(app);
+    const auth = authM.getAuth(app);
+    if(!auth.currentUser) await authM.signInAnonymously(auth);
+
+    CL.cfgRef = fsM.doc(CL.db, CFG_SEGS[0], CFG_SEGS[1], CFG_SEGS[2], CFG_SEGS[3]);
+    CL.stRef  = fsM.doc(CL.db, ST_SEGS[0],  ST_SEGS[1],  ST_SEGS[2],  ST_SEGS[3]);
+
+    /* 매장 PIN (다른 앱과 같은 방식 · 없으면 1515로 만들어 둠) */
+    try{
+      const cs = await fsM.getDoc(CL.cfgRef);
+      const h = cs.exists() ? ((cs.data() || {}).pinHash || '') : '';
+      if(h) CL.pinHash = h;
+      else if(DEF_HASH){
+        CL.pinHash = DEF_HASH;
+        fsM.setDoc(CL.cfgRef, {pinHash: DEF_HASH, createdAt: Date.now(), note: '전 앱 테스트 보드 PIN'}, {merge:true}).catch(() => {});
+      }
+    }catch(e){}
+
+    /* 체크 기록 */
+    const ss = await fsM.getDoc(CL.stRef);
+    CL.on = true;
+    if(ss.exists()){
+      const d = ss.data() || {};
+      const rts = +d.ts || 0;
+      if(rts > S.ts) applyRemote(d);
+      else if(S.ts && rts < S.ts) pushNow(false);
+    }else if(S.ts){
+      pushNow(false);   /* 이 기기에만 있던 기록을 공유 저장소로 올린다 */
+    }
+    CL.unsub = fsM.onSnapshot(CL.stRef, (snap) => {
+      if(!snap.exists()) return;
+      const d = snap.data() || {};
+      if((+d.ts || 0) > S.ts) applyRemote(d);
+    }, (err) => {
+      console.warn('[cloud] listen', err && err.message);
+      setCloud('err');
+    });
+    setCloud('live');
+    recheckGate();
+  }catch(e){
+    console.warn('[cloud] boot', e && e.message);
+    setCloud('local');
+  }
+}
+
+/* ── 12. 시작 ───────────────────────────────────────────── */
+(function init(){
+  LANG = lsGet(LS.lang) || 'ko';
+  if(!I18N[LANG]) LANG = 'ko';
+
+  $('gateGo').addEventListener('click', tryPin);
+  $('pin').addEventListener('keydown', (e) => { if(e.key === 'Enter') tryPin(); });
+  $('pin').addEventListener('input', () => { gmsg(''); });
+  $('btnAuto').addEventListener('click', checkAll);
+  $('btnCopy').addEventListener('click', copyReport);
+  $('btnReset').addEventListener('click', resetAll);
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-f]');
+    if(!b) return;
+    FILTER = b.dataset.f;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.f === FILTER));
+    applyFilter();
+  });
+
+  setLang(LANG);
+  $('sum').innerHTML = fmt(t('summary'), {p:0, m:0, f:0});
+  paintAuto();
+
+  /* 서비스 워커 (오프라인에서도 열리게) */
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  }
+
+  gateInit();
+  boot();
+})();
+</script>
+</body>
+</html>
