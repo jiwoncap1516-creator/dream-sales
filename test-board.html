@@ -406,6 +406,7 @@ let LAST_CHECK = 0;
 let S = { ts:0, items:{} };          /* 체크 상태: { 'sales_0': {s:'pass'|'fail'|'', m:'메모'} } */
 const AUTO = {};                      /* 자동 점검 결과: appId → {state,ver,ms,swMs,note,at} */
 const REFS = new Map();               /* key → {btn, memo, li} */
+let FORCE_MEMO = false;               /* 다른 기기 기록을 받을 때는 메모청도 다시 그림 */
 
 /* ── 4. 상태 저장 / 불러오기 ────────────────────────────────── */
 (function loadLocal(){
@@ -492,7 +493,7 @@ function syncAll(){
     r.btn.className = 'tbtn' + (st === 'pass' ? ' pass' : st === 'fail' ? ' fail' : '');
     r.btn.textContent = st === 'pass' ? ('✅ ' + t('stPass')) : st === 'fail' ? ('❌ ' + t('stFail')) : ('⬜ ' + t('stTodo'));
     r.btn.setAttribute('aria-label', r.btn.textContent);
-    if(document.activeElement !== r.memo){
+    if(document.activeElement !== r.memo || FORCE_MEMO){
       const m = itemMemo(key);
       if(r.memo.value !== m) r.memo.value = m;
     }
@@ -844,7 +845,8 @@ function applyRemote(d){
   S.items = (items && typeof items === 'object') ? items : {};
   S.ts = +d.ts || 0;
   saveLocal();
-  if(RENDERED) syncAll();
+  FORCE_MEMO = true;
+  try{ if(RENDERED) syncAll(); } finally { FORCE_MEMO = false; }
 }
 
 async function boot(){
