@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    데이터는 기기(localStorage)에 먼저 저장되고, 공용 저장소(Firebase Firestore) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-sales-v23';   /* v23: 🧪 전 앱 테스트 보드(test-board.html) 추가 — 8개 앱 자동 점검·체크·메모·문제 리포트(한·태·영) · 허브 첫 타일 연결 */
+const CACHE = 'dream-sales-v24';   /* v24: 320px 좁은 폰에서 단골 이름 등록 줄(입력+➕추가) 가로 넘침 수정 · 아침 출고 보드(dispatch.enc) 출고 완료 뒤에도 되돌리기 버튼 남기기 */
 const ASSETS = [
   './',
   './index.html',

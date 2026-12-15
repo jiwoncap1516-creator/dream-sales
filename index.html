@@ -1666,8 +1666,9 @@
 
     /* 👥 단골 이름 직접 등록 (#13628) */
     .vc-reg { display: flex; flex-direction: column; gap: 6px; }
-    .vc-regrow { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .vc-regrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
     .vc-regin {
+      min-width: 0;
       min-height: 40px;
       padding: 8px 10px;
       border-radius: 10px;
