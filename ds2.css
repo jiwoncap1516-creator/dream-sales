@@ -177,29 +177,34 @@ html.role-staff .v2tab { padding: 12px 4px; }
 .v2cn.v2cn-rev b { margin-top: 0; font-size: clamp(22px, 6.4vw, 27px); letter-spacing: -.6px; padding: 1px 0 2px; }
 .v2cn.v2cn-rev b i { color: var(--accent); font-size: 13px; }
 
-/* ── 빠른 입력 ───────────────────────────────────── */
-.v2q { padding: 10px 13px 13px; display: flex; flex-direction: column; gap: 9px; }
-.v2q-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.v2q-f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.v2q-f.wide { grid-column: 1 / -1; }
-.v2q-f label { font-size: 10.5px; font-weight: 800; color: var(--sub); padding-left: 2px; }
-.v2q-f input {
-  width: 100%; appearance: none; font-family: var(--sans); font-size: 15px; font-weight: 800; color: var(--text);
-  background: var(--head); border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; outline: none;
-}
-.v2q-f input::placeholder { color: #A99C86; font-weight: 600; font-size: 13px; }
-.v2q-f input:focus { background: var(--surface); border-color: rgba(14,123,76,.45); box-shadow: 0 0 0 3px rgba(14,123,76,.1); }
-.v2q-f.amt input { font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
-.v2q-fbhit { margin-top: -2px; padding-left: 2px; font-size: 10.5px; font-weight: 800; color: var(--accent); min-height: 0; }
-.v2q-sell { display: flex; align-items: center; gap: 6px; }
-.v2q-sell > span { font-size: 10.5px; font-weight: 800; color: var(--sub); padding-left: 2px; flex: 0 0 auto; }
-.v2q-sellers { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
+/* ── 빠른 입력 — 번호·틱톡·페북·가격 한 줄, 셀러는 헤더 옆에 작게 (#18946 · #18953) ── */
+.v2q { padding: 9px 13px 13px; display: flex; flex-direction: column; gap: 8px; }
+.v2q-ch { gap: 4px; }
+.v2q-ch #v2QuickTitle { flex: 0 0 auto; white-space: nowrap; }
+.v2q-ch #v2QuickNote { margin-left: 0; flex: 0 0 auto; }
+.v2q-sell { margin-left: auto; display: flex; align-items: center; gap: 3px; min-width: 0; flex: 0 1 auto; }
+.v2q-selllb { font-size: 9px; font-weight: 800; color: var(--sub); flex: 0 0 auto; letter-spacing: -.1px; }
+.v2q-sellers { display: flex; gap: 3px; flex: 0 1 auto; min-width: 0; }
 .v2q-sl {
-  flex: 1 1 0; min-width: 0; appearance: none; cursor: pointer; font-family: var(--sans); font-size: 12.5px; font-weight: 900;
-  padding: 9px 4px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--sub);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 0 0 auto; min-width: 0; appearance: none; cursor: pointer; font-family: var(--sans); font-size: 11px; font-weight: 900;
+  padding: 5px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--sub);
+  white-space: nowrap; line-height: 1.15; letter-spacing: -.1px;
 }
 .v2q-sl.on { background: var(--accent-soft); border-color: rgba(14,123,76,.4); color: var(--v2-green-d); }
+.v2q-fields { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 66px; gap: 5px; align-items: end; }
+.v2q-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v2q-f label { font-size: 10px; font-weight: 800; color: var(--sub); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2q-f input {
+  width: 100%; min-width: 0; height: 36px; appearance: none; font-family: var(--sans); font-size: 14px; font-weight: 800; color: var(--text);
+  background: var(--head); border: 1px solid var(--line); border-radius: 10px; padding: 0 6px; outline: none;
+}
+.v2q-f.f-no input { padding: 0 3px; text-align: center; }
+.v2q-f.f-am input { text-align: right; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.v2q-f input::placeholder { color: #A99C86; font-weight: 600; font-size: 11.5px; }
+.v2q-f input:focus { background: var(--surface); border-color: rgba(14,123,76,.45); box-shadow: 0 0 0 3px rgba(14,123,76,.1); }
+html[lang="th"] .v2q-f.f-tt input, html[lang="th"] .v2q-f.f-fb input { font-family: var(--v2-thai); }
+.v2q-fbhit { margin-top: -2px; padding-left: 2px; font-size: 10.5px; font-weight: 800; color: var(--accent); min-height: 0; }
+.v2q-fbhit:empty { display: none; }
 .v2q-add {
   appearance: none; cursor: pointer; width: 100%; font-family: var(--sans); font-size: 14.5px; font-weight: 900;
   padding: 13px; border-radius: 13px; border: 1px solid transparent; color: #fff;
@@ -379,4 +384,191 @@ html[data-v2tab="rev"] #sellerSheetBtn { display: none !important; }
   .v2cn.v2cn-rev b { font-size: 19px; letter-spacing: -.7px; }
   .v2cn.v2cn-rev b i { font-size: 12px; }
   .v2btn { font-size: 12px; padding: 13px 6px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   🧾 최근 내역 — 엑셀형 시안 (#18833 · 시안 폴더 전용)
+   · 지난 것(최근 8건만) 대신 표 전체를 스크롤 박스에 담고
+   · 번호 · 손님 · 셀러 · 가격 칸을 그 자리에서 고친다 (자동 저장)
+   ══════════════════════════════════════════════════════════════════ */
+.v2x-hint { padding: 5px 13px 0; font-size: 10px; font-weight: 800; color: var(--sub); letter-spacing: -.1px; line-height: 1.35; }
+
+.v2x-wrap {
+  margin-top: 8px; max-height: 396px; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  border-top: 1px solid var(--line);
+  scrollbar-width: thin; scrollbar-color: #D9CEB6 transparent;
+}
+.v2x-wrap::-webkit-scrollbar { width: 5px; }
+.v2x-wrap::-webkit-scrollbar-thumb { background: #DCD2BC; border-radius: 99px; }
+
+/* 표 머리 · 줄 — 같은 열 너비를 쓴다 (엑셀처럼 줄 맞춤) — 번호 · 틱톡 · 페북 · 셀러 · 가격 · ✕ */
+.v2x-head, .v2x-row {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 46px 58px 16px;
+  align-items: center; gap: 4px; padding: 0 9px;
+}
+.v2x-head {
+  position: sticky; top: 0; z-index: 2; height: 27px;
+  background: var(--head); border-bottom: 1px solid var(--line-2);
+  font-size: 9.5px; font-weight: 900; color: var(--sub); letter-spacing: .2px;
+}
+.v2x-head span { padding: 0 3px; line-height: 1; }
+.v2x-head .c-sl { text-align: center; }
+.v2x-head .c-am { text-align: right; }
+
+.v2x-row { min-height: 38px; background: var(--surface); border-bottom: 1px solid rgba(230,220,198,.7); }
+.v2x-row:nth-child(even) { background: #FBF7EC; }
+.v2x-row:last-child { border-bottom: 0; }
+.v2x-row.flash { background: var(--accent-soft); }
+
+.v2xc { display: flex; align-items: center; min-width: 0; height: 32px; padding: 0 3px; border-radius: 8px; }
+.v2xc.edit { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.v2xc.edit:active { background: rgba(14,123,76,.11); }
+.v2xc.on { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); padding: 0 4px; }
+
+.v2x-row .c-no { font-size: 11px; font-weight: 900; color: var(--v2-green-d); font-variant-numeric: tabular-nums; }
+.v2x-row .c-tt, .v2x-row .c-fb {
+  display: block; line-height: 30px; font-family: var(--v2-thai); font-size: 12px; font-weight: 800; letter-spacing: -.1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v2x-row .v2xc.c-tt.on, .v2x-row .v2xc.c-fb.on { display: flex; line-height: normal; overflow: visible; }
+.v2x-row .c-sl { justify-content: center; padding: 0 1px; }
+.v2x-row .c-am { justify-content: flex-end; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.v2x-in {
+  width: 100%; min-width: 0; appearance: none; border: 0; outline: none; background: transparent; padding: 0;
+  font-family: var(--sans); font-size: 12.5px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums;
+}
+html[lang="th"] .v2x-in { font-family: var(--v2-thai); }
+
+.v2x-sel {
+  appearance: none; -webkit-appearance: none; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--sub); font-family: var(--sans);
+  font-size: 9.5px; font-weight: 900; line-height: 1.1; padding: 3px 2px 3px 5px;
+  width: 100%; max-width: 100%; min-width: 0; text-align: center; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[lang="th"] .v2x-sel { font-family: var(--v2-thai); font-weight: 700; }.v2x-sel:focus { outline: none; color: var(--accent); border-color: rgba(14,123,76,.45); background: var(--accent-soft); }
+
+.v2x-del {
+  appearance: none; border: 0; background: transparent; color: var(--red);
+  font-size: 12px; font-weight: 900; height: 32px; padding: 0 1px; cursor: pointer; line-height: 1;
+}
+
+/* 맨 아래 합계 줄 — 엑셀의 SUM 처럼 스크롤 박스 바닥에 고정 */
+.v2x-foot {
+  position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 12px; background: var(--head); border-top: 1px solid var(--line-2);
+  font-size: 10.5px; font-weight: 900; color: var(--sub);
+}
+.v2x-foot b { font-size: 12.5px; font-weight: 900; color: var(--v2-green-d); font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
+
+/* ── 320px 폰 — 열 너비만 줄여 가로 넘침 없이 ─────────────── */
+@media (max-width: 356px) {
+  .v2q-ch #v2QuickNote { display: none; }
+  .v2q-sl { font-size: 10px; padding: 4px 6px; }
+  .v2q-fields { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 54px; gap: 4px; }
+  .v2q-f label { font-size: 9.5px; }
+  .v2q-f input { font-size: 12.5px; height: 33px; padding: 0 5px; }
+  .v2q-f.f-no input { padding: 0 2px; }
+  .v2q-f input::placeholder { font-size: 10px; }
+  .v2x-hint { padding: 5px 11px 0; font-size: 9.5px; }
+  .v2x-head, .v2x-row { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 38px 50px 13px; gap: 4px; padding: 0 7px; }
+  .v2x-head { font-size: 9px; }
+  .v2x-row { min-height: 36px; }
+  .v2x-row .c-no { font-size: 10px; }
+  .v2x-row .c-tt, .v2x-row .c-fb { font-size: 10.5px; line-height: 28px; }
+  .v2x-row .c-am { font-size: 11.5px; }
+  .v2x-in { font-size: 11.5px; }
+  .v2x-sel { font-size: 9px; padding: 3px 1px 3px 4px; }
+  .v2x-foot { padding: 7px 10px; font-size: 10px; }
+  .v2x-foot b { font-size: 11.5px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   📋 고객 분류표 개편 시안 (#18847 · 시안 폴더 전용)
+   · 검색창 아래 ✏️ 고정멘트 수정 — 계좌·안내 문구를 그 자리에서
+   · 카드 버튼은 두 줄: [✅ 포장 완료][📋 문구 복사] / [📦 보류][🚫 취소]
+   · 오른쪽 점선 ⭕ 버튼은 없앤다 (포장 완료 버튼이 그 자리를 대신)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ✏️ 고정멘트 ───────────────────────────────────── */
+.v2msg { margin-top: 8px; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.v2msg-btn {
+  flex: 0 0 auto; appearance: none; cursor: pointer; font-family: var(--sans);
+  font-size: 11px; font-weight: 900; color: var(--v2-green-d); letter-spacing: -.1px;
+  padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(14,123,76,.32); background: var(--accent-soft);
+  white-space: nowrap;
+}
+.v2msg-btn:active { transform: translateY(1px); }
+.v2msg-pv {
+  flex: 1 1 auto; min-width: 0; font-size: 10.5px; font-weight: 800; color: var(--sub);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v2msg-box {
+  margin-top: 8px; padding: 10px; border-radius: 12px;
+  background: var(--head); border: 1px solid var(--line-2);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.v2msg-box[hidden] { display: none !important; }
+.v2msg-t { font-size: 11px; font-weight: 900; color: var(--v2-green-d); }
+.v2msg-ta {
+  width: 100%; appearance: none; resize: vertical; min-height: 84px;
+  font-family: var(--v2-thai); font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; outline: none;
+}
+.v2msg-ta:focus { border-color: rgba(14,123,76,.45); box-shadow: 0 0 0 3px rgba(14,123,76,.1); }
+.v2msg-h { font-size: 10px; font-weight: 700; color: var(--sub); line-height: 1.45; }
+.v2msg-acts { display: flex; gap: 6px; }
+.v2msg-acts button {
+  appearance: none; cursor: pointer; font-family: var(--sans); font-size: 12px; font-weight: 900;
+  padding: 10px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}
+.v2msg-acts .v2msg-cancel { flex: 0 0 34%; color: var(--sub); }
+.v2msg-acts .v2msg-save {
+  flex: 1 1 auto; border-color: transparent; color: #fff;
+  background: linear-gradient(160deg, #12945C, var(--v2-green-d));
+  box-shadow: 0 10px 18px -14px rgba(10,91,56,.95);
+}
+
+/* ── 카드 버튼 두 줄 ───────────────────────────────── */
+.v2c-acts2 { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: 7px; }
+.v2c-a1, .v2c-a2 { display: flex; gap: 6px; }
+.v2c-pack {
+  flex: 1 1 auto; min-width: 0; appearance: none; cursor: pointer; font-family: var(--sans);
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.2px; color: #fff;
+  padding: 11px 8px; border-radius: 12px; border: 1px solid transparent;
+  background: linear-gradient(160deg, #12945C, var(--v2-green-d));
+  box-shadow: 0 10px 18px -14px rgba(10,91,56,.95), inset 0 1px 0 rgba(255,255,255,.18);
+  white-space: nowrap;
+}
+.v2c-pack:active { transform: translateY(1px); }
+.v2c-pack.on {
+  color: var(--v2-green-d); background: var(--accent-soft);
+  border-color: rgba(14,123,76,.36); box-shadow: none;
+}
+.v2c-copy2 {
+  flex: 0 0 38%; min-width: 0; appearance: none; cursor: pointer; font-family: var(--sans);
+  font-size: 11.5px; font-weight: 900; color: var(--sub); letter-spacing: -.1px;
+  padding: 12px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+  white-space: nowrap;
+}
+.v2c-copy2:active { transform: translateY(1px); }
+.v2c-sub {
+  flex: 1 1 0; min-width: 0; appearance: none; cursor: pointer; font-family: var(--sans);
+  font-size: 11.5px; font-weight: 900; padding: 9px 8px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); white-space: nowrap;
+}
+.v2c-sub.keep { color: var(--blue); border-color: rgba(31,86,168,.3); background: var(--blue-soft); }
+.v2c-sub.cancel { color: var(--red); border-color: rgba(169,59,41,.3); background: var(--red-soft); }
+.v2c-cw { flex: 0 0 auto; font-size: 9.5px; color: var(--sub); opacity: .8; }
+
+@media (max-width: 356px) {
+  .v2msg { gap: 6px; }
+  .v2msg-btn { font-size: 10px; padding: 7px 8px; }
+  .v2msg-pv { font-size: 9.5px; }
+  .v2msg-ta { font-size: 11.5px; }
+  .v2c-pack { font-size: 11.5px; padding: 11px 6px; }
+  .v2c-copy2 { flex: 0 0 36%; font-size: 10.5px; padding: 11px 4px; }
+  .v2c-sub { font-size: 10.5px; padding: 9px 4px; }
 }
