@@ -3752,6 +3752,8 @@
       document.documentElement.className += /(?:^|[?&])test=1(?:&|$)/.test(location.search) ? ' mode-solo' : ' mode-admin';
     } catch (e) {}
   </script>
+  <!-- 🏪 사장님/직원 모드 · 간소화 화면 (#16793 · 2026-12-16) — 기존 화면을 덮어쓰기만 함 -->
+  <link rel="stylesheet" href="./ds2.css" />
 </head>
 <body>
   <!-- 🔒 매장 비밀번호 (기기당 1회 · 설정에서 변경 · 숫자는 화면에 적지 않음) -->
@@ -15699,5 +15701,7 @@
     renderAll();
     dsBoot();
   </script>
+  <!-- 🏪 사장님(3535)/직원(1515) 모드 레이어 — 저장값·계산은 그대로, 화면만 다시 짠다 -->
+  <script src="./ds2.js"></script>
 </body>
 </html>
