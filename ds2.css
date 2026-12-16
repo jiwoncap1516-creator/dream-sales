@@ -45,6 +45,7 @@ html[lang="th"] body, html[lang="th"] .v2hd-t h1 { font-family: var(--v2-thai); 
 
 /* ── 기존 껍데기 정리 ──────────────────────────────── */
 .modetabs, .modebar, .topbar, .tabbar, #dayStrip { display: none !important; }
+.v2modewrap .modetabs { display: flex !important; }
 html.role-staff .v2owner, html.role-staff .v2only-owner { display: none !important; }
 html.role-owner .v2staff, html.role-owner .v2only-staff { display: none !important; }
 .v2hid { display: none !important; }

@@ -105,7 +105,12 @@
 
   /* ── 1. 상태 ─────────────────────────────────────────────── */
   var ROLE = 'staff';
-  try { ROLE = localStorage.getItem('ds_role') === 'owner' ? 'owner' : 'staff'; } catch (e) {}
+  try {
+    var _r = localStorage.getItem('ds_role') || '';
+    /* 🧪 테스트 모드(연습)에서 역할을 아직 안 고른 기기는 사장님 화면으로 (예전처럼 전부 보이게) */
+    if (_r === 'owner') ROLE = 'owner';
+    else if (!_r && TEST) ROLE = 'owner';
+  } catch (e) {}
   var Q = { q: '', filter: 'all', open: {} };
   var OWNER_DEFAULT_PIN = '3535';
 
@@ -537,9 +542,17 @@
       }
       tbody.appendChild(setWrap);
     }
-    /* 나혼자 방송 전환 탭은 방송 도구 안으로 */
+    /* 나혼자 방송 전환 탭 — 🧪 테스트 모드에서는 화면에 그대로 보이게(연습 화면), 운영에서는 방송 도구 안으로 */
     var modeTabs = byId('modeTabs');
-    if (modeTabs) abody.insertBefore(modeTabs, airBtn);
+    if (modeTabs) {
+      if (TEST) {
+        var mw = el('div', 'v2modewrap');
+        mw.appendChild(modeTabs);
+        app.insertBefore(mw, tabs.nextSibling);
+      } else {
+        abody.insertBefore(modeTabs, airBtn);
+      }
+    }
 
     /* ── 고객 분류표 (새 카드) ── */
     var secCust = byId('secCust');
