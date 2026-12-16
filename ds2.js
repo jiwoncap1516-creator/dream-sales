@@ -18,7 +18,7 @@
     v2_lock: ['🔒 잠금', '🔒 ล็อก', '🔒 Lock'],
     v2_owner_btn: ['🔑 사장님', '🔑 เจ้าของ', '🔑 Owner'],
     v2_mode_owner: ['🔓 <b>사장님 모드</b> — 매출 · 셀러 실적까지 보여요', '🔓 <b>โหมดเจ้าของ</b> — เห็นยอดขายและยอดผู้ขาย', '🔓 <b>Owner mode</b> — sales & seller totals shown'],
-    v2_mode_staff: ['🔒 <b>직원 모드</b> — 매출 합계 · 셀러 정산은 사장님만 봐요', '🔒 <b>โหมดพนักงาน</b> — ยอดขาย · ผู้ขาย เห็นแต่เจ้าของ', '🔒 <b>Staff mode</b> — totals visible to the owner only'],
+    v2_mode_staff: ['🔒 <b>직원 모드</b> — 오늘 매출만 보여요 <br>셀러 정산 · 과거 매출은 사장님만', '🔒 <b>โหมดพนักงาน</b> — เห็นยอดขายวันนี้ <br>ผู้ขาย · ยอดย้อนหลัง เจ้าของเท่านั้น', '🔒 <b>Staff mode</b> — today sales shown <br>Seller totals · past sales owner only'],
     v2_title_owner: ['드림 정산', 'สรุปยอด DREAM', 'Dream Sales'],
     v2_title_staff: ['드림 정산', 'สรุปยอด DREAM', 'DREAM Summary'],
     v2_tab_live_o: ['📊 실시간', '📊 ใบสรุปยอดสด', '📊 Live'],
@@ -35,7 +35,7 @@
     v2_packed_pct: ['포장 {p}%', 'แพ็คแล้ว {p}%', 'Packed {p}%'],
     v2_avg: ['평균 {v}원', 'เฉลี่ย {v} วอน', 'avg {v}'],
     v2_seller_rank: ['👥 셀러별 실적', '👥 ยอดผู้ขาย', 'By seller'],
-    v2_c_entries: ['ลงรายการ', 'ลงรายการ', 'Entries'],
+    v2_c_entries: ['판매수량', 'ลงรายการ', 'Entries'],
     v2_c_cust: ['손님', 'ลูกค้า', 'Customers'],
     v2_c_unpacked: ['미포장', 'ยังไม่แพ็ค', 'Not packed'],
     v2_quick: ['🛒 판매 입력', '🛒 ลงรายการขาย', '🛒 New sale'],
@@ -73,7 +73,7 @@
     v2_empty: ['아직 손님이 없어요', 'ยังไม่มีลูกค้า', 'No customers yet'],
     v2_bar_print: ['🖨️ A4', '🖨️ A4', '🖨️ A4'],
     v2_bar_close: ['🌙 오늘 마감', '🌙 ปิดยอดวันนี้', '🌙 Close day'],
-    v2_bar_pack: ['📋 ตารางแพ็ค', '📋 ตารางแพ็ค', '📋 Packing list'],
+    v2_bar_pack: ['📋 포장표', '📋 ตารางแพ็ค', '📋 Packing list'],
     v2_bar_live: ['📊 ใบสรุป', '📊 ใบสรุป', '📊 Summary'],
     v2_bar_seller: ['📤 셀러별 엑셀', '📤 Excel ผู้ขาย', '📤 Seller Excel'],
     v2_pin_owner_sub: ['사장님 비밀번호 4자리', 'รหัสเจ้าของ 4 หลัก', 'Owner PIN (4 digits)'],
@@ -418,11 +418,11 @@
     var cnt = el('section', 'v2card v2staff');
     cnt.id = 'v2Counts';
     cnt.innerHTML =
-      '<div class="v2ch"><span id="v2CntTitle"></span><span class="x" id="v2CntBadge"></span></div>' +
-      '<div class="v2cnts">' +
+      '<div class="v2ch"><span id="v2CntTitle"></span><span class="x" id="v2CntBadge" hidden></span></div>' +
+      '<div class="v2cnts v2cnts-rev">' +
+      '<div class="v2cn v2cn-rev"><em id="v2LbTodayRev"></em><b id="v2CntRev">0<i></i></b></div>' +
       '<div class="v2cn"><em id="v2LbEntries"></em><b id="v2CntEntries">0<i></i></b></div>' +
       '<div class="v2cn"><em id="v2LbCust"></em><b id="v2CntCust">0<i></i></b></div>' +
-      '<div class="v2cn"><em id="v2LbUnpacked"></em><b class="r" id="v2CntUnpacked">0<i></i></b></div>' +
       '</div>';
 
     /* 빠른 입력 (시안: 번호 · 가격 · 손님 + 셀러 + 큰 등록 버튼) */
@@ -934,8 +934,8 @@
     }
   }
 
-  function periodRows() {
-    var sales = (typeof periodAllSales === 'function') ? periodAllSales(period) : [];
+  function periodRows(pk) {
+    var sales = (typeof periodAllSales === 'function') ? periodAllSales(pk || period) : [];
     var a = agg(sales);
     var paid = 0, unpaid = 0, paidN = 0;
     sales.forEach(function (x) {
@@ -946,20 +946,18 @@
   }
 
   function paintLive() {
-    var pr = periodRows();
+    /* 직원 모드는 언제나 오늘(day) 기준 — 사장님이 보던 기간이 남아 있어도 당일 매출만 센다 */
+    var pr = periodRows(ROLE === 'staff' ? 'day' : null);
     var sales = pr.sales;
     /* 기간 안의 상품·손님을 같은 기준으로 센다 (금액과 숫자가 안 어긋나게) */
     var items = sales.length;
     var packedItems = 0;
-    var keys = {}, unpacked = {};
+    var keys = {};
     sales.forEach(function (x) {
-      var k = fbKeyOf(x);
-      keys[k] = 1;
+      keys[fbKeyOf(x)] = 1;
       if (isPacked(x)) packedItems++;
-      else unpacked[k] = 1;
     });
     var custN = Object.keys(keys).length;
-    var unpackedCust = Object.keys(unpacked).length;
     var perKey = period === 'week' ? 'v2_lb_week' : (period === 'month' ? 'v2_lb_month' : (period === 'all' ? 'v2_lb_all' : ''));
 
     /* ── 사장님 KPI ── */
@@ -993,7 +991,7 @@
     var br = byId('v2KpiBarR');
     if (br) br.textContent = items ? t('v2_pack_left').replace('{n}', String(items - packedItems)) : '';
 
-    /* ── 직원 개수 카드 (금액 없이) ── */
+    /* ── 직원 요약 카드 — 오늘 매출(당일 합계) + 건수·손님 ── */
     var ct = byId('v2CntTitle');
     if (ct) {
       var d2 = new Date();
@@ -1003,13 +1001,13 @@
         : '📊 ' + (d2.getMonth() + 1) + '/' + d2.getDate() + ' (' + wd2 + ')';
     }
     var cb = byId('v2CntBadge');
-    if (cb) cb.textContent = t('v2_only_owner');
+    if (cb) { cb.hidden = true; cb.textContent = ''; }   /* '사장님만' 배지 → 당일 매출이 보이므로 뺀다 */
+    var ltr = byId('v2LbTodayRev'); if (ltr) ltr.textContent = t('v2_today');
     var le = byId('v2LbEntries'); if (le) le.textContent = t('v2_c_entries');
     var lc = byId('v2LbCust'); if (lc) lc.textContent = t('v2_c_cust');
-    var lun = byId('v2LbUnpacked'); if (lun) lun.textContent = t('v2_c_unpacked');
+    setCount('v2CntRev', num(pr.agg.sum), t('won'));
     setCount('v2CntEntries', items, t('v2_unit_items'));
     setCount('v2CntCust', custN, t('v2_people_unit'));
-    setCount('v2CntUnpacked', unpackedCust, t('v2_people_unit'));
 
     /* ── 빠른 입력 문구 ── */
     var qc = byId('v2Quick');
