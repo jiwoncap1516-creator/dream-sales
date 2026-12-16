@@ -91,7 +91,9 @@
     v2_opin: ['🔑 사장님 비밀번호', '🔑 รหัสเจ้าของ', '🔑 Owner PIN'],
     v2_opin_chg: ['사장님 비밀번호 변경', 'เปลี่ยนรหัสเจ้าของ', 'Change owner PIN'],
     v2_opin_ok: ['사장님 비밀번호를 바꿨어요', 'เปลี่ยนรหัสเจ้าของแล้ว', 'Owner PIN changed'],
-    v2_opin_same: ['매장(직원) 비밀번호와 다르게 넣어 주세요', 'ต้องต่างจากรหัสพนักงาน', 'Must differ from the staff PIN']
+    v2_opin_same: ['매장(직원) 비밀번호와 다르게 넣어 주세요', 'ต้องต่างจากรหัสพนักงาน', 'Must differ from the staff PIN'],
+    v2_bd_paid: ['입금완료', 'โอนแล้ว', 'Paid'],
+    v2_bd_unpaid: ['미입금', 'ยังไม่โอน', 'Unpaid']
   };
   var LANGS = ['ko', 'th', 'en'];
   Object.keys(T2).forEach(function (k) {
@@ -1307,8 +1309,8 @@
     main.appendChild(meta);
 
     var bd = el('div', 'v2c-bd');
-    if (groupPaid(g)) bd.appendChild(el('span', 'v2bd pay', t('rev_paid')));
-    else bd.appendChild(el('span', 'v2bd unpay', t('rev_unpaid')));
+    if (groupPaid(g)) bd.appendChild(el('span', 'v2bd pay', t('v2_bd_paid')));
+    else bd.appendChild(el('span', 'v2bd unpay', t('v2_bd_unpaid')));
     if (isKeptGroup(g)) bd.appendChild(el('span', 'v2bd keep', t('v2_f_keep')));
     if (groupDone(g)) bd.appendChild(el('span', 'v2bd pay', '📦 ' + t('cls_st_done')));
     main.appendChild(bd);

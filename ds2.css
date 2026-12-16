@@ -162,7 +162,7 @@ html.role-staff .v2tab { padding: 12px 4px; }
 .v2cnts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 13px 13px; }
 .v2cn { background: var(--head); border-radius: 12px; padding: 9px 8px 10px; text-align: center; }
 .v2cn em { font-style: normal; display: block; font-size: 10px; font-weight: 800; color: var(--sub); }
-.v2cn b { display: block; margin-top: 2px; font-size: 23px; line-height: 1.1; color: var(--v2-green-d); font-weight: 900; font-variant-numeric: tabular-nums; }
+.v2cn b { display: block; margin-top: 2px; font-size: 23px; line-height: 1.1; color: var(--v2-green-d); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .v2cn b i { font-style: normal; font-size: 11px; font-weight: 800; color: var(--sub); margin-left: 2px; }
 .v2cn b.r { color: var(--red); }
 
@@ -357,5 +357,6 @@ html.role-staff .v2tab { padding: 12px 4px; }
   .v2cust { grid-template-columns: 1fr 74px; padding-right: 9px; }
   .v2c-th { font-size: 13.5px; max-width: 132px; }
   .v2c-amt { font-size: 12.5px; }
+  .v2cn b { font-size: 20px; }
   .v2btn { font-size: 12px; padding: 13px 6px; }
 }
