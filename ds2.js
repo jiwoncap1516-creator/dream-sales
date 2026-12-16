@@ -569,8 +569,25 @@
     if (notice) cBody.appendChild(notice);
     secCust.appendChild(custTools);
 
-    /* ── 하단 고정 바 ── */
-    var bar = el('div', 'v2barfix');
+    /* 매출·셀러의 날짜·기간 검색은 접어 둔다 (시안: 화면은 타일·셀러 위주) */
+    var rs = byId('revSearch');
+    if (rs && rs.parentNode) {
+      var rsFold = el('details', 'v2fold');
+      rsFold.id = 'v2RevSearchFold';
+      var rsSum = el('summary', '', '');
+      rsSum.id = 'v2RevSearchSum';
+      var rsBody = el('div', 'v2fold-body');
+      rsBody.style.padding = '8px';
+      rsFold.appendChild(rsSum);
+      rsFold.appendChild(rsBody);
+      rs.parentNode.insertBefore(rsFold, rs);
+      rsBody.appendChild(rs);
+      rs.style.border = '0';
+      rs.style.background = 'transparent';
+      rs.style.padding = '0';
+    }
+
+    /* ── 하단 고정 바 ── */    var bar = el('div', 'v2barfix');
     bar.id = 'v2BarFix';
     var bPrint = el('button', 'v2btn ghost', '');
     bPrint.type = 'button'; bPrint.id = 'v2BarPrint';
@@ -824,6 +841,7 @@
     if (TABS[ROLE].indexOf(tb) < 0 && tb !== 'admin') tb = 'live';
     if (tb === 'admin' && ROLE !== 'owner') tb = 'live';
     currentTab = tb;
+    document.documentElement.setAttribute('data-v2tab', tb);
     try { sessionStorage.setItem('sb_tab2', tb); } catch (e) {}
     ['tabLiveBtn', 'tabCustBtn', 'tabRevBtn'].forEach(function (id) {
       var n = byId(id);
@@ -879,6 +897,8 @@
     var ol = byId('v2OpLb'); if (ol) ol.textContent = t('v2_opin');
     var ob = byId('v2OpBtn'); if (ob) ob.textContent = t('v2_opin_chg');
     var osv = byId('v2OpSave'); if (osv) osv.textContent = t('pin_save');
+    var rss = byId('v2RevSearchSum');
+    if (rss) rss.textContent = t('rev_search_lb');
     var seg = document.querySelectorAll('[data-v2lang]');
     Array.prototype.forEach.call(seg, function (b) {
       b.classList.toggle('on', b.getAttribute('data-v2lang') === LANG);

@@ -301,6 +301,9 @@ html.role-staff .v2tab { padding: 12px 4px; }
 .v2fold-body .daylog, .v2fold-body .periodbar { border-radius: 12px; }
 .v2fold-body .modetabs { display: flex !important; }
 
+/* 매출·셀러 탭 — 하단 바와 겹치는 셀러별 엑셀 버튼은 카드 안에서 숨김 */
+html[data-v2tab="rev"] #sellerSheetBtn { display: none !important; }
+
 /* ── 하단 고정 바 ─────────────────────────────────── */
 .v2barfix {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
