@@ -251,7 +251,9 @@ html.role-staff .v2tab { padding: 12px 4px; }
   padding: 2px 7px; line-height: 1.35;
 }
 .v2c-kr.draft { border-style: dashed; opacity: .82; }
-.v2c-meta { margin-top: 4px; display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--sub); }
+.v2c-meta { margin-top: 4px; display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--sub); flex-wrap: nowrap; min-width: 0; }
+.v2c-meta .cnt { flex: 0 0 auto; white-space: nowrap; }
+.v2c-meta .nos { flex: 0 1 auto; }
 .v2c-meta .nos { font-variant-numeric: tabular-nums; letter-spacing: -.1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 168px; }
 .v2c-meta .dot { opacity: .45; }
 .v2c-meta .tt { font-size: 10.5px; font-weight: 700; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 92px; }

@@ -1332,7 +1332,7 @@
     nosEl.title = nos;
     meta.appendChild(nosEl);
     meta.appendChild(el('span', 'dot', '·'));
-    meta.appendChild(el('span', '', g.items.length + (LANG === 'th' ? ' รายการ' : t('unit_row'))));
+    meta.appendChild(el('span', 'cnt', g.items.length + (LANG === 'th' ? ' รายการ' : t('unit_row'))));
     if (g.tt && g.tt !== '-' && g.tt !== nm) {
       meta.appendChild(el('span', 'dot', '·'));
       var ttEl = el('span', 'tt', g.tt);
