@@ -6642,6 +6642,8 @@
       ids.s1 = true;
       ids.s2 = true;
       return Object.keys(ids)
+        /* 📈 매출·셀러에서 삭제한 셀러(sNName·sNRate 는 그대로 두고 sNDel 표시)는 목록에서 뺀다 — 복구하면 다시 보임 */
+        .filter(id => !s[id + 'Del'])
         .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
         .map(id => ({
           id,

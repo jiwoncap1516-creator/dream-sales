@@ -113,7 +113,83 @@
     v2_opin_ok: ['사장님 비밀번호를 바꿨어요', 'เปลี่ยนรหัสเจ้าของแล้ว', 'Owner PIN changed'],
     v2_opin_same: ['매장(직원) 비밀번호와 다르게 넣어 주세요', 'ต้องต่างจากรหัสพนักงาน', 'Must differ from the staff PIN'],
     v2_bd_paid: ['입금완료', 'โอนแล้ว', 'Paid'],
-    v2_bd_unpaid: ['미입금', 'ยังไม่โอน', 'Unpaid']
+    v2_bd_unpaid: ['미입금', 'ยังไม่โอน', 'Unpaid'],
+
+    /* ── 📈 매출·셀러 (사장님 3번 탭 — 시안 work/_dream_sales_preview) ── */
+    rv_today_lb: ['오늘 매출', 'ยอดขายวันนี้', "Today's sales"],
+    rv_all_sales: ['전체 매출', 'ยอดขายทั้งหมด', 'All sales'],
+    rv_all: ['전체', 'ทั้งหมด', 'All'],
+    rv_sel_seller_aria: ['셀러 선택', 'เลือกผู้ขาย', 'Choose seller'],
+    rv_short_man: ['만', 'K', 'K'],
+    rv_short_eok: ['억', 'M', 'M'],
+    rv_wd: ['월,화,수,목,금,토,일', 'จ.,อ.,พ.,พฤ.,ศ.,ส.,อา.', 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'],
+    rv_months: ['1월,2월,3월,4월,5월,6월,7월,8월,9월,10월,11월,12월',
+      'ม.ค.,ก.พ.,มี.ค.,เม.ย.,พ.ค.,มิ.ย.,ก.ค.,ส.ค.,ก.ย.,ต.ค.,พ.ย.,ธ.ค.',
+      'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec'],
+    rv_ym_fmt: ['{y}년 {m}', '{m} {y}', '{m} {y}'],
+    rv_md_fmt: ['{m} {d}일', '{d} {m}', '{m} {d}'],
+    rv_range_same: ['{m} {d1}일 ~ {d2}일', '{d1}–{d2} {m}', '{m} {d1}–{d2}'],
+    rv_range_diff: ['{m1} {d1}일 ~ {m2} {d2}일', '{d1} {m1} ~ {d2} {m2}', '{m1} {d1} – {m2} {d2}'],
+    rv_range_clear: ['기간 해제', 'ยกเลิกช่วงวันที่', 'Clear range'],
+    rv_prev_m: ['전달', 'เดือนก่อน', 'Previous month'],
+    rv_next_m: ['다음달', 'เดือนถัดไป', 'Next month'],
+    rv_cal_hint: ['날짜를 누르면 정산표 · 날짜 두 번 누르면 기간 매출',
+      'แตะวันที่เพื่อดูตารางสรุป · แตะสองวันเพื่อดูยอดช่วงวันที่',
+      'Tap a date for the table · tap two dates for a range'],
+    rv_sub_one: ['<b>{n}</b>건 · 손님 <b>{m}</b>명', '<b>{n}</b> รายการ · ลูกค้า <b>{m}</b> คน', '<b>{n}</b> items · <b>{m}</b> customers'],
+    rv_sub_all: ['총 <b>{n}</b>건 · 손님 <b>{m}</b>명', 'รวม <b>{n}</b> รายการ · ลูกค้า <b>{m}</b> คน', 'Total <b>{n}</b> items · <b>{m}</b> customers'],
+    rv_sub_range: ['<b>{d}</b>일 · <b>{n}</b>건 · 손님 <b>{m}</b>명', '<b>{d}</b> วัน · <b>{n}</b> รายการ · ลูกค้า <b>{m}</b> คน', '<b>{d}</b> days · <b>{n}</b> items · <b>{m}</b> customers'],
+    rv_no_date: ['달력에서 날짜를 누르면 그날 매출과 판매정산표가 보여요',
+      'แตะวันที่ในปฏิทินเพื่อดูยอดขายและตารางสรุปการขาย',
+      'Tap a date on the calendar to see sales and the settlement table'],
+    rv_no_sales_day: ['이 날은 매출이 없어요', 'วันนี้ไม่มียอดขาย', 'No sales on this day'],
+    rv_tbl_title: ['판매정산표', 'ตารางสรุปการขาย', 'Sales table'],
+    rv_tbl_range: ['기간 판매정산표', 'ตารางสรุปช่วงวันที่', 'Period sales table'],
+    rv_h_no: ['번호', 'รหัส', 'No.'],
+    rv_h_cust: ['손님', 'ลูกค้า', 'Customer'],
+    rv_sum_total: ['합계 {n}건', 'รวม {n} รายการ', 'Total {n} items'],
+    rv_day_n: ['{n}일', '{n} วัน', '{n} days'],
+    rv_wk_now: ['이번 주', 'สัปดาห์นี้', 'This week'],
+    rv_week_n: ['{n}주차', 'สัปดาห์ {n}', 'Week {n}'],
+    rv_month_sales_fmt: ['{m} 매출', 'ยอดขาย {m}', '{m} sales'],
+    rv_fee_title: ['💰 수수료 계산기', '💰 เครื่องคิดค่าคอม', '💰 Fee calculator'],
+    rv_fee_tag: ['수수료율 직접 입력', 'กรอกค่าคอมเอง', 'Enter rates manually'],
+    rv_fee_week_fmt: ['주급 기준 · {wk} / 월급 기준 · {m} 전체',
+      'ค่าจ้างรายสัปดาห์ · {wk} / ค่าจ้างรายเดือน · {m} ทั้งเดือน',
+      'Weekly · {wk} / Monthly · {m} all'],
+    rv_wk_name_fmt: ['{m} {n}주차 ({r})', 'สัปดาห์ที่ {n} เดือน {m} ({r})', 'Week {n} of {m} ({r})'],
+    rv_fee_lb: ['수수료', 'ค่าคอม', 'Fee'],
+    rv_pay_w: ['주급', 'รายสัปดาห์', 'Weekly'],
+    rv_pay_m: ['월급', 'รายเดือน', 'Monthly'],
+    rv_sum_w: ['주급 합계', 'รวมรายสัปดาห์', 'Weekly total'],
+    rv_sum_m: ['월급 합계', 'รวมรายเดือน', 'Monthly total'],
+    rv_rate_aria: ['{name} 수수료 %', 'ค่าคอม {name} %', '{name} fee %'],
+    rv_old_fold: ['⚙️ 셀러 설정 · 기간 검색 · 판매 목록', '⚙️ ตั้งค่าผู้ขาย · ค้นหาช่วงวัน · รายการขาย', '⚙️ Seller settings · date search · sales list'],
+    rv_seller_mgmt: ['👥 셀러 관리', '👥 จัดการผู้ขาย', '👥 Manage sellers'],
+    rv_seller_add: ['＋ 셀러 등록', '＋ เพิ่มผู้ขาย', '＋ Add seller'],
+    rv_seller_del: ['🗑 셀러 삭제', '🗑 ลบผู้ขาย', '🗑 Delete seller'],
+    rv_seller_add_ph: ['새 셀러 이름', 'ชื่อผู้ขายใหม่', 'New seller name'],
+    rv_seller_ok: ['등록', 'เพิ่ม', 'Add'],
+    rv_cancel: ['취소', 'ยกเลิก', 'Cancel'],
+    rv_seller_need_name: ['셀러 이름을 넣어 주세요', 'กรุณากรอกชื่อผู้ขาย', 'Enter a seller name'],
+    rv_seller_dup: ['이미 있는 셀러 이름이에요', 'มีชื่อผู้ขายนี้อยู่แล้ว', 'That seller name already exists'],
+    rv_seller_added: ['{name} 셀러를 등록했어요', 'เพิ่มผู้ขาย {name} แล้ว', 'Seller {name} added'],
+    rv_seller_deleted: ['{name} 셀러를 삭제했어요 · 아래에서 복구할 수 있어요', 'ลบผู้ขาย {name} แล้ว · กู้คืนได้ด้านล่าง', 'Seller {name} deleted · restore below'],
+    rv_seller_restored: ['{name} 셀러를 복구했어요', 'กู้คืนผู้ขาย {name} แล้ว', 'Seller {name} restored'],
+    rv_seller_del_q: ['{name} 셀러를 삭제할까요?', 'ลบผู้ขาย {name} ใช่ไหม', 'Delete seller {name}?'],
+    rv_seller_del_note: ['지난 매출 기록은 그대로 남고, 셀러 목록과 계산기에서만 빠져요. 나중에 복구할 수 있어요.',
+      'ยอดขายเดิมยังอยู่ครบ · แค่หายจากรายชื่อผู้ขายและเครื่องคิดค่าคอม กู้คืนได้ภายหลัง',
+      'Past sales stay · removed from the seller list and calculator only. You can restore later.'],
+    rv_seller_del_ok: ['삭제', 'ลบ', 'Delete'],
+    rv_seller_restore_b: ['↩️ 복구', '↩️ กู้คืน', '↩️ Restore'],
+    rv_seller_deleted_list: ['삭제한 셀러', 'ผู้ขายที่ลบแล้ว', 'Deleted sellers'],
+    rv_seller_base: ['기본', 'หลัก', 'Default'],
+    rv_deleted_tag: ['(삭제됨)', '(ลบแล้ว)', '(deleted)'],
+
+    /* 기존 ds2.js 가 쓰는데 사전에 빠져 있던 키 (지난 날짜 보기 중 새 판매 등록 안내) */
+    dl_arch_note: ['지난 날짜 기록을 보는 중이에요 — 새 판매는 오늘 날짜에 넣어 주세요',
+      'กำลังดูข้อมูลวันเก่า · การขายใหม่จะบันทึกเป็นวันนี้',
+      'Viewing a past day — new sales go to today']
   };
   var LANGS = ['ko', 'th', 'en'];
   Object.keys(T2).forEach(function (k) {
@@ -637,6 +713,74 @@
       rs.style.padding = '0';
     }
 
+    /* ── 📈 매출·셀러 (사장님 3번 탭) — 시안 work/_dream_sales_preview 그대로 ──
+       · 오늘 매출(sticky) · 셀러 선택기 · 큰 달력 · 선택 날짜/기간 상세 ·
+         주별(월~일)·월 매출 · 수수료 계산기(수수료율 직접 입력) · 셀러 등록/삭제/복구
+       · 기존 #mgrCard(타일·기간 검색·셀러 이름/정산율·판매 목록)는 접힌 ⚙️ 안에 그대로 둔다 */
+    var secRev = byId('secRev');
+    if (secRev) {
+      var rvRoot = el('div', 'rv');
+      rvRoot.id = 'rvRoot';
+      rvRoot.innerHTML =
+        '<section class="rv-card rv-today" id="rvToday">' +
+          '<div class="rv-today-top">' +
+            '<div class="rv-today-lb"><span id="rvTodayLb"></span> <span class="rv-dt" id="rvTodayDate"></span></div>' +
+            '<button type="button" class="rv-pick" id="rvPickBtn" aria-haspopup="listbox" aria-expanded="false">' +
+              '<span id="rvPickName"></span><span class="rv-ar">▼</span>' +
+            '</button>' +
+          '</div>' +
+          '<div class="rv-today-amt" id="rvTodayAmt"></div>' +
+          '<div class="rv-today-sub" id="rvTodaySub"></div>' +
+          '<div class="rv-pick-menu" id="rvPickMenu" role="listbox" hidden></div>' +
+        '</section>' +
+        '<section class="rv-card rv-cal-card" id="rvCalCard">' +
+          '<div class="rv-cal-head">' +
+            '<button type="button" class="rv-nav" id="rvPrevM">◀</button>' +
+            '<div class="rv-cal-title" id="rvCalTitle"></div>' +
+            '<button type="button" class="rv-nav" id="rvNextM">▶</button>' +
+          '</div>' +
+          '<div class="rv-cal-wd" id="rvWdRow"></div>' +
+          '<div class="rv-cal-grid" id="rvCalGrid"></div>' +
+          '<div class="rv-cal-hint" id="rvCalHint"></div>' +
+        '</section>' +
+        '<section class="rv-card rv-detail" id="rvDetailCard"></section>' +
+        '<section class="rv-card rv-wk-card" id="rvWkCard">' +
+          '<div class="rv-wk-top"><span class="rv-wk-ttl" id="rvWkTtl"></span><span class="rv-wk-tag" id="rvWkTag"></span></div>' +
+          '<div class="rv-wk-total" id="rvWkTotal"></div>' +
+          '<div class="rv-wk-list" id="rvWkList"></div>' +
+        '</section>' +
+        '<section class="rv-card rv-fee-card" id="rvFeeCard">' +
+          '<div class="rv-fee-head"><span class="rv-fee-ttl" id="rvFeeTtl"></span><span class="rv-fee-tag" id="rvFeeTag"></span></div>' +
+          '<div class="rv-fee-week" id="rvFeeWeek"></div>' +
+          '<div id="rvFeeList"></div>' +
+          '<div class="rv-fee-sum" id="rvFeeSum"></div>' +
+          '<div class="rv-sm" id="rvSm">' +
+            '<div class="rv-sm-head" id="rvSmTtl"></div>' +
+            '<div class="rv-sm-btns">' +
+              '<button type="button" class="rv-sm-btn rv-sm-add" id="rvAddSellerBtn"></button>' +
+              '<button type="button" class="rv-sm-btn rv-sm-del" id="rvDelSellerBtn"></button>' +
+            '</div>' +
+            '<div class="rv-sm-box" id="rvAddBox" hidden>' +
+              '<input id="rvAddName" type="text" maxlength="20" autocomplete="off" />' +
+              '<div class="rv-sm-acts">' +
+                '<button type="button" id="rvAddCancel"></button>' +
+                '<button type="button" id="rvAddOk" class="ok"></button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="rv-sm-box" id="rvDelBox" hidden></div>' +
+            '<div class="rv-sm-rest" id="rvRestoreBox" hidden></div>' +
+          '</div>' +
+        '</section>' +
+        '<details class="v2fold rv-old" id="rvOld">' +
+          '<summary id="rvOldSum"></summary>' +
+          '<div class="v2fold-body" id="rvOldBody"></div>' +
+        '</details>';
+      secRev.insertBefore(rvRoot, secRev.firstChild);
+      var rvOldBody = byId('rvOldBody');
+      var mgrCard = byId('mgrCard');
+      if (mgrCard && rvOldBody) rvOldBody.appendChild(mgrCard);
+    }
+
     /* ── 하단 고정 바 ── */    var bar = el('div', 'v2barfix');
     bar.id = 'v2BarFix';
     var bPrint = el('button', 'v2btn ghost', '');
@@ -762,6 +906,9 @@
     if (b) b.addEventListener('click', closeKr);
     b = byId('v2KrBox');
     if (b) b.addEventListener('click', function (e) { if (e.target === b) closeKr(); });
+
+    /* 📈 매출·셀러 (사장님 3번 탭) */
+    wireRev();
   }
 
   function saveOwnerPin() {
@@ -1750,6 +1897,741 @@
     groupPack(key);
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     📈 매출·셀러 — 사장님 3번 탭 (확정 시안 work/_dream_sales_preview)
+     · 저장값은 읽기만: sb_sale_* · sb_daylog_* (revAllSales 로 합산)
+     · 수수료율은 별도 키 sb_fee_s<번호> — 기존 s1Rate(정산율) 와 안 충돌,
+       lsSet → Firestore kv 동기화 구조 그대로 탄다
+     · 셀러 삭제는 sb_sellers 에 sNDel 표시만 남기고 이름·정산율은 보존
+       (지난 매출 이름 유지 + 복구 가능). 삭제해도 지난 매출은 안 지워진다.
+     ══════════════════════════════════════════════════════════════════ */
+  var RV_FEE = 'sb_fee_';
+  var RV = {
+    seller: 'all',        /* 기본 = 전체 매출 (작업 규칙: 총매출 기본) */
+    month: '',
+    selStart: null,
+    selEnd: null,
+    week: null,
+    menuOpen: false,
+    addOpen: false,
+    delOpen: false,
+    delConfirm: '',
+    feeSig: '',
+    today: '',
+    sellers: [],
+    byDate: {}
+  };
+
+  function rvPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function rvEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function rvTpl(tpl, map) {
+    var out = String(tpl == null ? '' : tpl);
+    Object.keys(map || {}).forEach(function (k) { out = out.split('{' + k + '}').join(String(map[k])); });
+    return out;
+  }
+  function rvParts(ds) { var p = String(ds || '').split('-').map(Number); return { y: p[0], m: p[1], d: p[2] }; }
+  function rvWd(ds) {
+    var p = rvParts(ds);
+    var t0 = new Date(Date.UTC(p.y, p.m - 1, p.d));
+    return (t0.getUTCDay() + 6) % 7;       /* 0=월 … 6=일 */
+  }
+  function rvWdNames() { return t('rv_wd').split(','); }
+  function rvMonthNames() { return t('rv_months').split(','); }
+  function rvMonthLabel(ym) {
+    var p = String(ym || '').split('-').map(Number);
+    return rvMonthNames()[p[1] - 1] || String(p[1] || '');
+  }
+  function rvYearMonthLabel(ym) {
+    var p = String(ym || '').split('-').map(Number);
+    return rvTpl(t('rv_ym_fmt'), { y: p[0], m: rvMonthLabel(ym) });
+  }
+  function rvMdLabel(ds) {
+    var p = rvParts(ds);
+    return rvTpl(t('rv_md_fmt'), { m: rvMonthLabel(String(ds).slice(0, 7)), d: p.d });
+  }
+  function rvMD(ds) { var p = rvParts(ds); return p.m + '/' + p.d; }
+  function rvRangeLabel(lo, hi) {
+    var a = rvParts(lo), b = rvParts(hi);
+    if (String(lo).slice(0, 7) === String(hi).slice(0, 7)) {
+      return rvTpl(t('rv_range_same'), { m: rvMonthLabel(lo), d1: a.d, d2: b.d });
+    }
+    return rvTpl(t('rv_range_diff'), { m1: rvMonthLabel(lo), d1: a.d, m2: rvMonthLabel(hi), d2: b.d });
+  }
+  function rvNextDate(ds) {
+    var p = rvParts(ds);
+    var t0 = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+    return t0.getUTCFullYear() + '-' + rvPad2(t0.getUTCMonth() + 1) + '-' + rvPad2(t0.getUTCDate());
+  }
+  function rvAddMonth(ym, delta) {
+    var p = String(ym).split('-').map(Number);
+    var t0 = new Date(Date.UTC(p[0], p[1] - 1 + delta, 1));
+    return t0.getUTCFullYear() + '-' + rvPad2(t0.getUTCMonth() + 1);
+  }
+  /* 달력 칸의 짧은 금액 — 42.7만 (ko) / 427K · 1.2M (th·en) */
+  function rvShortAmt(n) {
+    var v = Number(n || 0);
+    if (!v) return '';
+    if (LANG === 'ko') {
+      if (v >= 100000000) return (Math.round(v / 1000000) / 100) + t('rv_short_eok');
+      return (Math.round(v / 1000) / 10) + t('rv_short_man');
+    }
+    if (v >= 1000000) return (Math.round(v / 100000) / 10) + t('rv_short_eok');
+    return (Math.round(v / 100) / 10) + t('rv_short_man');
+  }
+  function rvSellerNameRaw(id) {
+    var s = getSellers();
+    return s[id + 'Name'] || id;
+  }
+  function rvShortName(name) {
+    var n = String(name == null ? '' : name).trim();
+    var k = SELLER_KR[n.toLowerCase()];
+    return (LANG === 'ko' && k) ? k : n;
+  }
+  function rvFirst(name) {
+    var a = Array.from(String(name == null ? '' : name).trim());
+    return a.length ? a[0] : '?';
+  }
+
+  /* ── 데이터: 마감 기록 + 지금 판매표 (revAllSales) ── */
+  function rvBuildIndex() {
+    try { revCache = null; } catch (e) {}   /* index.html 3번 탭 캐시를 비우고 새로 읽는다 */
+    var all = [];
+    try { all = revAllSales() || []; } catch (e) { all = []; }
+    var byDate = {};
+    all.forEach(function (x) {
+      var d = String((x && x.date) || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      (byDate[d] = byDate[d] || []).push(x);
+    });
+    RV.byDate = byDate;
+  }
+  function rvSellerOf(x) { return (x && x.seller) || 's1'; }
+  function rvRecs(ds, sid) {
+    var list = RV.byDate[ds] || [];
+    if (sid === 'all') return list.slice();
+    return list.filter(function (x) { return rvSellerOf(x) === sid; });
+  }
+  function rvSum(recs) {
+    var s = 0;
+    (recs || []).forEach(function (x) { s += Number((x && x.amount) || 0); });
+    return s;
+  }
+  function rvAmt(ds, sid) { return rvSum(rvRecs(ds, sid)); }
+  function rvCustKey(x) {
+    var fb = String((x && x.fb) || '').trim();
+    if (fb && fb !== '-') return 'fb:' + fb.toLowerCase();
+    var tt = String((x && x.tt) || '').trim();
+    return 'tt:' + tt.toLowerCase();
+  }
+  /* 손님 수 — 전체는 셀러별로 따로 센다 (시안 규칙) */
+  function rvCustCount(recs, bySeller) {
+    if (!bySeller) {
+      var m = {};
+      (recs || []).forEach(function (x) { m[rvCustKey(x)] = 1; });
+      return Object.keys(m).length;
+    }
+    var per = {};
+    (recs || []).forEach(function (x) {
+      var sid = rvSellerOf(x);
+      (per[sid] = per[sid] || {})[rvCustKey(x)] = 1;
+    });
+    var n = 0;
+    Object.keys(per).forEach(function (sid) { n += Object.keys(per[sid]).length; });
+    return n;
+  }
+  function rvCustRange(lo, hi, sid) {
+    var cur = lo, guard = 0, m = {};
+    while (cur <= hi && guard++ < 62) {
+      rvRecs(cur, sid).forEach(function (x) {
+        var k = (sid === 'all' ? rvSellerOf(x) + '|' : '') + rvCustKey(x);
+        m[k] = 1;
+      });
+      cur = rvNextDate(cur);
+    }
+    return Object.keys(m).length;
+  }
+  function rvSortRows(recs) {
+    return (recs || []).slice().sort(function (a, b) {
+      var na = String((a && a.no) == null ? '' : a.no).trim();
+      var nb = String((b && b.no) == null ? '' : b.no).trim();
+      var aNum = /^\d+(\.\d+)?$/.test(na), bNum = /^\d+(\.\d+)?$/.test(nb);
+      if (aNum && bNum) return Number(na) - Number(nb);
+      if (aNum !== bNum) return aNum ? -1 : 1;
+      return 0;
+    });
+  }
+  function rvCustName(x) {
+    var fb = String((x && x.fb) || '').trim();
+    if (fb && fb !== '-') return fb;
+    var tt = String((x && x.tt) || '').trim();
+    return (tt && tt !== '-') ? tt : '-';
+  }
+
+  /* ── 주(월~일) — 그 달에 속한 날만 ── */
+  function rvWeeksOf(ym) {
+    var p = String(ym).split('-').map(Number);
+    var first = new Date(Date.UTC(p[0], p[1] - 1, 1));
+    var firstIdx = (first.getUTCDay() + 6) % 7;
+    var dim = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+    var cells = [];
+    var i, d;
+    for (i = 0; i < firstIdx; i++) cells.push(null);
+    for (d = 1; d <= dim; d++) cells.push(ym + '-' + rvPad2(d));
+    while (cells.length % 7) cells.push(null);
+    var weeks = [];
+    for (i = 0; i < cells.length; i += 7) {
+      var row = cells.slice(i, i + 7);
+      var real = row.filter(Boolean);
+      weeks.push({ cells: row, from: real[0], to: real[real.length - 1] });
+    }
+    return weeks;
+  }
+  function rvWeekSum(ym, wkIdx, sid) {
+    var w = rvWeeksOf(ym)[wkIdx];
+    if (!w) return 0;
+    var s = 0;
+    w.cells.forEach(function (ds) { if (ds) s += rvAmt(ds, sid); });
+    return s;
+  }
+  function rvMonthSum(ym, sid) {
+    var s = 0;
+    Object.keys(RV.byDate).forEach(function (ds) {
+      if (ds.slice(0, 7) === ym) s += rvAmt(ds, sid);
+    });
+    return s;
+  }
+  function rvDefaultWeek() {
+    var ws = rvWeeksOf(RV.month);
+    for (var i = 0; i < ws.length; i++) if (ws[i].cells.indexOf(RV.today) >= 0) return i;
+    return 0;
+  }
+  function rvRangeShort(w) {
+    return rvMD(w.from) + (w.from !== w.to ? '~' + rvMD(w.to) : '');
+  }
+
+  /* ── 수수료율 — 별도 키 sb_fee_s<번호> · 기존 s1Rate(정산율) 와 안 충돌 ── */
+  function rvRateGet(sid) {
+    var raw = '';
+    try { raw = localStorage.getItem(RV_FEE + sid) || ''; } catch (e) {}
+    var v = Number(raw);
+    if (!isFinite(v)) v = 0;
+    return Math.max(0, Math.min(100, v));
+  }
+  function rvRateSet(sid, v) {
+    try { lsSet(RV_FEE + sid, String(v)); } catch (e) {}
+  }
+
+  /* ── 그리기 ── */
+  function rvPaint() {
+    var root = byId('rvRoot');
+    if (!root || ROLE !== 'owner') return;
+    RV.today = todayStr();
+    rvBuildIndex();
+    RV.sellers = getSellerList(getSellers());
+    if (!/^\d{4}-\d{2}$/.test(RV.month)) { RV.month = RV.today.slice(0, 7); RV.week = null; }
+    if (RV.seller !== 'all' && !RV.sellers.some(function (s) { return s.id === RV.seller; })) RV.seller = 'all';
+    var ws = rvWeeksOf(RV.month);
+    if (RV.week == null || !(RV.week >= 0) || RV.week >= ws.length) RV.week = rvDefaultWeek();
+    rvPaintToday();
+    rvPaintCal();
+    rvPaintDetail();
+    rvPaintWeek();
+    rvPaintFee();
+    rvPaintSm();
+  }
+
+  function rvPaintToday() {
+    var lb = byId('rvTodayLb'); if (lb) lb.textContent = t('rv_today_lb');
+    var dt = byId('rvTodayDate');
+    if (dt) dt.textContent = rvMD(RV.today) + ' (' + rvWdNames()[rvWd(RV.today)] + ')';
+    var btn = byId('rvPickBtn'), nm = byId('rvPickName');
+    var sel = RV.seller;
+    if (nm) nm.textContent = sel === 'all' ? t('rv_all_sales') : rvShortName(rvSellerNameRaw(sel));
+    if (btn) {
+      btn.classList.toggle('all', sel === 'all');
+      btn.setAttribute('aria-expanded', RV.menuOpen ? 'true' : 'false');
+      btn.setAttribute('aria-label', t('rv_sel_seller_aria'));
+    }
+    var recs = rvRecs(RV.today, sel);
+    var amt = rvSum(recs);
+    var ta = byId('rvTodayAmt');
+    if (ta) ta.innerHTML = rvEsc(num(amt)) + '<small>' + rvEsc(t('won')) + '</small>';
+    var ts = byId('rvTodaySub');
+    if (ts) ts.innerHTML = rvTpl(t(sel === 'all' ? 'rv_sub_all' : 'rv_sub_one'), { n: recs.length, m: rvCustCount(recs, sel === 'all') });
+
+    var menu = byId('rvPickMenu');
+    if (menu) {
+      menu.hidden = !RV.menuOpen;
+      if (RV.menuOpen) {
+        var html = '<button type="button" class="rv-pick-item all' + (sel === 'all' ? ' on' : '') + '" role="option" data-sid="all">' +
+          '<span class="rv-who"><span class="rv-av">' + rvEsc(rvFirst(t('rv_all'))) + '</span>' + rvEsc(t('rv_all_sales')) + '</span><span class="rv-ck">✓</span></button>';
+        RV.sellers.forEach(function (s) {
+          var nmS = rvShortName(s.name);
+          html += '<button type="button" class="rv-pick-item' + (sel === s.id ? ' on' : '') + '" role="option" data-sid="' + rvEsc(s.id) + '">' +
+            '<span class="rv-who"><span class="rv-av">' + rvEsc(rvFirst(nmS)) + '</span>' + rvEsc(nmS) + '</span><span class="rv-ck">✓</span></button>';
+        });
+        menu.innerHTML = html;
+      }
+    }
+  }
+
+  function rvPaintCal() {
+    var ti = byId('rvCalTitle'); if (ti) ti.textContent = rvYearMonthLabel(RV.month);
+    var pm = byId('rvPrevM'); if (pm) pm.setAttribute('aria-label', t('rv_prev_m'));
+    var nm = byId('rvNextM'); if (nm) nm.setAttribute('aria-label', t('rv_next_m'));
+    var wd = rvWdNames();
+    var wdRow = byId('rvWdRow');
+    if (wdRow) {
+      wdRow.innerHTML = wd.map(function (w, i) {
+        var cls = i === 5 ? 'sat' : (i === 6 ? 'sun' : '');
+        return '<span' + (cls ? ' class="' + cls + '"' : '') + '>' + rvEsc(w) + '</span>';
+      }).join('');
+    }
+    var hint = byId('rvCalHint'); if (hint) hint.textContent = t('rv_cal_hint');
+    var lo = RV.selStart, hi = RV.selEnd || RV.selStart;
+    if (lo && hi && hi < lo) { var tmp = lo; lo = hi; hi = tmp; }
+    var ws = rvWeeksOf(RV.month);
+    var today = RV.today;
+    var html = '';
+    ws.forEach(function (w) {
+      w.cells.forEach(function (ds) {
+        if (!ds) { html += '<div class="rv-cell blank" aria-hidden="true"></div>'; return; }
+        var k = rvWd(ds);
+        var cls = 'rv-cell';
+        if (k === 5) cls += ' sat';
+        if (k === 6) cls += ' sun';
+        if (ds === today) cls += ' today';
+        if (lo && ds >= lo && ds <= hi) cls += ' inrange';
+        if (lo && (ds === lo || ds === hi)) cls += ' sel';
+        var a = rvAmt(ds, RV.seller);
+        html += '<button type="button" class="' + cls + '" data-date="' + ds + '">' +
+          '<span class="rv-dn">' + rvParts(ds).d + '</span>' +
+          '<span class="rv-da">' + (a ? rvEsc(rvShortAmt(a)) : '') + '</span>' +
+          '</button>';
+      });
+    });
+    var grid = byId('rvCalGrid'); if (grid) grid.innerHTML = html;
+  }
+
+  function rvSellerRow(label, amt, n, total, gone) {
+    var pct = total ? Math.round(amt / total * 100) : 0;
+    return '<div class="rv-sl-row">' +
+      '<div class="rv-sl-av">' + rvEsc(rvFirst(label)) + '</div>' +
+      '<div class="rv-sl-n"><div class="rv-sl-nm">' + rvEsc(label) + (gone ? ' <i>' + rvEsc(t('rv_deleted_tag')) + '</i>' : '') + '</div>' +
+        '<div class="rv-sl-bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="rv-sl-am">' + rvEsc(num(amt) + t('won')) + '<span>' + pct + '% · ' + n + rvEsc(t('unit_row')) + '</span></div>' +
+      '</div>';
+  }
+
+  function rvPaintDetail() {
+    var box = byId('rvDetailCard');
+    if (!box) return;
+    if (!RV.selStart) {
+      box.innerHTML = '<div class="rv-d-empty">' + rvEsc(t('rv_no_date')) + '</div>';
+      return;
+    }
+    var lo = RV.selStart, hi = RV.selEnd || RV.selStart;
+    if (hi < lo) { var tmp = lo; lo = hi; hi = tmp; }
+    var isRange = lo !== hi;
+    var isAll = RV.seller === 'all';
+    var sid = RV.seller;
+    var wd = rvWdNames();
+    var tag = isAll
+      ? '<span class="rv-d-tag all">' + rvEsc(t('rv_all')) + '</span>'
+      : '<span class="rv-d-tag">' + rvEsc(rvShortName(rvSellerNameRaw(sid))) + '</span>';
+    var clear = isRange ? '<button type="button" class="rv-d-clear" id="rvClearRange">✕ ' + rvEsc(t('rv_range_clear')) + '</button>' : '';
+    var html = '';
+
+    if (!isRange) {
+      var recs = rvRecs(lo, sid);
+      var amt = rvSum(recs);
+      html += '<div class="rv-d-head"><span class="rv-d-date">' + rvEsc(rvMdLabel(lo)) + ' (' + rvEsc(wd[rvWd(lo)]) + ')</span>' + tag + clear + '</div>';
+      html += '<div class="rv-d-amt">' + rvEsc(num(amt)) + '<small>' + rvEsc(t('won')) + '</small></div>';
+      if (isAll) {
+        html += '<div class="rv-d-sub">' + rvTpl(t('rv_sub_all'), { n: recs.length, m: rvCustCount(recs, true) }) + '</div>';
+        /* 셀러별 내역 — 판매 많은 순 (지난 매출이 남은 삭제 셀러도 빠짐없이 보여 합계와 맞춘다) */
+        var rows = [];
+        var seen = {};
+        RV.sellers.forEach(function (s) {
+          var row = { id: s.id, name: rvShortName(s.name), amt: 0, n: 0, gone: false };
+          rows.push(row); seen[s.id] = row;
+        });
+        recs.forEach(function (x) {
+          var id = rvSellerOf(x);
+          if (!seen[id]) {
+            seen[id] = { id: id, name: rvShortName(rvSellerNameRaw(id)), amt: 0, n: 0, gone: true };
+            rows.push(seen[id]);
+          }
+          seen[id].amt += Number(x.amount || 0);
+          seen[id].n += 1;
+        });
+        rows.sort(function (a, b) { return b.amt - a.amt; });
+        html += '<div class="rv-sl-rows">';
+        rows.forEach(function (r) { html += rvSellerRow(r.name, r.amt, r.n, amt, r.gone); });
+        html += '</div>';
+      } else {
+        html += '<div class="rv-d-sub">' + rvTpl(t('rv_sub_one'), { n: recs.length, m: rvCustCount(recs, false) }) + '</div>';
+        if (!recs.length) {
+          html += '<div class="rv-d-empty">' + rvEsc(t('rv_no_sales_day')) + '</div>';
+        } else {
+          var list = rvSortRows(recs);
+          html += '<div class="rv-d-tcap">' + rvEsc(t('rv_tbl_title')) + '<span>' + recs.length + rvEsc(t('unit_row')) + '</span></div>';
+          html += '<table class="rv-d-tbl"><colgroup><col style="width:34px"><col><col style="width:100px"></colgroup>' +
+            '<thead><tr><th>' + rvEsc(t('rv_h_no')) + '</th><th>' + rvEsc(t('rv_h_cust')) + '</th><th class="r">' + rvEsc(t('h_amt')) + '</th></tr></thead><tbody>';
+          list.forEach(function (x) {
+            html += '<tr>' +
+              '<td class="rv-no">' + rvEsc((x && x.no) || '-') + '</td>' +
+              '<td class="rv-nm">' + rvEsc(rvCustName(x)) + '</td>' +
+              '<td class="r rv-amt">' + rvEsc(num((x && x.amount) || 0)) + '</td>' +
+              '</tr>';
+          });
+          html += '</tbody><tfoot><tr><td colspan="2">' + rvEsc(t('rv_sum_total').replace('{n}', String(recs.length))) + '</td>' +
+            '<td class="r rv-amt">' + rvEsc(num(amt)) + '</td></tr></tfoot></table>';
+        }
+      }
+    } else {
+      var total = 0, allRows = [], dayN = 0, daysHtml = '';
+      var cur = lo, guard = 0;
+      while (cur <= hi && guard++ < 62) {
+        var rr = rvRecs(cur, sid);
+        var a2 = rvSum(rr);
+        total += a2;
+        allRows = allRows.concat(rr);
+        dayN++;
+        daysHtml += '<div class="rv-rng-row">' +
+          '<span class="rv-rd">' + rvMD(cur) + ' (' + rvEsc(wd[rvWd(cur)]) + ')</span>' +
+          '<span class="rv-rc">' + rr.length + rvEsc(t('unit_row')) + '</span>' +
+          '<span class="rv-ra">' + rvEsc(num(a2) + t('won')) + '</span></div>';
+        cur = rvNextDate(cur);
+      }
+      html += '<div class="rv-d-head"><span class="rv-d-date">' + rvEsc(rvRangeLabel(lo, hi)) + '</span>' + tag + clear + '</div>';
+      html += '<div class="rv-d-amt">' + rvEsc(num(total)) + '<small>' + rvEsc(t('won')) + '</small></div>';
+      html += '<div class="rv-d-sub">' + rvTpl(t('rv_sub_range'), { d: dayN, n: allRows.length, m: rvCustRange(lo, hi, sid) }) + '</div>';
+      html += '<div class="rv-d-tcap">' + rvEsc(t('rv_tbl_range')) + '<span>' + rvEsc(t('rv_day_n').replace('{n}', String(dayN))) + '</span></div>';
+      html += '<div class="rv-rng-rows">' + daysHtml +
+        '<div class="rv-rng-row total"><span class="rv-rd">' + rvEsc(t('h_sum_row')) + '</span>' +
+        '<span class="rv-rc">' + allRows.length + rvEsc(t('unit_row')) + '</span>' +
+        '<span class="rv-ra">' + rvEsc(num(total) + t('won')) + '</span></div></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function rvPaintWeek() {
+    var tt = byId('rvWkTtl');
+    if (tt) tt.textContent = rvTpl(t('rv_month_sales_fmt'), { m: rvMonthLabel(RV.month) });
+    var tg = byId('rvWkTag');
+    if (tg) {
+      tg.textContent = RV.seller === 'all' ? t('rv_all') : rvShortName(rvSellerNameRaw(RV.seller));
+      tg.className = 'rv-wk-tag' + (RV.seller === 'all' ? ' all' : '');
+    }
+    var total = rvMonthSum(RV.month, RV.seller);
+    var wt = byId('rvWkTotal');
+    if (wt) wt.innerHTML = rvEsc(num(total)) + '<small>' + rvEsc(t('won')) + '</small>';
+    var ws = rvWeeksOf(RV.month);
+    var html = '';
+    ws.forEach(function (w, i) {
+      var v = rvWeekSum(RV.month, i, RV.seller);
+      var isNow = w.cells.indexOf(RV.today) >= 0;
+      var cls = 'rv-wk-row' + (i === RV.week ? ' on' : '') + (v ? '' : ' zero');
+      html += '<button type="button" class="' + cls + '" data-wk="' + i + '">' +
+        '<span class="rv-wk-n">' + rvEsc(t('rv_week_n').replace('{n}', String(i + 1))) + '</span>' +
+        '<span class="rv-wk-r">' + rvEsc(rvRangeShort(w)) + '</span>' +
+        (isNow ? '<span class="rv-wk-now">' + rvEsc(t('rv_wk_now')) + '</span>' : '') +
+        '<span class="rv-wk-a">' + (v ? rvEsc(num(v)) : '—') + '</span>' +
+        '</button>';
+    });
+    var wl = byId('rvWkList'); if (wl) wl.innerHTML = html;
+  }
+
+  function rvFeeSig() {
+    return (RV.sellers || []).map(function (s) { return s.id + ':' + s.name; }).join(',') + '|' + RV.month + '|' + RV.week;
+  }
+  function rvPaintFee() {
+    var tt = byId('rvFeeTtl'); if (tt) tt.textContent = t('rv_fee_title');
+    var tg = byId('rvFeeTag'); if (tg) tg.textContent = t('rv_fee_tag');
+    var ws = rvWeeksOf(RV.month);
+    var wk = ws[RV.week] || ws[0];
+    var wkName = rvTpl(t('rv_wk_name_fmt'), { m: rvMonthLabel(RV.month), n: RV.week + 1, r: rvRangeShort(wk) });
+    var fw = byId('rvFeeWeek');
+    if (fw) fw.textContent = rvTpl(t('rv_fee_week_fmt'), { wk: wkName, m: rvMonthLabel(RV.month) });
+    var sig = rvFeeSig();
+    if (RV.feeSig !== sig) {
+      RV.feeSig = sig;
+      var html = '';
+      (RV.sellers || []).forEach(function (s) {
+        var nm = rvShortName(s.name);
+        html += '<div class="rv-fee-item" data-sid="' + rvEsc(s.id) + '">' +
+          '<div class="rv-fi-top">' +
+            '<span class="rv-fi-name">' + rvEsc(nm) + '</span>' +
+            '<span class="rv-fi-rate">' + rvEsc(t('rv_fee_lb')) + ' <input type="number" inputmode="numeric" min="0" max="100" step="1" data-rate="' + rvEsc(s.id) + '" aria-label="' + rvEsc(t('rv_rate_aria').replace('{name}', nm)) + '" value="' + rvRateGet(s.id) + '" />%</span>' +
+          '</div>' +
+          '<div class="rv-fi-line"><span class="rv-fl-lb">' + rvEsc(t('rv_pay_w')) + '</span><span class="rv-fl-ex" data-k="we"></span><b class="rv-fl-am" data-k="wa"></b></div>' +
+          '<div class="rv-fi-line"><span class="rv-fl-lb">' + rvEsc(t('rv_pay_m')) + '</span><span class="rv-fl-ex" data-k="me"></span><b class="rv-fl-am" data-k="ma"></b></div>' +
+          '</div>';
+      });
+      var fl = byId('rvFeeList'); if (fl) fl.innerHTML = html;
+    }
+    rvPaintFeeMath(true);
+  }
+  function rvPaintFeeMath(fromPaint) {
+    var sumW = 0, sumM = 0;
+    var items = document.querySelectorAll('#rvFeeList .rv-fee-item');
+    Array.prototype.forEach.call(items, function (item) {
+      var sid = item.getAttribute('data-sid');
+      var inp = item.querySelector('input[data-rate]');
+      var stored = rvRateGet(sid);
+      var focused = inp && document.activeElement === inp;
+      var rate = stored;
+      if (inp) {
+        if (!focused && (fromPaint || Number(inp.value) !== stored || inp.value === '')) inp.value = String(stored);
+        if (focused) rate = Math.max(0, Math.min(100, Number(inp.value) || 0));
+      }
+      var wAmt = rvWeekSum(RV.month, RV.week, sid);
+      var mAmt = rvMonthSum(RV.month, sid);
+      var wPay = Math.round(wAmt * rate / 100);
+      var mPay = Math.round(mAmt * rate / 100);
+      sumW += wPay; sumM += mPay;
+      var e1 = item.querySelector('[data-k="we"]'); if (e1) e1.textContent = num(wAmt) + ' × ' + rate + '%';
+      var a1 = item.querySelector('[data-k="wa"]'); if (a1) a1.textContent = num(wPay) + t('won');
+      var e2 = item.querySelector('[data-k="me"]'); if (e2) e2.textContent = num(mAmt) + ' × ' + rate + '%';
+      var a2 = item.querySelector('[data-k="ma"]'); if (a2) a2.textContent = num(mPay) + t('won');
+    });
+    var fs = byId('rvFeeSum');
+    if (fs) fs.innerHTML = '<span>' + rvEsc(t('rv_sum_w')) + '</span><b>' + rvEsc(num(sumW) + t('won')) + '</b>' +
+      '<span class="mid">' + rvEsc(t('rv_sum_m')) + '</span><b>' + rvEsc(num(sumM) + t('won')) + '</b>';
+  }
+
+  /* ── 셀러 등록 · 삭제(확인) · 복구 — sb_sellers 구조(sNName·sNRate·sNDel) 그대로 ── */
+  function rvDeletedSellers() {
+    var s = getSellers();
+    var out = [];
+    Object.keys(s).forEach(function (k) {
+      var m = /^s(\d+)Del$/.exec(k);
+      if (!m || !s[k]) return;
+      var id = 's' + m[1];
+      out.push({ id: id, name: s[id + 'Name'] || id });
+    });
+    out.sort(function (a, b) { return Number(a.id.slice(1)) - Number(b.id.slice(1)); });
+    return out;
+  }
+  function rvPaintSm() {
+    var os = byId('rvOldSum'); if (os) os.textContent = t('rv_old_fold');
+    var smt = byId('rvSmTtl'); if (smt) smt.textContent = t('rv_seller_mgmt');
+    var ab = byId('rvAddSellerBtn'); if (ab) ab.textContent = t('rv_seller_add');
+    var db = byId('rvDelSellerBtn'); if (db) db.textContent = t('rv_seller_del');
+    var addBox = byId('rvAddBox');
+    if (addBox) {
+      addBox.hidden = !RV.addOpen;
+      if (RV.addOpen) {
+        var inp = byId('rvAddName');
+        if (inp) { inp.setAttribute('placeholder', t('rv_seller_add_ph')); inp.setAttribute('aria-label', t('rv_seller_add_ph')); }
+        var ok = byId('rvAddOk'); if (ok) ok.textContent = t('rv_seller_ok');
+        var cc = byId('rvAddCancel'); if (cc) cc.textContent = t('rv_cancel');
+      }
+    }
+    var delBox = byId('rvDelBox');
+    if (delBox) {
+      delBox.hidden = !RV.delOpen;
+      if (RV.delOpen) {
+        if (RV.delConfirm) {
+          var nmc = rvShortName(rvSellerNameRaw(RV.delConfirm));
+          delBox.innerHTML = '<div class="rv-sm-conf">' +
+            '<div class="rv-conf-q">' + rvEsc(t('rv_seller_del_q').replace('{name}', nmc)) + '</div>' +
+            '<div class="rv-conf-n">' + rvEsc(t('rv_seller_del_note')) + '</div>' +
+            '<div class="rv-conf-acts">' +
+            '<button type="button" class="rv-sm-cancel" data-delcancel="1">' + rvEsc(t('rv_cancel')) + '</button>' +
+            '<button type="button" class="rv-sm-danger" data-delok="' + rvEsc(RV.delConfirm) + '">' + rvEsc(t('rv_seller_del_ok')) + '</button>' +
+            '</div></div>';
+        } else {
+          var html = '';
+          (RV.sellers || []).forEach(function (sl) {
+            var isBase = sl.id === 's1';
+            html += '<div class="rv-sm-row"><span class="rv-sm-nm">' + rvEsc(rvShortName(sl.name)) + '</span>' +
+              (isBase
+                ? '<span class="rv-sm-base">' + rvEsc(t('rv_seller_base')) + '</span>'
+                : '<button type="button" class="rv-sm-x" data-del="' + rvEsc(sl.id) + '">' + rvEsc(t('rv_seller_del_ok')) + '</button>') +
+              '</div>';
+          });
+          delBox.innerHTML = html;
+        }
+      }
+    }
+    var rb = byId('rvRestoreBox');
+    if (rb) {
+      var dels = rvDeletedSellers();
+      rb.hidden = !dels.length;
+      if (dels.length) {
+        var h2 = '<div class="rv-sm-restt">' + rvEsc(t('rv_seller_deleted_list')) + '</div>';
+        dels.forEach(function (d) {
+          h2 += '<div class="rv-sm-row"><span class="rv-sm-nm">' + rvEsc(rvShortName(d.name)) + '</span>' +
+            '<button type="button" class="rv-sm-restore" data-restore="' + rvEsc(d.id) + '">' + rvEsc(t('rv_seller_restore_b')) + '</button></div>';
+        });
+        rb.innerHTML = h2;
+      } else {
+        rb.innerHTML = '';
+      }
+    }
+  }
+
+  function rvAddSeller() {
+    var inp = byId('rvAddName');
+    var name = String((inp && inp.value) || '').trim().slice(0, 20);
+    if (!name) { flashMsg(t('rv_seller_need_name')); return; }
+    var s = getSellers();
+    var dup = false;
+    Object.keys(s).forEach(function (k) {
+      if (/^s\d+Name$/.test(k) && String(s[k] || '').trim().toLowerCase() === name.toLowerCase()) dup = true;
+    });
+    if (dup) { flashMsg(t('rv_seller_dup')); return; }
+    var n = 1;
+    while (s['s' + n + 'Name'] != null || s['s' + n + 'Rate'] != null || s['s' + n + 'Del'] != null) n++;
+    s['s' + n + 'Name'] = name;
+    s['s' + n + 'Rate'] = 100;
+    saveSellers(s);
+    RV.addOpen = false;
+    RV.feeSig = '';
+    if (inp) inp.value = '';
+    try { renderAll(); } catch (e) {}
+    flashMsg(t('rv_seller_added').replace('{name}', rvShortName(name)));
+  }
+  function rvDeleteSeller(sid) {
+    if (!sid || sid === 's1') return;              /* 기본 셀러(s1)는 지울 수 없다 */
+    var s = getSellers();
+    if (!s[sid + 'Name']) return;
+    var nm = rvShortName(s[sid + 'Name']);
+    s[sid + 'Del'] = true;
+    saveSellers(s);
+    if (RV.seller === sid) RV.seller = 'all';
+    RV.delConfirm = '';
+    RV.feeSig = '';
+    try { renderAll(); } catch (e) {}
+    flashMsg(t('rv_seller_deleted').replace('{name}', nm));
+  }
+  function rvRestoreSeller(sid) {
+    if (!sid) return;
+    var s = getSellers();
+    if (!s[sid + 'Del']) return;
+    var nm = rvShortName(s[sid + 'Name'] || sid);
+    delete s[sid + 'Del'];
+    saveSellers(s);
+    RV.feeSig = '';
+    try { renderAll(); } catch (e) {}
+    flashMsg(t('rv_seller_restored').replace('{name}', nm));
+  }
+  function rvShiftMonth(delta) {
+    RV.month = rvAddMonth(RV.month, delta);
+    RV.selStart = null;
+    RV.selEnd = null;
+    RV.menuOpen = false;
+    RV.week = rvDefaultWeek();
+    rvPaint();
+  }
+
+  function wireRev() {
+    var root = byId('rvRoot');
+    if (!root) return;
+    var b;
+    b = byId('rvPickBtn');
+    if (b) b.addEventListener('click', function () { RV.menuOpen = !RV.menuOpen; rvPaintToday(); });
+    b = byId('rvPickMenu');
+    if (b) b.addEventListener('click', function (e) {
+      var it = e.target.closest ? e.target.closest('.rv-pick-item') : null;
+      if (!it) return;
+      RV.seller = it.getAttribute('data-sid') || 'all';
+      RV.menuOpen = false;
+      rvPaint();
+    });
+    b = byId('rvCalGrid');
+    if (b) b.addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('.rv-cell[data-date]') : null;
+      if (!c) return;
+      var ds = c.getAttribute('data-date');
+      if (!RV.selStart || RV.selEnd) { RV.selStart = ds; RV.selEnd = null; }
+      else if (RV.selStart === ds) { RV.selEnd = null; }
+      else {
+        RV.selEnd = ds;
+        if (RV.selEnd < RV.selStart) { var tmp = RV.selStart; RV.selStart = RV.selEnd; RV.selEnd = tmp; }
+      }
+      rvPaintCal();
+      rvPaintDetail();
+    });
+    b = byId('rvDetailCard');
+    if (b) b.addEventListener('click', function (e) {
+      var x = e.target.closest ? e.target.closest('#rvClearRange') : null;
+      if (!x) return;
+      RV.selEnd = null;
+      rvPaintCal();
+      rvPaintDetail();
+    });
+    b = byId('rvPrevM'); if (b) b.addEventListener('click', function () { rvShiftMonth(-1); });
+    b = byId('rvNextM'); if (b) b.addEventListener('click', function () { rvShiftMonth(1); });
+    b = byId('rvWkList');
+    if (b) b.addEventListener('click', function (e) {
+      var r = e.target.closest ? e.target.closest('.rv-wk-row[data-wk]') : null;
+      if (!r) return;
+      RV.week = Number(r.getAttribute('data-wk'));
+      rvPaintWeek();
+      rvPaintFee();
+    });
+    b = byId('rvFeeList');
+    if (b) {
+      b.addEventListener('input', function (e) {
+        var inp = e.target && e.target.closest ? e.target.closest('input[data-rate]') : null;
+        if (!inp) return;
+        var v = Math.max(0, Math.min(100, Number(inp.value) || 0));
+        rvRateSet(inp.getAttribute('data-rate'), v);
+        rvPaintFeeMath(false);
+      });
+      b.addEventListener('change', function (e) {
+        var inp = e.target && e.target.closest ? e.target.closest('input[data-rate]') : null;
+        if (!inp) return;
+        var v = Math.max(0, Math.min(100, Math.round(Number(inp.value) || 0)));
+        inp.value = String(v);
+        rvRateSet(inp.getAttribute('data-rate'), v);
+        rvPaintFeeMath(false);
+      });
+    }
+    b = byId('rvAddSellerBtn');
+    if (b) b.addEventListener('click', function () {
+      RV.addOpen = !RV.addOpen;
+      if (RV.addOpen) { RV.delOpen = false; RV.delConfirm = ''; }
+      rvPaintSm();
+      if (RV.addOpen) { try { byId('rvAddName').focus(); } catch (e) {} }
+    });
+    b = byId('rvAddCancel');
+    if (b) b.addEventListener('click', function () { RV.addOpen = false; rvPaintSm(); });
+    b = byId('rvAddOk');
+    if (b) b.addEventListener('click', rvAddSeller);
+    b = byId('rvAddName');
+    if (b) b.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvAddSeller(); } });
+    b = byId('rvDelSellerBtn');
+    if (b) b.addEventListener('click', function () {
+      RV.delOpen = !RV.delOpen;
+      RV.delConfirm = '';
+      if (RV.delOpen) RV.addOpen = false;
+      rvPaintSm();
+    });
+    b = byId('rvDelBox');
+    if (b) b.addEventListener('click', function (e) {
+      var x = e.target && e.target.closest ? e.target.closest('[data-del],[data-delok],[data-delcancel]') : null;
+      if (!x) return;
+      if (x.hasAttribute('data-delcancel')) { RV.delConfirm = ''; rvPaintSm(); return; }
+      if (x.hasAttribute('data-delok')) { rvDeleteSeller(x.getAttribute('data-delok')); return; }
+      RV.delConfirm = x.getAttribute('data-del');
+      rvPaintSm();
+    });
+    b = byId('rvRestoreBox');
+    if (b) b.addEventListener('click', function (e) {
+      var x = e.target.closest ? e.target.closest('[data-restore]') : null;
+      if (!x) return;
+      rvRestoreSeller(x.getAttribute('data-restore'));
+    });
+  }
+
   /* ── 10. paint 전체 ───────────────────────────────────────── */
   function paint() {
     if (!built) return;
@@ -1757,6 +2639,9 @@
     if (currentTab === 'live' || currentTab === 'cust') {
       paintLive();
       paintCust();
+    }
+    if (currentTab === 'rev' && ROLE === 'owner') {
+      try { rvPaint(); } catch (e) { console.warn('[v2] rev', e); }
     }
   }
 
@@ -1798,6 +2683,11 @@
     kr: function (s) { return krDraft(s); },
     rom: function (s) { return thaiRoman(s); },
     q: function (s) { Q.q = String(s || ''); paintCust(); return filteredGroups().shown.length; },
+    rv: function () {
+      return { seller: RV.seller, month: RV.month, selStart: RV.selStart, selEnd: RV.selEnd, week: RV.week, today: RV.today };
+    },
+    rvState: function (patch) { Object.keys(patch || {}).forEach(function (k) { RV[k] = patch[k]; }); rvPaint(); },
+    rvAmt: rvAmt, rvWeekSum: rvWeekSum, rvMonthSum: rvMonthSum, rvRateGet: rvRateGet,
     open: function () { return { q: Q.q, filter: Q.filter, tab: currentTab }; },
     krMap: function () { return krAll(); },
     x: function () { return { id: XED.id, field: XED.field }; }
