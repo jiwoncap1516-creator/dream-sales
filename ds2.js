@@ -63,15 +63,15 @@
       '<b>깐야 · 제뎃</b> พิมพ์ชื่อเกาหลี ไทย หรือไอดี TikTok ก็เจอ', 'Search by Korean sound, Thai, or TikTok/Facebook ID'],
     v2_tip_s: ['태국어 이름이나 틱톡 이름으로 찾아요', 'พิมพ์ชื่อภาษาไทย หรือชื่อ TikTok ก็เจอ', 'Search by Thai name or TikTok name'],
     v2_f_all: ['전체', 'ทั้งหมด', 'All'],
-    v2_f_todo: ['포장 전', 'ยังไม่แพ็ค', 'Not packed'],
+    v2_f_todo: ['분류 전', 'ยังไม่คัด', 'Not sorted'],
     v2_f_unpaid: ['미입금', 'ยังไม่โอน', 'Unpaid'],
     v2_f_keep: ['📦 보류·킵', '📦 ค้าง/เก็บ', '📦 Held'],
     v2_shown: ['{n}명 보임', 'เห็น {n} คน', '{n} shown'],
     v2_copy: ['📋 정산 문구 복사', '📋 คัดลอกข้อความสรุป', '📋 Copy summary'],
     v2_keep_b: ['📦 보류', '📦 เก็บไว้', '📦 Hold'],
     v2_cancel_b: ['🚫 취소', '🚫 ยกเลิก', '🚫 Cancel'],
-    v2x_pack: ['✅ 포장 완료', '✅ แพ็คเสร็จ', '✅ Packed'],
-    v2x_pack_on: ['✓ 포장 완료', '✓ แพ็คแล้ว', '✓ Packed'],
+    v2x_pack: ['✅ 상품분류완료', '✅ คัดเสร็จ', '✅ Sorted'],
+    v2x_pack_on: ['✓ 상품분류완료', '✓ คัดเสร็จ', '✓ Sorted'],
     v2x_copy: ['📋 문구 복사', '📋 คัดลอก', '📋 Copy'],
     v2x_msg_btn: ['✏️ 고정멘트 수정', '✏️ แก้ข้อความคงที่', '✏️ Edit fixed note'],
     v2x_msg_t: ['✏️ 고정멘트 — 정산 문구 맨 아래에 붙어요', '✏️ ข้อความคงที่ — ต่อท้ายข้อความสรุป', '✏️ Fixed note — appended to the summary'],
@@ -1797,9 +1797,17 @@
     main.appendChild(who);
 
     var meta = el('div', 'v2c-meta');
+    /* v33: 상품 번호를 큼직하게(19px) — 번호마다 .n-no 로 감싸고 구분점 .dot.num (줄바꿈 허용) */
     var nos = g.items.map(function (x) { return x.no || '-'; }).join(' · ');
-    var nosEl = el('span', 'nos', nos);
+    var nosEl = el('span', 'nos');
     nosEl.title = nos;
+    g.items.forEach(function (x, i) {
+      if (i) {
+        nosEl.appendChild(document.createElement('wbr'));   /* 번호 사이 줄바꿈 자리 — 줄이 바뀌면 · 부터 다음 줄 (긴 목록도 넘침 없이) */
+        nosEl.appendChild(el('span', 'dot num', '·'));
+      }
+      nosEl.appendChild(el('b', 'n-no', x.no || '-'));
+    });
     meta.appendChild(nosEl);
     meta.appendChild(el('span', 'dot', '·'));
     meta.appendChild(el('span', 'cnt', g.items.length + (LANG === 'th' ? ' รายการ' : t('unit_row'))));
@@ -1829,7 +1837,7 @@
     /* 이름 줄을 누르면 상품 목록 펼치기 (상품이 2건 이상일 때만 ▾ 표시) */
     if (Q.open[key]) art.appendChild(custItems(g));
 
-    /* ── 버튼 — 윗줄: ✅ 포장 완료 + 📋 문구 복사 / 아랫줄: 📦 보류 | 🚫 취소 (#18847) ── */
+    /* ── 버튼 — 윗줄: ✅ 상품분류완료 + 📋 문구 복사 / 아랫줄: 📦 보류 | 🚫 취소 (#18847 · v33: 작은 버튼으로) ── */
     var acts = el('div', 'v2c-acts2');
     var row1 = el('div', 'v2c-a1');
     var done = groupDone(g);
