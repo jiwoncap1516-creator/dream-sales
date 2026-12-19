@@ -2,3 +2,6 @@ _patch/
 _keytest.html
 tests/
 __pycache__/
+node_modules/
+test-output/
+*.log

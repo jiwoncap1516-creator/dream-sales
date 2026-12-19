@@ -3754,6 +3754,7 @@
   </script>
   <!-- 🏪 사장님/직원 모드 · 간소화 화면 (#16793 · 2026-12-16) — 기존 화면을 덮어쓰기만 함 -->
   <link rel="stylesheet" href="./ds2.css" />
+  <link rel="stylesheet" href="./sales-tools.css" />
 </head>
 <body>
   <!-- 🔒 매장 비밀번호 (기기당 1회 · 설정에서 변경 · 숫자는 화면에 적지 않음) -->
@@ -6022,7 +6023,7 @@
       const r = getJSON(K.daylogPrefix + d, null);
       return (r && r.date && Array.isArray(r.sales)) ? r : null;
     }
-    function activeSales() { return archiveRec ? archiveRec.sales : getSales(); }
+    function activeSales() { return archiveRec ? (archiveRec.sales || []).filter(saleIsActive) : getSales(); }
 
     function memoKey(tt, fb) {
       return K.memoPrefix + encodeURIComponent((tt || '-') + '||' + (fb || '-'));
@@ -6447,12 +6448,12 @@
     }
 
     function resetAll() {
-      const list = getSales();
+      const list = getSales(true);
       pushBackup(list);
       /* 🧹 새 작업 시작 전에 지금 정산서·총 분류표·A4를 날짜+회차로 자동 보관 (자료 유실 방지) */
       try { archiveCurrentAll(); } catch (e0) {}
       /* 포장 안 한 상품은 킵 장부에 옮겨 두어 다음 구매에 합쳐짐 */
-      list.filter(x => !isPacked(x)).forEach(keepAdd);
+      list.filter(x => !x.canceled && !isPacked(x)).forEach(keepAdd);
       list.forEach(x => lsRemove(K.salePrefix + x.id));
       setJSON(K.saleIds, []);
       clsView = null;   /* 새 작업은 실시간 표부터 */
@@ -6652,8 +6653,20 @@
         }));
     }
 
-    function getSales() {
-      return getJSON(K.saleIds, []).map(id => getJSON(K.salePrefix + id, null)).filter(Boolean);
+    function getSales(includeCanceled) {
+      return getJSON(K.saleIds, []).map(id => getJSON(K.salePrefix + id, null))
+        .filter(x => x && (includeCanceled || saleIsActive(x)));
+    }
+
+    /* v34: 원래 판매 금액은 보존하고 취소·환불을 모든 합계에 같은 방식으로 반영한다. */
+    function saleValue(x) {
+      if (!x || x.canceled) return 0;
+      const amount = Math.max(0, Number(x.amount) || 0);
+      const refund = Math.max(0, Number(x.refundAmount) || 0);
+      return Math.max(0, amount - refund);
+    }
+    function saleIsActive(x) {
+      return !!x && !x.canceled && (!Number(x.amount) || saleValue(x) > 0);
     }
 
     /* ── 킵(Keep) 장부 ──────────────────────────────
@@ -6676,6 +6689,11 @@
         saleId: x.id || x.saleId || '',
         no: x.no || '',
         amount: Number(x.amount || 0),
+        refundAmount: Math.max(0, Number(x.refundAmount) || 0),
+        canceled: !!x.canceled,
+        canceledAt: x.canceledAt || '',
+        editedAt: x.editedAt || '',
+        memo: x.memo || '',
         date: x.date || todayStr(),
         seller: x.seller || 's1',
         sellerName: x.sellerName || '',
@@ -6685,7 +6703,7 @@
       };
     }
     function keepAdd(x) {
-      if (!x) return;
+      if (!saleIsActive(x)) return;
       const item = keepItemOf(x);
       if (!item.saleId) return;
       const key = fbKeyOf(x);
@@ -6763,7 +6781,7 @@
           }
           return {
             id: x.id, no: x.no || '', tt: x.tt || '', fb: x.fb || '',
-            amount: Number(x.amount || 0), date: x.date || todayStr(),
+            amount: Number(x.amount || 0), refundAmount: Number(x.refundAmount) || 0, date: x.date || todayStr(),
             seller: x.seller || 's1', sellerName: x.sellerName || '',
             paid: x.paid === 'paid' ? 'paid' : 'unpaid', done: false, inSales: false
           };
@@ -6792,7 +6810,7 @@
       } else {
         copy = {
           id: x.id, no: x.no || '', tt: x.tt || '', fb: x.fb || '',
-          amount: Number(x.amount || 0), date: x.date || todayStr(),
+          amount: Number(x.amount || 0), refundAmount: Number(x.refundAmount) || 0, date: x.date || todayStr(),
           seller: x.seller || 's1', sellerName: x.sellerName || '',
           paid: x.paid === 'paid' ? 'paid' : 'unpaid', done: false
         };
@@ -7127,7 +7145,7 @@
        (마감하고 새 작업판을 열어도 "오늘 21건 · 125,000원" 같은 기간 숫자는 그대로) */
     function periodAllSales(pk) {
       const ref = refToday();
-      if (archiveRec) return (archiveRec.sales || []).filter(x => inPeriodKey(Object.assign({}, x, { date: x.date || ref }), pk, ref));
+      if (archiveRec) return (archiveRec.sales || []).filter(x => !x.canceled).filter(x => inPeriodKey(Object.assign({}, x, { date: x.date || ref }), pk, ref));
       const byId = {};
       const order = [];
       const add = (x) => {
@@ -7140,8 +7158,8 @@
         if (!r) return;
         (r.sales || []).forEach(x => add(Object.assign({}, x, { date: x.date || d })));
       });
-      getSales().forEach(x => add(Object.assign({}, x, { date: x.date || todayStr() })));
-      return order.map(id => byId[id]).filter(x => inPeriodKey(x, pk, ref));
+      getSales(true).forEach(x => add(Object.assign({}, x, { date: x.date || todayStr() })));
+      return order.map(id => byId[id]).filter(x => !x.canceled && inPeriodKey(x, pk, ref));
     }
 
     /* ── 3번 탭 데이터: 마감 기록(sb_daylog_*) + 현재 판매표(sb_sale_*) 합산 ──
@@ -7162,14 +7180,14 @@
         if (!rec) return;
         (rec.sales || []).forEach(x => add(Object.assign({}, x, { date: x.date || d }), false));
       });
-      getSales().forEach(x => add(Object.assign({}, x, { date: x.date || todayStr() }), true));
+      getSales(true).forEach(x => add(Object.assign({}, x, { date: x.date || todayStr() }), true));
       revCache = ids.map(id => byId[id]);
       return revCache;
     }
     /* 한 번 그릴 때만 계산 (타일 4개 + 목록이 같은 결과를 씀) */
     let revCache = null;
     /* 마감 기록을 보는 중(위쪽 날짜 칩)에는 그날 스냅샷만 — 예전과 같은 동작 */
-    function revBaseSales() { return archiveRec ? archiveRec.sales : revAllSales(); }
+    function revBaseSales() { return (archiveRec ? archiveRec.sales : revAllSales()).filter(x => !x.canceled); }
     function revRefDate() { return archiveRec ? archiveRec.date : todayStr(); }
     function revPeriodSales(pk) {
       const ref = revRefDate();
@@ -7178,6 +7196,7 @@
     function revRangeSales(rg) {
       if (!rg) return [];
       return revAllSales().filter(x => {
+        if (x.canceled) return false;
         const d = x.date || '';
         return d >= rg.from && d <= rg.to;
       });
@@ -7192,9 +7211,10 @@
     }
 
     function agg(list) {
+      list = (list || []).filter(x => !x.canceled);
       const r = { n: list.length, sum: 0, paid: 0, unpaid: 0, paidAmt: 0, unpaidAmt: 0, by: {} };
       list.forEach(x => {
-        const a = Number(x.amount || 0);
+        const a = saleValue(x);
         r.sum += a;
         if (x.paid === 'paid') { r.paid++; r.paidAmt += a; }
         else { r.unpaid++; r.unpaidAmt += a; }
@@ -7500,13 +7520,13 @@
       let sum = 0;
       recs.forEach(x => {
         const paid = x.paid === 'paid';
-        sum += Number(x.amount || 0);
+        sum += saleValue(x);
         const tr = document.createElement('tr');
         tr.innerHTML =
           '<td>' + esc(x.no || '-') + '</td>' +
           '<td title="' + esc(x.tt || '') + '">' + esc(x.tt || '-') + '</td>' +
           '<td title="' + esc(x.fb || '') + '">' + esc(x.fb || '-') + '</td>' +
-          '<td class="n">' + num(x.amount || 0) + '</td>' +
+          '<td class="n">' + num(saleValue(x)) + '</td>' +
           '<td>' + esc(sellerName(x, s)) + '</td>' +
           '<td class="' + (paid ? 'pay-ok' : 'pay-no') + '">' + esc(t(paid ? 'rev_paid' : 'rev_unpaid')) + '</td>';
         tb.appendChild(tr);
@@ -7875,7 +7895,7 @@
         cTt.title = x.tt || '';
         const cFb = addCell(tr, x.fb || '-', 'ell');
         cFb.title = x.fb || '';
-        addCell(tr, num(x.amount), 'num');
+        addCell(tr, num(saleValue(x)), 'num');
         addCell(tr, x.sellerName || sellerName(x, s));
 
         /* 📸 음성·화면 캡처로 붙은 사진 (누르면 크게 보기) */
@@ -8225,7 +8245,7 @@
         const g = touch(o);
         const it = Object.assign({}, o, { keepItem: !!carry, carry: !!carry });
         g.items.push(it);
-        g.sum += Number(o.amount || 0);
+        g.sum += saleValue(o);
         if (o.paid === 'paid') g.paid++;
         return it;
       };
@@ -8234,7 +8254,7 @@
       const seen = {};
       sales.forEach(x => { seen[x.id] = true; });
       /* 📅 마감 기록 보기 — 취소(🚫) 표시된 줄은 그날 표에서 빼고 휴지통 폴더로 (#14046) */
-      sales.filter(x => !x.canceled && inPeriod(x)).forEach(x => add(x, false));
+      sales.filter(x => saleIsActive(x) && inPeriod(x)).forEach(x => add(x, false));
 
       if (!archiveRec) {
         /* 🔒 마감(회차 저장)된 날의 상품은 그 회차 분류표에만 남기고
@@ -8264,10 +8284,10 @@
         const keep = getKeep();
         Object.keys(keep).forEach(k => {
           (keep[k].items || []).forEach(it => {
-            if (!it || !it.saleId || seen[it.saleId]) return;
+            if (!saleIsActive(it) || !it.saleId || seen[it.saleId]) return;
             if (closedCarry(it, it.saleId)) return;
             add({
-              id: it.saleId, no: it.no || '', amount: Number(it.amount || 0), date: it.date,
+              id: it.saleId, no: it.no || '', amount: Number(it.amount || 0), refundAmount: Number(it.refundAmount) || 0, date: it.date,
               seller: it.seller || 's1', sellerName: it.sellerName || '',
               paid: it.paid === 'paid' ? 'paid' : 'unpaid', tt: it.tt || '', fb: it.fb || ''
             }, true);
@@ -8634,7 +8654,7 @@
         fb: (g && g.fb) || '-',
         nos: items.map(x => x.no || '-').join(' · '),
         count: items.length,
-        sum: items.reduce((s2, x) => s2 + Number(x.amount || 0), 0),
+        sum: items.reduce((s2, x) => s2 + saleValue(x), 0),
         paid: groupPaid(g),
         status: done ? 'done' : (keep ? 'keep' : 'todo')
       };
@@ -8666,7 +8686,7 @@
       const kept = keptIdSet();
       const map = {}, order = [];
       (sales || []).forEach(x => {
-        if (!x) return;
+        if (!saleIsActive(x)) return;
         const k = fbKeyOf(x);
         if (!map[k]) { map[k] = { key: k, tt: x.tt || '-', fb: x.fb || '-', items: [] }; order.push(k); }
         map[k].items.push(x);
@@ -8680,7 +8700,7 @@
           key: g.key, tt: g.tt, fb: g.fb,
           nos: items.map(x => x.no || '-').join(' · '),
           count: items.length,
-          sum: items.reduce((s2, x) => s2 + Number(x.amount || 0), 0),
+          sum: items.reduce((s2, x) => s2 + saleValue(x), 0),
           paid: items.every(x => x.paid === 'paid'),
           status: done ? 'done' : (keepN ? 'keep' : 'todo')
         };
@@ -8694,7 +8714,7 @@
 
     /* 그날·그 회차 분류표 저장 — 새 상품이 없으면 그 회차 갱신, 있으면 다음 회차 */
     function saveClsRound(d, sales, tag) {
-      const list = (sales || []).filter(x => x && x.id);
+      const list = (sales || []).filter(x => x && x.id && !x.canceled);
       if (!list.length) return null;
       const prev = clsRoundsOf(d);
       const last = prev.length ? prev[prev.length - 1] : null;
@@ -9042,7 +9062,7 @@
       return d;
     }
 
-    /* ✅ 포장완료 → 입금완료까지 한 번에, 끽킵 상품은 빠짐 */
+    /* ✅ 분류 완료. 입금 상태는 별도의 입금/미입금 동작에서만 바꾼다. */
     function groupPack(key) {
       /* 📅 마감 기록 보기 — 그날 보관본에 그대로 저장 (#14046) */
       if (isArchive()) {
@@ -9054,7 +9074,6 @@
           if (!idsA[x.id]) return;
           x.packed = true;
           x.done = true;
-          x.paid = 'paid';
           x.kept = false;
           x.canceled = false;
         });
@@ -9075,7 +9094,6 @@
         if (rec) {
           rec.packed = true;   /* 포장완료 → 다음 구매에 안 따라감 */
           rec.done = true;
-          rec.paid = 'paid';   /* 포장완료 = 입금 처리 */
           setJSON(K.salePrefix + x.id, rec);
         }
       });
@@ -9291,7 +9309,7 @@
 
       const cur = list[oneIdx];
       const g = cur.g;
-      const sum = g.items.reduce((s2, x) => s2 + Number(x.amount || 0), 0);
+      const sum = g.items.reduce((s2, x) => s2 + saleValue(x), 0);
       const paidAll = groupPaid(g);
 
       const card = document.createElement('div');
@@ -9347,7 +9365,7 @@
         sl.textContent = x.sellerName || sellerName(x, getSellers());
         const am = document.createElement('b');
         am.className = 'oc-amt';
-        am.textContent = num(x.amount) + t('won');
+        am.textContent = num(saleValue(x)) + t('won');
         row.appendChild(no);
         row.appendChild(sl);
         if (x.carry && x.date) {
@@ -9519,6 +9537,11 @@
         tt: x.tt || '',
         fb: x.fb || '',
         amount: Number(x.amount || 0),
+        refundAmount: Math.max(0, Number(x.refundAmount) || 0),
+        canceled: !!x.canceled,
+        canceledAt: x.canceledAt || '',
+        editedAt: x.editedAt || '',
+        memo: x.memo || '',
         seller: x.seller || 's1',
         sellerName: x.sellerName || sellerName(x, getSellers()),
         paid: x.paid === 'paid' ? 'paid' : 'unpaid',
@@ -9534,7 +9557,7 @@
        · 지금 판매표에 있는 줄의 금액·입금 상태는 지금 값으로 갱신. */
     function saveDaylog(silent) {
       const d = todayStr();
-      const live = getSales().filter(x => (x.date || d) === d).map(x => snapSale(x, d));
+      const live = getSales(true).filter(x => (x.date || d) === d).map(x => snapSale(x, d));
       if (!live.length) { flashMsg(t('dl_empty')); return; }
       const prev = getDaylog(d);
       const drop = droppedIdSet();
@@ -9584,7 +9607,7 @@
     /* 🧹 새 작업 시작 전에 지금 정산서·총 분류표·A4를 날짜+회차로 자동 보관 */
     function archiveCurrentAll() {
       const d = todayStr();
-      const live = getSales().filter(x => (x.date || d) === d);
+      const live = getSales(true).filter(x => (x.date || d) === d);
       if (!live.length) return null;
       try { saveDaylog(true); } catch (e) {}
       const rs = clsRoundsOf(d);
@@ -9597,7 +9620,7 @@
        마감 기록(sb_daylog)·회차 분류표(sb_cls_day)·킵 장부는 그대로 남습니다. */
     function pendingRoundInfo() {
       const d = todayStr();
-      const live = getSales().filter(x => (x.date || d) === d);
+      const live = getSales(true).filter(x => (x.date || d) === d);
       const covered = {};
       const rs = clsRoundsOf(d);
       rs.forEach(r => (r.ids || []).forEach(i => { covered[i] = 1; }));
@@ -9793,7 +9816,7 @@
       const d = todayStr();
       const info = pendingRoundInfo();
       const rec = getDaylog(d);
-      const liveAmt = info.live.reduce((a2, x) => a2 + Number(x.amount || 0), 0);
+      const liveAmt = info.live.reduce((a2, x) => a2 + saleValue(x), 0);
       const roundLb = t('cls_round').replace('{n}', info.round);
       const savedAt = rec && rec.savedAt ? stampOf(rec.savedAt) : '';
       const savedN = rec && rec.sales ? rec.sales.length : 0;
@@ -10107,7 +10130,7 @@
           { k: t('h_price'), f: 0.16, al: 'right' },
           { k: t('h_seller'), f: 0.15, al: 'left' }
         ];
-        data.rows = list.map(x => [x.no || '-', x.tt || '-', x.fb || '-', num(x.amount), sellerName(x, s)]);
+        data.rows = list.map(x => [x.no || '-', x.tt || '-', x.fb || '-', num(saleValue(x)), sellerName(x, s)]);
         data.sum = [list.length + t('print_rows'), t('print_total') + ' ' + num(a.sum) + t('won')];
         sellers.forEach(ss => { data.sum.push(ss.name + ' ' + num(Math.round((a.by[ss.id] || 0) * rateOf(ss.rate))) + t('won')); });
         data.sum.push(t('paid_done') + ' ' + num(a.paidAmt) + t('won'));
@@ -11168,15 +11191,15 @@
     function stTxt(s) { return s === 'done' ? t('cls_st_done') : s === 'keep' ? t('cls_st_keep') : t('cls_st_todo'); }
 
     function sheetInput(list) {
-      var rows = [['날짜', '상품번호', '틱톡ID', '페북ID', '금액', '셀러', '입금', '포장']];
+      var rows = [['날짜', '상품번호', '틱톡ID', '페북ID', '정산금액', '셀러', '입금', '포장', '판매금액', '환불금액', '취소']];
       (list || []).forEach(function (x) {
         rows.push([x.date || todayStr(), x.no || '', x.tt || '', x.fb || '',
-          Number(x.amount || 0), sellerName(x, getSellers()), payTxt(x), x.packed ? 'O' : '']);
+          saleValue(x), sellerName(x, getSellers()), payTxt(x), x.packed ? 'O' : '', Number(x.amount || 0), Number(x.refundAmount) || 0, x.canceled ? 'O' : '']);
       });
-      var sum = list.reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+      var sum = list.reduce(function (s, x) { return s + saleValue(x); }, 0);
       rows.push([]);
       rows.push(['합계', '', '', '', sum, '', '', list.length + '건']);
-      return { name: '입력', rows: rows, widths: [11, 9, 24, 24, 10, 10, 8, 6] };
+      return { name: '입력', rows: rows, widths: [11, 9, 24, 24, 10, 10, 8, 6, 11, 11, 6] };
     }
     function sheetSettle(groups) {
       var rows = [['페북ID(고객)', '틱톡ID', '상품번호', '건수', '합계', '입금']];
@@ -11207,7 +11230,7 @@
         var rec = getDaylog(d);
         if (!rec) return;
         var list = rec.sales || [];
-        var sum = list.reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+        var sum = list.reduce(function (s, x) { return s + saleValue(x); }, 0);
         rows.push([d, list.length, sum, rec.savedAt ? String(rec.savedAt).slice(0, 16).replace('T', ' ') : '']);
       });
       return { name: '마감기록', rows: rows, widths: [12, 7, 12, 18] };
@@ -11250,18 +11273,18 @@
       getSellerList(s).forEach(function (sl) {
         var recs = by[sl.id] || [];
         if (!recs.length) return;
-        var sum = recs.reduce(function (a, x) { return a + Number(x.amount || 0); }, 0);
+        var sum = recs.reduce(function (a, x) { return a + saleValue(x); }, 0);
         var rate = Number(sl.rate) || 100;
         summary.push([sl.name, recs.length, sum, rate + '%', Math.round(sum * rate / 100)]);
         var rows = [['날짜', '상품번호', '틱톡ID', '페북ID', '금액', '입금']];
         recs.forEach(function (x) {
-          rows.push([x.date || todayStr(), x.no || '', x.tt || '', x.fb || '', Number(x.amount || 0), payTxt(x)]);
+          rows.push([x.date || todayStr(), x.no || '', x.tt || '', x.fb || '', saleValue(x), payTxt(x)]);
         });
         rows.push([]);
         rows.push(['합계', '', '', '', sum, recs.length + '건']);
         sheets.push({ name: sl.name, rows: rows, widths: [11, 9, 24, 24, 11, 8] });
       });
-      var allSum = list.reduce(function (a, x) { return a + Number(x.amount || 0); }, 0);
+      var allSum = list.reduce(function (a, x) { return a + saleValue(x); }, 0);
       summary.push([]);
       summary.push(['전체', list.length, allSum, '', '']);
       sheets[0] = { name: '요약', rows: summary, widths: [14, 7, 13, 9, 13] };
@@ -13383,7 +13406,7 @@
       var box = document.getElementById('liveList');
       if (!box) return;
       var all = vLiveToday();
-      var sum = all.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+      var sum = all.reduce(function (a, x) { return a + saleValue(x); }, 0);
       var sm = document.getElementById('liveSum');
       if (sm) sm.textContent = all.length + t('unit_row') + ' · ' + num(sum) + t('won');
       box.textContent = '';
@@ -13405,7 +13428,7 @@
         var w = document.createElement('span');
         w.textContent = (x.tt || x.fb || '');
         var a = document.createElement('i');
-        a.textContent = num(x.amount) + t('won');
+        a.textContent = num(saleValue(x)) + t('won');
         b.appendChild(n);
         b.appendChild(w);
         b.appendChild(a);
@@ -15705,5 +15728,6 @@
   </script>
   <!-- 🏪 사장님(3535)/직원(1515) 모드 레이어 — 저장값·계산은 그대로, 화면만 다시 짠다 -->
   <script src="./ds2.js"></script>
+  <script src="./sales-tools.js"></script>
 </body>
 </html>
