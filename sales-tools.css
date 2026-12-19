@@ -1,0 +1,125 @@
+/* v34 — retain the existing cream/green app and compact three-column ledger. */
+.se-editor { margin-top: 14px; min-width: 0; }
+.se-search { display: flex; align-items: center; gap: 6px; min-height: 37px; padding: 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.se-search > span { font-size: 23px; color: var(--sub); line-height: 1; }
+.se-search input { width: 100%; min-width: 0; min-height: 35px; border: 0; border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 13px; }
+.se-search input::placeholder { color: var(--sub); }
+.se-search input::-webkit-search-cancel-button { display: none; }
+.se-search > button { flex-shrink: 0; border: 0; background: transparent; color: var(--sub); font-size: 21px; min-width: 32px; min-height: 34px; cursor: pointer; }
+.se-caption { display: flex; justify-content: space-between; gap: 6px; margin: 9px 0 4px; color: var(--sub); font-size: 11px; }
+.se-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.se-col-no { width: 40px; }
+.se-col-money { width: 101px; }
+.se-table th { padding: 5px 3px 8px; color: var(--sub); text-align: left; font-size: 11px; font-weight: 800; }
+.se-table th:last-child { text-align: right; }
+.se-table td { padding: 5px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.se-table .se-selected > td { background: var(--accent-soft); }
+.se-cell { display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 40px; padding: 7px 3px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text); font-family: inherit; font-size: 15px; font-weight: 700; text-overflow: ellipsis; }
+.se-cell:focus { background: var(--surface); border-color: var(--accent); }
+.se-cell.se-number { color: var(--sub); font-variant-numeric: tabular-nums; }
+.se-cell.se-money { text-align: right; letter-spacing: -.3px; font-variant-numeric: tabular-nums; font-weight: 850; }
+.se-cell.se-tt { color: var(--sub); font-size: 11.5px; font-weight: 500; padding-top: 0; padding-bottom: 2px; min-height: 26px; }
+.se-cell.se-empty-tt { display: none; }
+.se-badge { display: inline-block; padding: 1px 5px; margin: 0 0 3px 3px; border-radius: 4px; font-size: 10.5px; background: var(--amber-soft); color: var(--amber); }
+.se-badge.canceled, .se-badge.refunded { background: var(--red-soft); color: var(--red); }
+.se-canceled .se-cell { text-decoration: line-through; color: var(--sub); }
+.se-empty { text-align: center; color: var(--sub); font-size: 12px; padding: 25px 5px !important; }
+.se-more { display: block; width: 100%; min-height: 40px; padding: 9px 5px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--sub); font: inherit; font-size: 12px; cursor: pointer; }
+.se-table [data-se-detail] > td { border-top: 0; padding: 0; }
+.se-detail { padding: 8px 9px 11px; border-bottom: 2px solid var(--accent); background: var(--accent-soft); }
+.se-detail-head { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+.se-detail-head > button { border: 0; padding: 3px 5px; min-height: 29px; background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+.se-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.se-actions button { min-width: 0; min-height: 38px; padding: 5px 1px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.se-actions .is-paid { background: var(--accent); color: #fff; border-color: var(--accent); }
+.se-actions .is-unpaid { background: var(--amber-soft); color: var(--amber); border-color: rgba(124,88,20,.35); }
+.se-actions .se-danger { color: var(--red); }
+.se-actions button:disabled { opacity: .45; cursor: default; }
+.se-detail summary { margin-top: 10px; color: var(--accent); font-size: 11px; cursor: pointer; }
+.se-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+.se-fields label { display: flex; flex-direction: column; min-width: 0; gap: 4px; color: var(--sub); font-size: 11px; }
+.se-fields input, .se-fields select { width: 100%; min-width: 0; max-width: 100%; min-height: 38px; padding: 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; }
+.se-refund-form { display: flex; gap: 5px; flex-wrap: wrap; padding-top: 10px; }
+.se-refund-form > label { flex: 0 0 100%; font-size: 11px; color: var(--sub); }
+.se-refund-form input { flex: 1; width: 70px; min-width: 0; min-height: 38px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); padding: 6px; font: inherit; }
+.se-refund-form button { border: 1px solid var(--line); border-radius: 7px; min-height: 38px; background: var(--surface); padding: 5px 9px; color: var(--text); font-family: inherit; font-size: 12px; cursor: pointer; }
+.se-refund-form button[data-se-action=refundApply] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.se-notice { position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 120; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: calc(100% - 30px); max-width: 470px; padding: 11px 13px; border-radius: 11px; background: #25261e; color: #fffdf8; box-shadow: 0 3px 20px #0002; font-size: 12px; }
+.se-notice button { flex-shrink: 0; color: inherit; background: transparent; border: 0; min-height: 30px; text-decoration: underline; font: inherit; cursor: pointer; }
+.se-notice[hidden], .se-overlay[hidden], .se-search [hidden] { display: none !important; }
+html[data-v2tab=rev] .v2barfix { justify-content: space-between; align-items: center; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+html[data-v2tab=rev] .v2barfix .v2btn.primary { flex: 0 1 auto; min-height: 38px; border-radius: 10px; padding: 9px 13px; font-size: 12px; }
+.se-footer-undo { flex: 0 0 auto; border: 0; background: transparent; color: var(--accent); min-height: 38px; font-family: inherit; font-size: 12px; cursor: pointer; }
+.se-footer-undo:disabled { color: var(--sub); opacity: .55; cursor: default; }
+.se-customer-edit { align-self: flex-end; flex: 0 0 auto; min-width: 65px; margin-top: 1px; }
+.v2xc.se-recent-adjusted { flex-direction: column; align-items: flex-end; justify-content: center; line-height: 1.1; }
+.se-recent-refund { color: var(--red); font-size: 9px; font-weight: 650; margin-top: 2px; white-space: nowrap; }
+.se-overlay { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: max(12px, env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom)); background: rgba(24,28,22,.55); overscroll-behavior: contain; }
+.se-dialog { width: 100%; max-width: 510px; min-width: 0; max-height: none; margin: auto 0; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); color: var(--text); box-shadow: 0 15px 50px #0003; }
+.se-dialog > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 15px; border-bottom: 1px solid var(--line); }
+.se-dialog > header strong { font-size: 16px; }
+.se-dialog > header button { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-height: 36px; padding: 5px 10px; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.se-dialog-body { padding: 12px; min-width: 0; }
+#seCustomerDialog .se-dialog-body { background: var(--surface); border-radius: 0 0 18px 18px; }
+#seCustomerDialog .se-editor { margin-top: 0; }
+.se-board-controls { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 13px; margin-bottom: 12px; }
+.se-board-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.se-board-top > label { display: flex; align-items: center; gap: 7px; color: var(--sub); font-size: 11px; min-width: 0; }
+.se-board-top select { max-width: 150px; min-width: 0; min-height: 34px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 18px; background: var(--accent-soft); color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 800; }
+.se-period-mode { display: flex; gap: 1px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); flex-shrink: 0; }
+.se-period-mode button { min-height: 31px; padding: 5px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sub); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.se-period-mode button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.se-board-dates { display: flex; align-items: flex-end; gap: 7px; margin-top: 12px; }
+.se-board-dates > label { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 4px; color: var(--sub); font-size: 11px; }
+.se-board-dates > span { padding-bottom: 8px; color: var(--sub); }
+.se-board-dates input { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 37px; padding: 5px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 12px; }
+.se-rate-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 11px; margin-top: 12px; font-size: 12px; color: var(--sub); }
+.se-rate-label > span { color: var(--accent); font-weight: 850; }
+.se-rate-label input { width: 70px; min-height: 35px; padding: 5px; border: 1px solid var(--line); border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-family: inherit; font-size: 16px; font-weight: 850; text-align: center; }
+.se-error { color: var(--red); font-size: 12px; padding-top: 8px; }
+.se-pay-paper { border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 3px 3px 14px 14px; background: var(--surface); padding: 21px 19px 13px; }
+.se-paper-brand { font-size: 10px; letter-spacing: 1.3px; font-weight: 800; color: var(--accent); }
+.se-pay-paper h2 { font-size: 23px; font-weight: 850; letter-spacing: -.6px; margin: 6px 0 16px; }
+.se-paper-person { display: flex; justify-content: space-between; align-items: center; gap: 7px; flex-wrap: wrap; }
+.se-paper-person > strong { font-size: 17px; overflow-wrap: anywhere; }
+.se-paper-person > span { color: var(--sub); font-size: 11px; }
+.se-paper-lines { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 9px; }
+.se-paper-lines > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.se-paper-lines strong { font-weight: 850; }
+.se-muted { color: var(--sub); }
+.se-paper-lines .se-net-line { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 12px; }
+.se-payout { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 15px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); margin-top: 14px; }
+.se-payout > span:first-child { align-self: flex-start; font-size: 12px; font-weight: 800; }
+.se-payout > strong { font-size: 34px; font-weight: 900; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.se-payout small { font-size: 17px; margin-left: 2px; letter-spacing: 0; }
+.se-payout > span:last-child { font-size: 11px; }
+.se-board-memo { width: 100%; min-width: 0; min-height: 32px; margin: 12px 0 16px; padding: 5px 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--sub); font-family: inherit; font-size: 12px; }
+.se-board-memo:focus { border-color: var(--accent); padding-left: 5px; }
+.se-receipt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 9px; font-size: 11px; }
+.se-receipt-head button { border: 0; background: transparent; color: var(--red); padding: 4px 3px; min-height: 29px; font-family: inherit; font-size: 11px; cursor: pointer; }
+.se-attach { position: relative; display: flex; align-items: center; justify-content: center; min-height: 60px; border: 1px dashed var(--line-2); border-radius: 9px; color: var(--sub); font-size: 12px; overflow-wrap: anywhere; padding: 7px; text-align: center; }
+.se-attach input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.se-attach:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.se-receipt { display: block; max-width: 100%; width: 100%; max-height: 520px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 5px; }
+.se-paper-footer { color: var(--sub); font-size: 10px; margin-top: 18px; }
+.se-share-actions { display: flex; gap: 8px; margin-top: 12px; }
+.se-share-actions button { flex: 1; min-width: 0; min-height: 44px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 850; cursor: pointer; }
+.se-share-actions button.se-primary { flex: 1.6; background: var(--accent); border-color: var(--accent); color: #fff; }
+.se-share-actions button:disabled { opacity: .5; cursor: default; }
+.se-daily { margin-top: 12px; color: var(--sub); font-size: 11px; }
+.se-daily summary { cursor: pointer; }
+.se-daily > div { display: flex; justify-content: space-between; padding: 5px 0; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) {
+  .se-cell, .se-search input, .se-fields input, .se-fields select, .se-refund-form input, .se-board-dates input, .se-board-memo { font-size: 16px; min-height: 44px; }
+  .se-cell.se-tt { font-size: 13px; min-height: 30px; }
+  .se-actions button, .se-period-mode button, .se-board-top select, .se-footer-undo, html[data-v2tab=rev] .v2barfix .v2btn.primary { min-height: 44px; }
+}
+@media (max-width: 356px) {
+  .se-col-no { width: 29px; } .se-col-money { width: 87px; }
+  .se-cell { font-size: 14px; padding-left: 2px; padding-right: 2px; }
+  .se-caption { font-size: 10px; } .se-actions { gap: 3px; }
+  .se-actions button { font-size: 10.5px; }
+  .se-dialog-body { padding: 9px; } .se-pay-paper { padding: 18px 13px 12px; }
+  .se-board-top select { max-width: 112px; }
+  .se-payout > strong { font-size: 30px; }
+}

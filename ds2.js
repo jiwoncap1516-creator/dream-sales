@@ -95,7 +95,7 @@
     v2_bar_close: ['🌙 오늘 마감', '🌙 ปิดยอดวันนี้', '🌙 Close day'],
     v2_bar_pack: ['📋 포장표', '📋 ตารางแพ็ค', '📋 Packing list'],
     v2_bar_live: ['📊 요약', '📊 ใบสรุป', '📊 Summary'],
-    v2_bar_seller: ['📤 셀러별 엑셀', '📤 Excel ผู้ขาย', '📤 Seller Excel'],
+    v2_bar_seller: ['▤ 셀러 정산 보드', '▤ ใบสรุปผู้ขาย', '▤ Seller statement'],
     v2_pin_owner_sub: ['사장님 비밀번호 4자리', 'รหัสเจ้าของ 4 หลัก', 'Owner PIN (4 digits)'],
     v2_pin_staff_sub: ['매장 비밀번호 4자리', 'รหัสพนักงาน 4 หลัก', 'Staff PIN (4 digits)'],
     v2_kr_ph: ['예: 깐야', 'เช่น 깐야', 'e.g. 깐야'],
@@ -863,8 +863,7 @@
         return;
       }
       if (currentTab === 'rev') {
-        var s = byId('sellerSheetBtn');
-        if (s) s.click();
+        if (window.DreamSalesTools) window.DreamSalesTools.openBoard({ seller: RV.seller, from: RV.selStart || todayStr(), to: RV.selEnd || RV.selStart || todayStr() });
         return;
       }
       var c = byId('dayCloseBtn');
@@ -1131,6 +1130,7 @@
     } else {
       mn.textContent = t('v2_bar_close');
     }
+    if (window.DreamSalesTools) window.DreamSalesTools.paintFooter();
   }
 
   function periodRows(pk) {
@@ -1138,7 +1138,7 @@
     var a = agg(sales);
     var paid = 0, unpaid = 0, paidN = 0;
     sales.forEach(function (x) {
-      var amt = Number(x.amount || 0);
+      var amt = saleValue(x);
       if (x.paid === 'paid') { paid += amt; paidN++; } else unpaid += amt;
     });
     return { sales: sales, agg: a, paid: paid, unpaid: unpaid, paidN: paidN };
@@ -1269,8 +1269,9 @@
   var XED = { id: '', field: '' };   /* 지금 열려 있는 칸 */
 
   /* 한 줄 고치기 — 지금 판매표(sb_sale_*)에 있으면 그 기록을, 없으면 마감 기록(sb_daylog_*) 안의 줄을 고친다 */
-  function xSaveRec(id, patch) {
-    if (archiveRec || !id) return false;
+  function xSaveRec(id, patch, expected) {
+    if (!id) return false;
+    if (window.DreamSalesTools) return window.DreamSalesTools.saveRecord(id, patch, { expected: expected });
     try {
       var key = K.salePrefix + id;
       var rec = getJSON(key, null);
@@ -1305,6 +1306,7 @@
     if (rn) rn.textContent = t('v2_recent_n').replace('{n}', String(list.length));
     var rl = byId('v2RecList');
     if (!rl) return;
+    if (XED.id && rl.contains(document.activeElement)) return;
     var keepTop = rl.scrollTop;
     rl.innerHTML = '';
     if (!list.length) {
@@ -1325,14 +1327,19 @@
     var body = el('div', 'v2x-body');
     var sum = 0;
     list.forEach(function (x) {
-      sum += Number(x.amount || 0);
+      sum += saleValue(x);
       var row = el('div', 'v2x-row');
       row.setAttribute('data-id', x.id);
       row.appendChild(xCell(x, 'no', 'c-no', x.no || '-', false));
       row.appendChild(xCell(x, 'tt', 'c-tt', x.tt || '-', false));
       row.appendChild(xCell(x, 'fb', 'c-fb', x.fb || '-', false));
       row.appendChild(xSeller(x));
-      row.appendChild(xCell(x, 'amount', 'c-am', num(x.amount), true));
+      var priceCell = xCell(x, 'amount', 'c-am', num(x.amount), true);
+      if (x.refundAmount) {
+        priceCell.classList.add('se-recent-adjusted');
+        priceCell.appendChild(el('small', 'se-recent-refund', (LANG === 'th' ? 'คืน ' : LANG === 'en' ? 'Refund ' : '환불 ') + num(x.refundAmount)));
+      }
+      row.appendChild(priceCell);
       if (!archiveRec) {
         var del = el('button', 'v2x-del', '✕');
         del.type = 'button';
@@ -1363,7 +1370,7 @@
   function xCell(x, field, cls, text, isNum) {
     var c = el('span', 'v2xc ' + cls + (isNum ? ' num' : ''), text);
     c.setAttribute('data-field', field);
-    if (archiveRec) return c;
+
     c.classList.add('edit');
     c.addEventListener('click', function () { xOpen(x, field, c); });
     return c;
@@ -1379,10 +1386,6 @@
   function xSeller(x) {
     var c = el('span', 'v2xc c-sl');
     var sellers = getSellerList(getSellers());
-    if (archiveRec) {
-      c.textContent = sellerLabel(x.sellerName || sellerName(x, getSellers()));
-      return c;
-    }
     var cur = x.seller || (sellers[0] || {}).id;
     var sel = document.createElement('select');
     sel.className = 'v2x-sel';
@@ -1395,11 +1398,11 @@
       sel.appendChild(o);
     });
     sel.addEventListener('change', function () {
-      if (xSaveRec(x.id, { seller: sel.value })) {
+      if (xSaveRec(x.id, { seller: sel.value }, { seller: x.seller })) {
         renderAll();
         xFlash(document.querySelector('.v2x-row[data-id="' + x.id + '"]'));
         flashMsg(t('v2x_saved'));
-      }
+      } else sel.value = x.seller || cur;
     });
     c.appendChild(sel);
     return c;
@@ -1415,7 +1418,7 @@
     input.className = 'v2x-in';
     input.inputMode = (field === 'amount' || field === 'no') ? 'numeric' : 'text';
     input.setAttribute('aria-label', field === 'amount' ? t('v2_f_price') : (field === 'no' ? t('v2_f_no') : (field === 'tt' ? t('v2x_h_tt') : t('v2x_h_fb'))));
-    input.value = field === 'amount' ? String(cur).replace(/[^0-9]/g, '') : cur;
+    input.value = field === 'amount' ? String(x.amount || 0) : (field === 'tt' || field === 'fb' ? String(x[field] || '') : cur);
     cell.textContent = '';
     cell.classList.add('on');
     cell.appendChild(input);
@@ -1432,25 +1435,26 @@
       if (!save) { cell.textContent = cur; return; }
       var patch = {};
       if (field === 'amount') {
-        var amt = normalizePrice(v);
-        if (!(amt > 0)) { cell.textContent = cur; flashMsg(t('v2x_bad_price')); return; }
+        var amt = Number(String(v).replace(/,/g, ''));
+        if (!String(v).trim() || !isFinite(amt) || amt < 0 || !Number.isSafeInteger(amt)) { cell.textContent = cur; flashMsg(t('v2x_bad_price')); return; }
         patch.amount = amt;
       } else if (field === 'no') {
         patch.no = String(v == null ? '' : v).trim().slice(0, 12);
       } else {
         var nm = String(v == null ? '' : v).trim();
-        if (!nm) { cell.textContent = cur; return; }
-        patch[field] = nm.slice(0, 40);
+        patch[field] = nm.slice(0, 120);
       }
-      if (xSaveRec(x.id, patch)) {
+      var expected = {}; expected[field] = x[field];
+      if (xSaveRec(x.id, patch, expected)) {
         renderAll();          /* 합계 · 손님수 · 셀러 실적까지 같이 갱신 */
         xFlash(document.querySelector('.v2x-row[data-id="' + x.id + '"]'));
         flashMsg(t('v2x_saved'));
       } else {
-        cell.textContent = cur;
+        renderAll();
       }
     }
     input.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
       else if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
     });
@@ -1855,6 +1859,12 @@
     cp.addEventListener('click', function (ev) { ev.stopPropagation(); copyText(thaiSettleMsg(g), cp); });
     row1.appendChild(cp);
     acts.appendChild(row1);
+    if (window.DreamSalesTools) {
+      var edit = el('button', 'v2c-sub se-customer-edit', LANG === 'th' ? 'แก้ไข' : LANG === 'en' ? 'Edit' : '수정');
+      edit.type = 'button';
+      edit.addEventListener('click', function (ev) { ev.stopPropagation(); window.DreamSalesTools.openCustomer(g.items.map(function (x) { return x.id; })); });
+      acts.appendChild(edit);
+    }
 
     if (!archiveRec) {
       var row2 = el('div', 'v2c-a2');
@@ -1885,7 +1895,7 @@
     var d = el('div', 'v2c-det');
     var items = el('div', 'v2c-items');
     g.items.forEach(function (x) {
-      var it = el('span', 'v2c-item' + (x.paid === 'paid' ? ' pay' : ''), (x.no || '-') + ' · ' + num(x.amount) + t('won'));
+      var it = el('span', 'v2c-item' + (x.paid === 'paid' ? ' pay' : ''), (x.no || '-') + ' · ' + num(saleValue(x)) + t('won'));
       items.appendChild(it);
     });
     d.appendChild(items);
@@ -2011,7 +2021,8 @@
     try { all = revAllSales() || []; } catch (e) { all = []; }
     var byDate = {};
     all.forEach(function (x) {
-      var d = String((x && x.date) || '').slice(0, 10);
+      if (!x || x.canceled) return;
+      var d = String(x.date || '').slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
       (byDate[d] = byDate[d] || []).push(x);
     });
@@ -2025,7 +2036,7 @@
   }
   function rvSum(recs) {
     var s = 0;
-    (recs || []).forEach(function (x) { s += Number((x && x.amount) || 0); });
+    (recs || []).forEach(function (x) { s += saleValue(x); });
     return s;
   }
   function rvAmt(ds, sid) { return rvSum(rvRecs(ds, sid)); }
@@ -2238,6 +2249,7 @@
   function rvPaintDetail() {
     var box = byId('rvDetailCard');
     if (!box) return;
+    if (window.DreamSalesTools && window.DreamSalesTools.isEditing(box)) return;
     if (!RV.selStart) {
       box.innerHTML = '<div class="rv-d-empty">' + rvEsc(t('rv_no_date')) + '</div>';
       return;
@@ -2274,7 +2286,7 @@
             seen[id] = { id: id, name: rvShortName(rvSellerNameRaw(id)), amt: 0, n: 0, gone: true };
             rows.push(seen[id]);
           }
-          seen[id].amt += Number(x.amount || 0);
+          seen[id].amt += saleValue(x);
           seen[id].n += 1;
         });
         rows.sort(function (a, b) { return b.amt - a.amt; });
@@ -2326,6 +2338,7 @@
         '<span class="rv-ra">' + rvEsc(num(total) + t('won')) + '</span></div></div>';
     }
     box.innerHTML = html;
+    if (window.DreamSalesTools) window.DreamSalesTools.renderRevenue(box, { from: lo, to: hi, seller: sid });
   }
 
   function rvPaintWeek() {
