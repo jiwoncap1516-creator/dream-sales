@@ -75,7 +75,7 @@
     v2x_copy: ['📋 문구 복사', '📋 คัดลอก', '📋 Copy'],
     v2x_msg_btn: ['✏️ 고정멘트 수정', '✏️ แก้ข้อความคงที่', '✏️ Edit fixed note'],
     v2x_msg_t: ['✏️ 고정멘트 — 정산 문구 맨 아래에 붙어요', '✏️ ข้อความคงที่ — ต่อท้ายข้อความสรุป', '✏️ Fixed note — appended to the summary'],
-    v2x_msg_h: ['계좌·안내 문구를 고쳐 두면 「📋 문구 복사」할 때마다 그대로 붙어요', 'แก้ข้อความโอน/แจ้งเตือน แล้วจะติดไปทุกครั้งที่คัดลอก', 'Shown every time you copy a summary'],
+    v2x_msg_h: ['계좌·안내 문구를 고쳐 두면 「📋 페북 복사」할 때마다 그대로 붙어요', 'แก้ข้อความโอน/แจ้งเตือน แล้วจะติดไปทุกครั้งที่คัดลอก', 'Shown every time you copy a summary'],
     v2x_msg_save: ['💾 저장', '💾 บันทึก', '💾 Save'],
     v2x_msg_cancel: ['취소', 'ยกเลิก', 'Cancel'],
     v2x_msg_empty: ['아직 없음', 'ยังไม่มี', 'Empty'],
@@ -186,6 +186,43 @@
     rv_seller_base: ['기본', 'หลัก', 'Default'],
     rv_deleted_tag: ['(삭제됨)', '(ลบแล้ว)', '(deleted)'],
 
+    /* ── 🧾 v35: 고객 정산서 보드 — 2열 영수증 · 페북 복사 · 보류→취소→복구 · AI정산서 보내기 ── */
+    v2_search_board: ['이름 · 틱톡 · 페이스북 · 번호 검색', 'ค้นหาชื่อ · TikTok · Facebook · รหัสสินค้า', 'Name · TikTok · Facebook · item no.'],
+    id_tt: ['틱톡', 'ติ๊กต็อก', 'TikTok'],
+    id_fb: ['페이스북', 'เฟซบุ๊ก', 'Facebook'],
+    fb_copy: ['📋 페북 복사', '📋 คัดลอกลง FB', '📋 Copy for FB'],
+    fbmsg_head: ['드림스튜디오 정산서', 'สรุปยอด DREAM STUDIO', 'DREAM STUDIO summary'],
+    fbmsg_tt: ['틱톡', 'TikTok', 'TikTok'],
+    fbmsg_fb: ['페이스북', 'Facebook', 'Facebook'],
+    fbmsg_ship: ['택배비', 'ค่าจัดส่ง', 'Shipping'],
+    fbmsg_total: ['총합', 'ยอดรวม', 'Total'],
+    fbmsg_copied: ['✓ 복사됨', '✓ คัดลอกแล้ว', '✓ Copied'],
+    fbmsg_copied_msg: ['📋 페북 복사 완료 — 메신저에 붙여넣기 하세요', '📋 คัดลอกสำหรับ Facebook แล้ว — วางใน Messenger ได้เลย', '📋 Copied for Facebook — paste in Messenger'],
+    fbmsg_copy_fail: ['복사하지 못했어요 · 다시 눌러 주세요', 'คัดลอกไม่สำเร็จ · ลองอีกครั้ง', 'Copy failed · try again'],
+    ai_restore_b: ['↩️ 복구', '↩️ กู้คืน', '↩️ Restore'],
+    ai_bd_cancel: ['🚫 취소', '🚫 ยกเลิก', '🚫 Cancelled'],
+    ai_btn: ['🤖 AI정산서 보내기', '🤖 ส่งใบสรุปด้วย AI', '🤖 AI send'],
+    ai_btn_queued: ['⏳ 발송대기', '⏳ รอส่ง', '⏳ Queued'],
+    ai_btn_sent: ['✅ 발송완료', '✅ ส่งแล้ว', '✅ Sent'],
+    ai_btn_failed: ['⚠️ 재발송', '⚠️ ส่งอีกครั้ง', '⚠️ Resend'],
+    ai_st_sent: ['✅ 발송완료', '✅ ส่งแล้ว', '✅ Sent'],
+    ai_st_failed: ['⚠️ 발송실패', '⚠️ ส่งไม่สำเร็จ', '⚠️ Failed'],
+    ai_st_queued: ['⏳ 발송대기', '⏳ รอส่ง', '⏳ Queued'],
+    ai_f_all: ['전체', 'ทั้งหมด', 'All'],
+    ai_f_sent: ['✅ 발송완료', '✅ ส่งแล้ว', '✅ Sent'],
+    ai_f_failed: ['⚠️ 발송실패', '⚠️ ส่งไม่สำเร็จ', '⚠️ Failed'],
+    ai_f_queued: ['⏳ 발송대기', '⏳ รอส่ง', '⏳ Queued'],
+    ai_sel_all: ['모두선택', 'เลือกทั้งหมด', 'Select all'],
+    ai_sel_aria: ['선택', 'เลือก', 'Select'],
+    ai_bulk: ['🤖 선택 일괄 AI정산서 보내기', '🤖 ส่งใบสรุปด้วย AI แบบเลือกหลายคน', '🤖 AI send selected'],
+    ai_bulk_s: ['🤖 일괄 AI정산서 보내기', '🤖 ส่งด้วย AI หลายคน', '🤖 AI send'],
+    ai_queued_msg: ['⏳ AI정산서 발송 대기열에 넣었어요', '⏳ ใส่คิวส่งใบสรุปด้วย AI แล้ว', '⏳ Added to the AI send queue'],
+    ai_bulk_done: ['⏳ {n}명 AI정산서 발송 대기열에 넣었어요', '⏳ ใส่คิวส่งด้วย AI {n} คนแล้ว', '⏳ Added {n} to the AI send queue'],
+    ai_already_queued: ['⏳ 이미 발송 대기 중이에요', '⏳ อยู่ในคิวส่งแล้ว', '⏳ Already queued'],
+    ai_already_sent: ['✅ 이미 발송완료된 정산서예요', '✅ ส่งใบสรุปนี้แล้ว', '✅ Already sent'],
+    ai_fail_req: ['⚠️ 요청을 보내지 못했어요 · 연결을 확인해 주세요', '⚠️ ส่งคำขอไม่สำเร็จ · ตรวจการเชื่อมต่อ', '⚠️ Could not send the request · check connection'],
+    ai_no_sel: ['선택된 고객이 없어요', 'ยังไม่ได้เลือก', 'No customer selected'],
+
     /* 기존 ds2.js 가 쓰는데 사전에 빠져 있던 키 (지난 날짜 보기 중 새 판매 등록 안내) */
     dl_arch_note: ['지난 날짜 기록을 보는 중이에요 — 새 판매는 오늘 날짜에 넣어 주세요',
       'กำลังดูข้อมูลวันเก่า · การขายใหม่จะบันทึกเป็นวันนี้',
@@ -207,7 +244,7 @@
     if (_r === 'owner') ROLE = 'owner';
     else if (!_r && TEST) ROLE = 'owner';
   } catch (e) {}
-  var Q = { q: '', filter: 'all', open: {} };
+  var Q = { q: '', filter: 'all', open: {}, sel: {}, ai: 'all', pos: {}, posNext: 0 };
   var OWNER_DEFAULT_PIN = '3535';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -659,7 +696,6 @@
     cc.innerHTML =
       '<div class="v2ch"><span id="v2CustTitle"></span><span style="color:var(--sub);font-weight:800" id="v2CustN"></span><span class="x" id="v2CustBadge"></span></div>' +
       '<div class="v2find">' +
-      '<div class="v2find-in"><em>🔍</em><input id="v2q" type="search" autocomplete="off" /></div>' +
       /* ✏️ 고정멘트(계좌·안내 문구) — 검색창 바로 아래에서 보고 고친다 */
       '<div class="v2msg">' +
       '<button type="button" class="v2msg-btn" id="v2MsgBtn"></button>' +
@@ -676,10 +712,26 @@
       '</div>' +
       '<div class="v2find-tip" id="v2Tip"></div>' +
       '<div class="v2chips" id="v2Chips"></div>' +
+      '<div class="v2chips v2aichips" id="v2aiChips"></div>' +
       '</div>' +
       '<div class="v2clist" id="v2CustList"></div>' +
       '<div class="v2c-foot"><span id="v2CustFoot"></span></div>';
     secCust.insertBefore(cc, secCust.firstChild);
+
+    /* ── v35: 상단 고정 툴바 — 모두선택 · 선택 일괄 AI정산서 보내기 · 검색 바 ──
+       v2CustCard 바깥(별도 카드)에 두어야 position: sticky 가 카드 overflow 에 안 막힌다. */
+    var tc = el('section', 'v2card v2toolcard');
+    tc.id = 'v2ToolCard';
+    tc.innerHTML =
+      '<div class="v2tool" id="v2Tool">' +
+      '<div class="v2tool-r1">' +
+      '<label class="v2tool-all"><input type="checkbox" id="v2SelAll" /><span id="v2SelAllLb"></span></label>' +
+      '<button type="button" class="v2tool-bulk" id="v2BulkAi"><span class="lg" id="v2BulkLg"></span><span class="sm" id="v2BulkSm"></span><b id="v2BulkN">0</b></button>' +
+      '</div>' +
+      '<div class="v2find-in"><em>🔍</em><input id="v2q" type="search" autocomplete="off" /></div>' +
+      '<div class="v2hits" id="v2Hits" hidden></div>' +
+      '</div>';
+    secCust.insertBefore(tc, cc);
     wireMsg();
 
     /* 기존 분류표 카드(표 · 1명씩 검수 · A4 · 초기화)는 접힌 도구로 */
@@ -848,7 +900,43 @@
     if (b) b.addEventListener('click', quickAdd);
 
     var q = byId('v2q');
-    if (q) q.addEventListener('input', function () { Q.q = q.value; paintCust(); });
+    if (q) {
+      q.addEventListener('input', function () { Q.q = q.value; Q.sel = {}; paintCust(); });
+      q.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault();
+        var f = filteredGroups();
+        if (f.shown.length === 1) jumpToCard(f.shown[0].key);
+        else if (f.shown.length > 1) jumpToCard(f.shown[0].key);
+      });
+    }
+    var sa = byId('v2SelAll');
+    if (sa) sa.addEventListener('change', function () {
+      var f = filteredGroups();
+      var sel = {};
+      if (sa.checked) f.shown.forEach(function (o) { if (!o.canceled) sel[o.key] = true; });
+      Q.sel = sel;
+      paintCust();
+    });
+    var bk = byId('v2BulkAi');
+    if (bk) bk.addEventListener('click', function () {
+      var f = filteredGroups();
+      var targets = f.shown.filter(function (o) { return !o.canceled && Q.sel[o.key]; });
+      if (!targets.length) { flashMsg(t('ai_no_sel')); return; }
+      var n = 0;
+      targets.forEach(function (o) {
+        var id = aiDocIdOf(o.key);
+        var ex = AIQ.items[id];
+        var sameSig = ex && ex.sig === groupSig(o.g);
+        var st = ex ? aiNormStatus(ex.status) : '';
+        if (sameSig && (st === 'queued' || st === 'sent')) return;
+        aiRequest(o.g, { quiet: true });
+        n++;
+      });
+      Q.sel = {};
+      flashMsg(n ? t('ai_bulk_done').replace('{n}', String(n)) : t('ai_already_queued'));
+      paintCust();
+    });
 
     b = byId('v2BarPrint');
     if (b) b.addEventListener('click', function () {
@@ -1638,19 +1726,317 @@
     var parts = [g.fb, g.tt];
     var kr = krNameOf(g);
     if (kr && ROLE === 'owner') parts.push(kr.name);
-    g.items.forEach(function (x) { if (x.item) parts.push(x.item); });
+    g.items.forEach(function (x) {
+      if (x.item) parts.push(x.item);
+      if (x.no != null && x.no !== '') parts.push(String(x.no));   /* v35: 상품 번호로도 검색 */
+    });
     return squash(parts.join(' '));
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🧾 v35 — 고객 정산서 보드
+     · 2열 영수증 (번호·금액 / 택배비·총합) · 틱톡·페이스북 나란히 · 📋 페북 복사
+     · 왼쪽 버튼 순환: 📦 보류(sb_hold_by_fb) → 🚫 취소(휴지통) → ↩️ 복구(정상)
+     · 오른쪽 버튼 🤖 AI정산서 보내기 → Firestore shops/dream-sales/ai_send_queue
+         status 'queued' → 피클/AI가 'sent' | 'failed' 로 바꾸면 화면에 즉시 반영
+       (오프라인·테스트에서는 같은 모양을 기기 저장 sb_ai_send_queue 에만 둔다)
+     · 기존 저장값(sb_sale_*, sb_keep_by_fb, sb_trash_by_fb, sb_notice_tpl)은 하나도 안 바꾼다
+     ══════════════════════════════════════════════════════════════════ */
+  var HOLD_KEY = 'sb_hold_by_fb';
+  var AI_KEY = 'sb_ai_send_queue';
+  var AI_COL = 'ai_send_queue';
+
+  function holdAll() {
+    try { var d = getJSON(HOLD_KEY, {}); return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {}; } catch (e) { return {}; }
+  }
+  function isHeld(key) { return !!holdAll()[key]; }
+  function setHeld(key, on) {
+    var d = holdAll();
+    if (on) d[key] = { at: new Date().toISOString() }; else delete d[key];
+    try { setJSON(HOLD_KEY, d); } catch (e) {}
+  }
+
+  function shipOf(g) { return Number((g && g.sum) || 0) >= 100000 ? 0 : 5000; }
+  function totalOf(g) { return Number((g && g.sum) || 0) + shipOf(g); }
+  /* v34.1 환불 반영 금액 (취소 0원 · max(0, amount - refundAmount)) */
+  function amtOf(x) {
+    try { if (typeof saleValue === 'function') return Number(saleValue(x)) || 0; } catch (e) {}
+    return Number((x && x.amount) || 0);
+  }
+
+  function groupSig(g) {
+    return (g.items || []).map(function (x) {
+      return String(x.id || '') + ':' + String(x.no || '') + ':' + amtOf(x);
+    }).join('|');
+  }
+
+  /* 📋 페북 복사 — 페이스북 메신저에 붙여넣기 좋은 정산서 (현재 언어: 한/태/영) */
+  function fbSettleMsg(g) {
+    var ship = shipOf(g), total = totalOf(g);
+    var lines = [];
+    lines.push('📢 ' + t('fbmsg_head'));
+    lines.push(t('fbmsg_tt') + ': ' + ((g.tt && g.tt !== '-') ? g.tt : '-'));
+    lines.push(t('fbmsg_fb') + ': ' + ((g.fb && g.fb !== '-') ? g.fb : '-'));
+    lines.push('');
+    (g.items || []).forEach(function (x) {
+      lines.push('(' + (x.no || '-') + ') ' + num(amtOf(x)) + t('won'));
+    });
+    lines.push('');
+    lines.push(t('fbmsg_ship') + ': ' + num(ship) + t('won'));
+    lines.push(t('fbmsg_total') + ': ' + num(total) + t('won') + ' (' + (g.items || []).length + t('unit_row') + ')');
+    var note = '';
+    try { note = getNotice() || ''; } catch (e) { note = ''; }
+    if (note) { lines.push(''); lines.push(note); }
+    return lines.join('\n');
+  }
+
+  function copyFb(txt, btn) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      try { ta.focus(); ta.select(); } catch (e0) {}
+      try { ta.setSelectionRange(0, txt.length); } catch (e1) {}
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+      try { navigator.clipboard.writeText(txt); ok = true; } catch (e2) {}
+    }
+    var lb = btn.getAttribute('data-lb') || btn.textContent;
+    btn.setAttribute('data-lb', lb);
+    btn.textContent = t('fbmsg_copied');
+    btn.classList.add('done');
+    setTimeout(function () { try { btn.textContent = lb; btn.classList.remove('done'); } catch (e3) {} }, 1500);
+    flashMsg(ok ? t('fbmsg_copied_msg') : t('fbmsg_copy_fail'));
+    return ok;
+  }
+
+  /* ── 🤖 AI정산서 발송 큐 ── */
+  var AIQ = { items: {}, ready: false, watching: false, un: null, fails: 0, dead: false };
+
+  function aiDocIdOf(key) {
+    var s = String(key || '');
+    try {
+      var b = btoa(unescape(encodeURIComponent(s)));
+      return 'q' + b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return 'q' + s.replace(/[^0-9A-Za-z_-]/g, '_'); }
+  }
+  function aiNormStatus(st) { return st === 'sent' ? 'sent' : (st === 'failed' ? 'failed' : 'queued'); }
+  function aiLoadLocal() {
+    try {
+      var d = JSON.parse(localStorage.getItem(AI_KEY) || '{}');
+      AIQ.items = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { AIQ.items = {}; }
+  }
+  function aiSaveLocal() {
+    try { localStorage.setItem(AI_KEY, JSON.stringify(AIQ.items)); } catch (e) {}
+  }
+  function aiCloudOn() {
+    try {
+      if (typeof TEST !== 'undefined' && TEST) return false;
+      if (typeof CL === 'undefined' || !CL || !CL.on || !CL.fs || !CL.db) return false;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function aiDocRef(id) { return CL.fs.doc(CL.db, 'shops', 'dream-sales', AI_COL, String(id)); }
+  function aiColRef() { return CL.fs.collection(CL.db, 'shops', 'dream-sales', AI_COL); }
+
+  function aiEntryOf(g, key) {
+    if (!g) return null;
+    var e = AIQ.items[aiDocIdOf(key || g.key)];
+    if (!e) return null;
+    /* 정산 내용이 바뀐 뒤에는 지난 발송 상태를 그대로 보여 주지 않는다 (다시 보내야 함) */
+    if (e.sig && e.sig !== groupSig(g)) return null;
+    return e;
+  }
+  function aiStatusOf(g, key) { var e = aiEntryOf(g, key); return e ? aiNormStatus(e.status) : ''; }
+
+  function aiPayloadOf(g, prev) {
+    var ship = shipOf(g), subtotal = Number(g.sum || 0), total = subtotal + ship;
+    var nm = (g.fb && g.fb !== '-') ? g.fb : (g.tt || '');
+    var kr = null;
+    try { kr = krNameOf(g); } catch (e) { kr = null; }
+    return {
+      key: g.key, date: todayStr(), fb: g.fb || '', tt: g.tt || '', name: nm,
+      kr: (kr && kr.name) || '',
+      items: (g.items || []).map(function (x) { return { id: x.id || '', no: x.no || '', amount: amtOf(x), origAmount: Number(x.amount || 0), refundAmount: Number(x.refundAmount || 0) }; }),
+      nos: (g.items || []).map(function (x) { return x.no || '-'; }).join(', '),
+      count: (g.items || []).length,
+      subtotal: subtotal, shipFee: ship, total: total,
+      text: fbSettleMsg(g), sig: groupSig(g),
+      status: 'queued',
+      attempts: ((prev && prev.attempts) || 0) + 1,
+      requestedAt: Date.now(), updatedAt: Date.now(),
+      lang: LANG, by: (typeof CL !== 'undefined' && CL && CL.dev) || ''
+    };
+  }
+
+  function aiRequest(g, opts) {
+    opts = opts || {};
+    if (!g || !g.key) return '';
+    var id = aiDocIdOf(g.key);
+    var ex = AIQ.items[id];
+    var exSt = ex ? aiNormStatus(ex.status) : '';
+    var sameSig = !!(ex && ex.sig && ex.sig === groupSig(g));
+    if (ex && sameSig && exSt === 'queued') { if (!opts.quiet) flashMsg(t('ai_already_queued')); return 'queued'; }
+    if (ex && sameSig && exSt === 'sent') { if (!opts.quiet) flashMsg(t('ai_already_sent')); return 'sent'; }
+    var payload = aiPayloadOf(g, sameSig ? ex : null);
+    var cloud = aiCloudOn();
+    if (!cloud) payload._pending = true;
+    AIQ.items[id] = payload;
+    aiSaveLocal();
+    try { paint(); } catch (e0) {}
+    if (!opts.quiet) flashMsg(t('ai_queued_msg'));
+    if (cloud) {
+      try {
+        var w = Object.assign({}, payload); delete w._pending;
+        CL.fs.setDoc(aiDocRef(id), w, { merge: true }).then(function () {
+          if (AIQ.items[id] === payload) { delete payload._pending; aiSaveLocal(); }
+        }).catch(function (e) {
+          console.warn('[ai queue] write', e && e.message);
+          if (AIQ.items[id] === payload) {
+            if (ex) AIQ.items[id] = ex; else delete AIQ.items[id];
+            aiSaveLocal();
+            try { paint(); } catch (e1) {}
+            flashMsg(t('ai_fail_req'));
+          }
+        });
+      } catch (e) {
+        if (AIQ.items[id] === payload) {
+          if (ex) AIQ.items[id] = ex; else delete AIQ.items[id];
+          aiSaveLocal();
+          try { paint(); } catch (e1) {}
+          flashMsg(t('ai_fail_req'));
+        }
+      }
+    }
+    return 'queued';
+  }
+
+  function aiRemove(id) {
+    var prev = AIQ.items[id];
+    if (!prev) return;
+    delete AIQ.items[id];
+    aiSaveLocal();
+    if (aiCloudOn()) {
+      try {
+        CL.fs.deleteDoc(aiDocRef(id)).catch(function () {
+          if (!AIQ.items[id]) { AIQ.items[id] = prev; aiSaveLocal(); try { paint(); } catch (e) {} }
+        });
+      } catch (e) {}
+    }
+  }
+
+  function aiPushPending(id, loc) {
+    if (!aiCloudOn()) return;
+    try {
+      var w = Object.assign({}, loc); delete w._pending;
+      CL.fs.setDoc(aiDocRef(id), w, { merge: true }).then(function () {
+        delete loc._pending; aiSaveLocal();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function aiWatch() {
+    if (AIQ.watching) return;
+    if (!aiCloudOn()) return;
+    try {
+      var fs = CL.fs;
+      AIQ.watching = true;
+      AIQ.un = fs.onSnapshot(fs.query(aiColRef()), function (qs) {
+        var items = {};
+        qs.forEach(function (d) { var v = d.data() || {}; v._id = d.id; items[d.id] = v; });
+        Object.keys(AIQ.items).forEach(function (id) {
+          var loc = AIQ.items[id];
+          if (loc && loc._pending && !items[id]) { items[id] = loc; aiPushPending(id, loc); }
+        });
+        AIQ.items = items; AIQ.ready = true;
+        aiSaveLocal();
+        try { paint(); } catch (e) {}
+      }, function (e) {
+        console.warn('[ai queue] watch', e && e.message);
+        AIQ.watching = false;
+        AIQ.fails = (AIQ.fails || 0) + 1;
+        var code = (e && e.code) || '';
+        if (code === 'permission-denied' || code === 'failed-precondition' || AIQ.fails >= 4) AIQ.dead = true;
+      });
+    } catch (e) {
+      AIQ.watching = false; AIQ.fails = (AIQ.fails || 0) + 1;
+      if (AIQ.fails >= 4) AIQ.dead = true;
+      console.warn('[ai queue] watch', e && e.message);
+    }
+  }
+
+  /* ── 오늘 취소된 고객 (휴지통) — 카드로 남겨 ↩️ 복구 버튼으로 되살린다 ── */
+  function localDateOfIso(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    } catch (e) { return ''; }
+  }
+
+  function canceledNow() {
+    var out = [];
+    if (typeof trashList !== 'function') return out;
+    var tl = [];
+    try { tl = trashList() || []; } catch (e) { tl = []; }
+    var td = todayStr();
+    tl.forEach(function (e) {
+      if (!e || !e.items || !e.items.length) return;
+      var isToday = localDateOfIso(e.at) === td;
+      if (!isToday) isToday = e.items.some(function (it) { return it && (localDateOfIso(it.at) === td || it.date === td); });
+      if (!isToday) return;
+      var items = e.items.map(function (it) {
+        return {
+          id: it.id, no: it.no || '', amount: Number(it.amount || 0), date: it.date || '',
+          seller: it.seller || 's1', sellerName: it.sellerName || '',
+          paid: it.paid === 'paid' ? 'paid' : 'unpaid', tt: it.tt || '', fb: it.fb || '', refundAmount: Number(it.refundAmount || 0)
+        };
+      });
+      var sum = 0; items.forEach(function (x) { sum += amtOf(x); });
+      out.push({
+        key: e.key, canceled: true,
+        g: { key: e.key, tt: e.tt || '-', fb: e.fb || '-', items: items, sum: sum, paid: 0 }
+      });
+    });
+    return out;
+  }
+
+  /* 이번에 보이는 고객 전체 = 지금 장부 + 오늘 취소(휴지통) — 자리(Q.pos) 기억으로 순서 고정 */
+  function custUniverse() {
+    var live = [];
+    try { live = custGroupsNow(); } catch (e) { live = []; }
+    var has = {};
+    live.forEach(function (o) { has[o.key] = true; });
+    var extra = archiveRec ? [] : canceledNow().filter(function (o) { return !has[o.key]; });
+    var list = live.map(function (o) { return { g: o.g, key: o.key, h: o.h, canceled: false }; })
+      .concat(extra.map(function (o) { return { g: o.g, key: o.key, h: null, canceled: true }; }));
+    list.forEach(function (o, i) {
+      o._ord = (Q.pos && Q.pos[o.key] != null) ? Q.pos[o.key] : (100000 + i);
+    });
+    list.sort(function (a, b) { return a._ord - b._ord; });
+    return list;
+  }
+
   function filteredGroups() {
-    var all = [];
-    try { all = custGroupsNow(); } catch (e) { all = []; }
+    var all = custUniverse();
     var q = squash(Q.q);
     var out = all.filter(function (o) {
       var g = o.g;
+      if (Q.filter !== 'all' && o.canceled) return false;
       if (Q.filter === 'todo' && groupDone(g)) return false;
       if (Q.filter === 'unpaid' && !g.items.some(function (x) { return x.paid !== 'paid'; })) return false;
       if (Q.filter === 'keep' && !isKeptGroup(g)) return false;
+      if (Q.ai !== 'all') {
+        if (o.canceled) return false;
+        if (aiStatusOf(g) !== Q.ai) return false;
+      }
       if (!q) return true;
       if (hayOf(g).indexOf(q) >= 0) return true;
       /* 한국어 발음 초안으로도 (사장님 모드) */
@@ -1713,6 +2099,12 @@
     var f = filteredGroups();
     var all = f.all, shown = f.shown;
 
+    /* 자리 기억 — 처음 보는 고객은 지금 순서대로 번호를 붙여 둔다 (취소→복구해도 제자리) */
+    if (!Q.pos) Q.pos = {};
+    all.forEach(function (o) {
+      if (Q.pos[o.key] == null) { Q.posNext = (Q.posNext || 0) + 1; Q.pos[o.key] = Q.posNext; }
+    });
+
     var title = byId('v2CustTitle');
     if (title) title.textContent = t('tab_cust');
     var cn = byId('v2CustN');
@@ -1722,20 +2114,22 @@
 
     var input = byId('v2q');
     if (input) {
-      input.setAttribute('placeholder', t(ROLE === 'owner' ? 'v2_search_o' : 'v2_search_s'));
+      input.setAttribute('placeholder', t('v2_search_board'));
       if (input.value !== Q.q) input.value = Q.q;
     }
     var tip = byId('v2Tip');
     if (tip) tip.innerHTML = t(ROLE === 'owner' ? 'v2_tip_o' : 'v2_tip_s');
 
-    /* 칩 */
+    var live = all.filter(function (o) { return !o.canceled; });
+
+    /* 칩 — 기존 분류 필터 */
     var chips = byId('v2Chips');
     if (chips) {
       var counts = {
         all: all.length,
-        todo: all.filter(function (o) { return !groupDone(o.g); }).length,
-        unpaid: all.filter(function (o) { return o.g.items.some(function (x) { return x.paid !== 'paid'; }); }).length,
-        keep: all.filter(function (o) { return isKeptGroup(o.g); }).length
+        todo: live.filter(function (o) { return !groupDone(o.g); }).length,
+        unpaid: live.filter(function (o) { return o.g.items.some(function (x) { return x.paid !== 'paid'; }); }).length,
+        keep: live.filter(function (o) { return isKeptGroup(o.g); }).length
       };
       var defs = [['all', t('v2_f_all')], ['todo', t('v2_f_todo')], ['unpaid', t('v2_f_unpaid')], ['keep', t('v2_f_keep')]];
       var sig = defs.map(function (d) { return d[1] + counts[d[0]]; }).join('|') + '#' + Q.filter;
@@ -1745,10 +2139,12 @@
         defs.forEach(function (d) {
           var b = el('button', 'v2chip' + (Q.filter === d[0] ? ' on' : ''), d[1]);
           b.type = 'button';
+          b.setAttribute('data-f', d[0]);
           var n = el('b', '', String(counts[d[0]]));
           b.appendChild(n);
           b.addEventListener('click', function () {
             Q.filter = d[0];
+            Q.sel = {};
             chips.setAttribute('data-sig', '');
             paintCust();
           });
@@ -1756,6 +2152,58 @@
         });
       }
     }
+
+    /* 칩 — 발송 상태 분류 (전체 · ✅ 발송완료 · ⚠️ 발송실패 · ⏳ 발송대기) */
+    var aibox = byId('v2aiChips');
+    if (aibox) {
+      var aiCounts = {
+        all: all.length,
+        sent: live.filter(function (o) { return aiStatusOf(o.g) === 'sent'; }).length,
+        failed: live.filter(function (o) { return aiStatusOf(o.g) === 'failed'; }).length,
+        queued: live.filter(function (o) { return aiStatusOf(o.g) === 'queued'; }).length
+      };
+      var adefs = [['all', t('ai_f_all')], ['sent', t('ai_f_sent')], ['failed', t('ai_f_failed')], ['queued', t('ai_f_queued')]];
+      var asig = adefs.map(function (d) { return d[1] + aiCounts[d[0]]; }).join('|') + '#' + Q.ai;
+      if (aibox.getAttribute('data-sig') !== asig) {
+        aibox.setAttribute('data-sig', asig);
+        aibox.innerHTML = '';
+        adefs.forEach(function (d) {
+          var b = el('button', 'v2chip v2aichip ' + d[0] + (Q.ai === d[0] ? ' on' : ''), d[1]);
+          b.type = 'button';
+          b.setAttribute('data-ai-f', d[0]);
+          b.appendChild(el('b', '', String(aiCounts[d[0]])));
+          b.addEventListener('click', function () {
+            Q.ai = d[0];
+            Q.sel = {};
+            aibox.setAttribute('data-sig', '');
+            paintCust();
+          });
+          aibox.appendChild(b);
+        });
+      }
+    }
+
+    /* 상단 고정 툴바 — 모두선택 · 선택 일괄 AI정산서 보내기 */
+    var selable = shown.filter(function (o) { return !o.canceled; });
+    var selN = selable.filter(function (o) { return !!Q.sel[o.key]; }).length;
+    var sa = byId('v2SelAll');
+    if (sa) {
+      sa.checked = selable.length > 0 && selN === selable.length;
+      sa.indeterminate = selN > 0 && selN < selable.length;
+      sa.disabled = selable.length === 0;
+    }
+    var salb = byId('v2SelAllLb');
+    if (salb) salb.textContent = t('ai_sel_all') + (selN ? ' (' + selN + ')' : '');
+    var bulk = byId('v2BulkAi');
+    if (bulk) {
+      bulk.disabled = selN === 0;
+      bulk.setAttribute('aria-label', t('ai_bulk'));
+    }
+    var blg = byId('v2BulkLg'); if (blg) blg.textContent = t('ai_bulk');
+    var bsm = byId('v2BulkSm'); if (bsm) bsm.textContent = t('ai_bulk_s');
+    var bn = byId('v2BulkN'); if (bn) bn.textContent = String(selN);
+
+    paintHits(shown);
 
     box.innerHTML = '';
     if (!shown.length) {
@@ -1767,24 +2215,103 @@
     if (foot) {
       var base = Q.q
         ? t('v2_shown').replace('{n}', String(shown.length)) + ' · 「' + Q.q + '」'
-        : t('v2_shown').replace('{n}', String(shown.length)) + ' · ' + t('v2_f_todo') + ' ' + all.filter(function (o) { return !groupDone(o.g); }).length;
+        : t('v2_shown').replace('{n}', String(shown.length)) + ' · ' + t('v2_f_todo') + ' ' + live.filter(function (o) { return !groupDone(o.g); }).length;
       foot.textContent = ROLE === 'owner' ? base + ' · ' + t('v2_kr_foot') : base;
     }
     paintMsg();
   }
 
-  function custRow(o) {
-    var g = o.g, key = o.key;
-    var art = el('article', 'v2cust');
-    art.setAttribute('data-key', key);
+  /* 검색 결과 칩 — 누르면 그 카드로 점프 */
+  function paintHits(shown) {
+    var hitBox = byId('v2Hits');
+    if (!hitBox) return;
+    var q = String(Q.q || '').trim();
+    hitBox.innerHTML = '';
+    if (!q) { hitBox.hidden = true; return; }
+    hitBox.hidden = false;
+    shown.slice(0, 8).forEach(function (o) {
+      var g = o.g;
+      var nm = (g.fb && g.fb !== '-') ? g.fb : (g.tt || '-');
+      var lab = nm;
+      if (g.tt && g.tt !== '-' && g.tt !== nm) lab += ' · ' + g.tt;
+      var b = el('button', 'v2hit', lab);
+      b.type = 'button';
+      b.setAttribute('data-hit', o.key);
+      b.addEventListener('click', function () { jumpToCard(o.key); });
+      hitBox.appendChild(b);
+    });
+  }
 
-    var main = el('div', 'v2c-main');
+  function jumpToCard(key) {
+    var box = byId('v2CustList');
+    if (!box) return;
+    var node = null;
+    Array.prototype.forEach.call(box.children, function (c) {
+      if (c && c.getAttribute && c.getAttribute('data-key') === key) node = c;
+    });
+    if (!node) return;
+    try { node.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    catch (e) { try { node.scrollIntoView(); } catch (e2) {} }
+    try { node.classList.remove('hitpulse'); void node.offsetWidth; node.classList.add('hitpulse'); } catch (e3) {}
+    setTimeout(function () { try { node.classList.remove('hitpulse'); } catch (e4) {} }, 1400);
+  }
+
+  function findUni(key) {
+    var l = custUniverse();
+    for (var i = 0; i < l.length; i++) if (l[i].key === key) return l[i];
+    return null;
+  }
+
+  /* 왼쪽 버튼 순환: 📦 보류 → 🚫 취소 → ↩️ 복구 */
+  function cycleHold(key) {
+    if (!findUni(key)) return;
+    setHeld(key, true);
+    try { groupKeep(key); } catch (e) { console.warn('[cycle hold]', e); }
+    try { paint(); } catch (e2) {}
+  }
+  function cycleCancel(key) {
+    var o = findUni(key);
+    if (!o || o.canceled) return;
+    var id = aiDocIdOf(key);
+    var e = AIQ.items[id];
+    if (e && aiNormStatus(e.status) !== 'sent') aiRemove(id);   /* 대기·실패 건은 취소하면 빼 둔다 */
+    setHeld(key, false);
+    try { groupCancel(key); } catch (err) { console.warn('[cycle cancel]', err); }
+    try { paint(); } catch (err2) {}
+  }
+  function cycleRestore(key) {
+    try { trashRestore(key); } catch (err) { console.warn('[cycle restore]', err); }
+    setHeld(key, false);
+    try { paint(); } catch (err2) {}
+  }
+
+  function custRow(o) {
+    var g = o.g, key = o.key, canceled = !!o.canceled;
+    var st = canceled ? '' : aiStatusOf(g);
+    var art = el('article', 'v2cust' + (canceled ? ' ai-cancel' : (st ? ' ai-' + st : '')));
+    art.setAttribute('data-key', key);
+    art.setAttribute('data-ai', canceled ? 'cancel' : st);
+
+    /* ── 헤더: 체크박스 · 이름(24px) · 한국어 알약 · [오른쪽] 금액 + 발송 상태 글씨 ── */
+    var top = el('div', 'v2c-top');
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'v2c-cbx';
+    cb.checked = !canceled && !!Q.sel[key];
+    cb.disabled = canceled;
+    cb.setAttribute('aria-label', t('ai_sel_aria') + ' ' + ((g.fb && g.fb !== '-') ? g.fb : (g.tt || '')));
+    cb.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    cb.addEventListener('change', function () {
+      if (cb.checked) Q.sel[key] = true; else delete Q.sel[key];
+      paintCust();
+    });
+    top.appendChild(cb);
+
     var who = el('div', 'v2c-who');
     var nm = (g.fb && g.fb !== '-') ? g.fb : (g.tt || '-');
     var nmEl = el('span', 'v2c-th', nm);
     nmEl.title = nm;
     who.appendChild(nmEl);
-
     if (ROLE === 'owner') {
       var kr = krNameOf(g);
       if (kr) {
@@ -1798,108 +2325,125 @@
         who.appendChild(pill);
       }
     }
-    main.appendChild(who);
-
-    var meta = el('div', 'v2c-meta');
-    /* v33: 상품 번호를 큼직하게(19px) — 번호마다 .n-no 로 감싸고 구분점 .dot.num (줄바꿈 허용) */
-    var nos = g.items.map(function (x) { return x.no || '-'; }).join(' · ');
-    var nosEl = el('span', 'nos');
-    nosEl.title = nos;
-    g.items.forEach(function (x, i) {
-      if (i) {
-        nosEl.appendChild(document.createElement('wbr'));   /* 번호 사이 줄바꿈 자리 — 줄이 바뀌면 · 부터 다음 줄 (긴 목록도 넘침 없이) */
-        nosEl.appendChild(el('span', 'dot num', '·'));
-      }
-      nosEl.appendChild(el('b', 'n-no', x.no || '-'));
-    });
-    meta.appendChild(nosEl);
-    meta.appendChild(el('span', 'dot', '·'));
-    meta.appendChild(el('span', 'cnt', g.items.length + (LANG === 'th' ? ' รายการ' : t('unit_row'))));
-    if (g.tt && g.tt !== '-' && g.tt !== nm) {
-      meta.appendChild(el('span', 'dot', '·'));
-      var ttEl = el('span', 'tt', g.tt);
-      ttEl.title = g.tt;
-      meta.appendChild(ttEl);
-    }
-    if (g.items.length > 1) meta.appendChild(el('span', 'v2c-cw', Q.open[key] ? '▴' : '▾'));
-    main.appendChild(meta);
-
-    var bd = el('div', 'v2c-bd');
-    if (groupPaid(g)) bd.appendChild(el('span', 'v2bd pay', t('v2_bd_paid')));
-    else bd.appendChild(el('span', 'v2bd unpay', t('v2_bd_unpaid')));
-    if (isKeptGroup(g)) bd.appendChild(el('span', 'v2bd keep', t('v2_f_keep')));
-    if (groupDone(g)) bd.appendChild(el('span', 'v2bd pay', '📦 ' + t('cls_st_done')));
-    main.appendChild(bd);
-    art.appendChild(main);
+    top.appendChild(who);
 
     var side = el('div', 'v2c-side');
-    var amt = el('div', 'v2c-amt', num(g.sum));
+    var amt = el('div', 'v2c-amt', num(totalOf(g)));
     amt.appendChild(el('span', '', t('won')));
     side.appendChild(amt);
-    art.appendChild(side);
+    if (st) side.appendChild(el('span', 'v2c-stat st-' + st, t('ai_st_' + st)));
+    top.appendChild(side);
+    art.appendChild(top);
 
-    /* 이름 줄을 누르면 상품 목록 펼치기 (상품이 2건 이상일 때만 ▾ 표시) */
-    if (Q.open[key]) art.appendChild(custItems(g));
+    /* ── 틱톡 xxxx · 페이스북 xxxx 나란히 ── */
+    var idl = el('div', 'v2c-id');
+    idl.appendChild(el('span', 'v2cid-l', t('id_tt')));
+    idl.appendChild(el('b', 'v2cid-v v2cid-tt', (g.tt && g.tt !== '-') ? g.tt : '-'));
+    idl.appendChild(el('span', 'v2cid-dot', '·'));
+    idl.appendChild(el('span', 'v2cid-l', t('id_fb')));
+    idl.appendChild(el('b', 'v2cid-v v2cid-fb', (g.fb && g.fb !== '-') ? g.fb : '-'));
+    art.appendChild(idl);
 
-    /* ── 버튼 — 윗줄: ✅ 상품분류완료 + 📋 문구 복사 / 아랫줄: 📦 보류 | 🚫 취소 (#18847 · v33: 작은 버튼으로) ── */
+    /* ── 상태 배지 ── */
+    var bd = el('div', 'v2c-bd');
+    if (canceled) {
+      bd.appendChild(el('span', 'v2bd cancel', t('ai_bd_cancel')));
+    } else {
+      if (groupPaid(g)) bd.appendChild(el('span', 'v2bd pay', t('v2_bd_paid')));
+      else bd.appendChild(el('span', 'v2bd unpay', t('v2_bd_unpaid')));
+      if (isHeld(key)) bd.appendChild(el('span', 'v2bd keep on', t('v2_keep_b')));
+      else if (isKeptGroup(g)) bd.appendChild(el('span', 'v2bd keep', t('v2_f_keep')));
+      if (groupDone(g)) bd.appendChild(el('span', 'v2bd pay', '📦 ' + t('cls_st_done')));
+    }
+    if (window.DreamSalesTools) {
+      /* v34.1 판매 직접 수정 — 버튼 줄을 늘리지 않고 배지 줄 오른쪽 끝에 작은 ✏️ 수정 */
+      var edit = el('button', 'v2c-edit se-customer-edit', LANG === 'th' ? 'แก้ไข' : LANG === 'en' ? 'Edit' : '수정');
+      edit.type = 'button';
+      edit.setAttribute('data-edit-cust', key);
+      edit.addEventListener('click', function (ev) { ev.stopPropagation(); window.DreamSalesTools.openCustomer(g.items.map(function (x) { return x.id; })); });
+      bd.appendChild(edit);
+    }
+    art.appendChild(bd);
+
+    /* ── 🧾 2열 영수증 보드: (1) 8,000원 · (10) 9,000원 / 택배비 · 총합 ── */
+    var rc = el('div', 'v2c-receipt');
+    var grid = el('div', 'v2c-grid');
+    (g.items || []).forEach(function (x) {
+      var it = el('div', 'v2c-it' + (x.paid === 'paid' ? ' pay' : ''));
+      it.appendChild(el('i', 'v2ci-no', '(' + (x.no || '-') + ')'));
+      it.appendChild(el('b', 'v2ci-amt', num(amtOf(x)) + t('won')));
+      grid.appendChild(it);
+    });
+    rc.appendChild(grid);
+    var ship = shipOf(g), total = totalOf(g);
+    var sr = el('div', 'v2c-sum');
+    var sh = el('div', 'v2c-ship');
+    sh.appendChild(el('span', '', t('fbmsg_ship')));
+    sh.appendChild(el('b', '', num(ship) + t('won')));
+    var tt = el('div', 'v2c-tot');
+    tt.appendChild(el('span', '', t('fbmsg_total')));
+    tt.appendChild(el('b', '', num(total) + t('won')));
+    sr.appendChild(sh); sr.appendChild(tt);
+    rc.appendChild(sr);
+    art.appendChild(rc);
+
+    /* ── 버튼 — 윗줄: ✅ 상품분류완료 + 📋 페북 복사 / 아랫줄: [보류→취소→복구] + 🤖 AI정산서 보내기 ── */
     var acts = el('div', 'v2c-acts2');
     var row1 = el('div', 'v2c-a1');
-    var done = groupDone(g);
+    var done = !canceled && groupDone(g);
     var pack = el('button', 'v2c-pack' + (done ? ' on' : ''), done ? t('v2x_pack_on') : t('v2x_pack'));
     pack.type = 'button';
+    pack.disabled = canceled;
     pack.setAttribute('aria-pressed', done ? 'true' : 'false');
     pack.addEventListener('click', function (ev) {
       ev.stopPropagation();
+      if (canceled) return;
       togglePack(key);
     });
     row1.appendChild(pack);
 
-    var cp = el('button', 'v2c-copy2', t('v2x_copy'));
+    var cp = el('button', 'v2c-copy2', t('fb_copy'));
     cp.type = 'button';
-    cp.addEventListener('click', function (ev) { ev.stopPropagation(); copyText(thaiSettleMsg(g), cp); });
+    cp.addEventListener('click', function (ev) { ev.stopPropagation(); copyFb(fbSettleMsg(g), cp); });
     row1.appendChild(cp);
     acts.appendChild(row1);
-    if (window.DreamSalesTools) {
-      var edit = el('button', 'v2c-sub se-customer-edit', LANG === 'th' ? 'แก้ไข' : LANG === 'en' ? 'Edit' : '수정');
-      edit.type = 'button';
-      edit.addEventListener('click', function (ev) { ev.stopPropagation(); window.DreamSalesTools.openCustomer(g.items.map(function (x) { return x.id; })); });
-      acts.appendChild(edit);
-    }
 
     if (!archiveRec) {
       var row2 = el('div', 'v2c-a2');
-      var kb = el('button', 'v2c-sub keep', t('v2_keep_b'));
-      kb.type = 'button';
-      kb.addEventListener('click', function (ev) { ev.stopPropagation(); groupKeep(key); });
-      row2.appendChild(kb);
+      var held = !canceled && isHeld(key);
+      var stage = canceled ? 'restore' : (held ? 'cancel' : 'keep');
+      var lb = el('button', 'v2c-sub ' + stage,
+        canceled ? t('ai_restore_b') : (held ? t('v2_cancel_b') : t('v2_keep_b')));
+      lb.type = 'button';
+      lb.setAttribute('data-act', stage);
+      lb.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (stage === 'restore') cycleRestore(key);
+        else if (stage === 'cancel') cycleCancel(key);
+        else cycleHold(key);
+      });
+      row2.appendChild(lb);
 
-      var cb = el('button', 'v2c-sub cancel', t('v2_cancel_b'));
-      cb.type = 'button';
-      cb.addEventListener('click', function (ev) { ev.stopPropagation(); groupCancel(key); });
-      row2.appendChild(cb);
+      var ab = el('button', 'v2c-ai' + (canceled ? '' : (st ? ' ' + st : '')));
+      if (canceled) ab.textContent = t('ai_btn');
+      else if (st === 'queued') ab.textContent = t('ai_btn_queued');
+      else if (st === 'sent') ab.textContent = t('ai_btn_sent');
+      else if (st === 'failed') ab.textContent = t('ai_btn_failed');
+      else ab.textContent = t('ai_btn');
+      ab.type = 'button';
+      ab.disabled = canceled;
+      ab.setAttribute('data-ai-act', canceled ? 'off' : (st || 'idle'));
+      ab.title = t('ai_btn');
+      ab.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (canceled) return;
+        aiRequest(g);
+      });
+      row2.appendChild(ab);
       acts.appendChild(row2);
     }
     art.appendChild(acts);
-
-    /* 상품 목록 접기/펼치기 — 버튼 누를 때는 열리지 않게 */
-    art.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest('button')) return;
-      Q.open[key] = !Q.open[key];
-      paintCust();
-    });
     return art;
-  }
-
-  /* 펼쳤을 때 보이는 상품 번호 · 금액 (입금된 건은 초록) */
-  function custItems(g) {
-    var d = el('div', 'v2c-det');
-    var items = el('div', 'v2c-items');
-    g.items.forEach(function (x) {
-      var it = el('span', 'v2c-item' + (x.paid === 'paid' ? ' pay' : ''), (x.no || '-') + ' · ' + num(saleValue(x)) + t('won'));
-      items.appendChild(it);
-    });
-    d.appendChild(items);
-    return d;
   }
 
   function togglePack(key) {
@@ -1912,6 +2456,7 @@
       flashMsg(t('v2_unpacked_msg'));
       return;
     }
+    setHeld(key, false);           /* v35: 분류완료(포장)하면 보류 표시는 끝 */
     groupPack(key);
   }
 
@@ -2680,6 +3225,7 @@
 
   /* ── 11. 시작 ─────────────────────────────────────────────── */
   function start() {
+    aiLoadLocal();                 /* v35: AI정산서 발송 큐(기기 저장분) 먼저 읽기 */
     build();
     var root = document.documentElement;
     root.classList.toggle('role-owner', ROLE === 'owner');
@@ -2690,6 +3236,8 @@
     if (TABS[ROLE].indexOf(currentTab) < 0) v2SwitchTab('live');
     else v2SwitchTab(currentTab);
     paint();
+    /* v35: 클라우드가 붙는 순간부터 ai_send_queue 를 실시간 구독 (연결 전에는 1.5초마다 확인) */
+    setInterval(function () { if (!AIQ.watching && !AIQ.dead) aiWatch(); }, 1500);
     fetchOwnerHash().then(function (h) {
       if (h && lsGet('ds_owner_ok') && lsGet('ds_owner_ok') !== h && ROLE === 'owner') setRole('staff', true);
     });
@@ -2709,8 +3257,30 @@
     },
     rvState: function (patch) { Object.keys(patch || {}).forEach(function (k) { RV[k] = patch[k]; }); rvPaint(); },
     rvAmt: rvAmt, rvWeekSum: rvWeekSum, rvMonthSum: rvMonthSum, rvRateGet: rvRateGet,
-    open: function () { return { q: Q.q, filter: Q.filter, tab: currentTab }; },
+    open: function () { return { q: Q.q, filter: Q.filter, ai: Q.ai, tab: currentTab }; },
     krMap: function () { return krAll(); },
-    x: function () { return { id: XED.id, field: XED.field }; }
+    x: function () { return { id: XED.id, field: XED.field }; },
+    /* v35 검사용 손잡이 */
+    aiQueue: function () { return AIQ.items; },
+    aiResult: function (key, status, reason) {
+      var id = aiDocIdOf(key);
+      var e = AIQ.items[id] || { key: key };
+      e.status = aiNormStatus(status);
+      if (reason) e.failReason = String(reason);
+      e.updatedAt = Date.now();
+      AIQ.items[id] = e;
+      aiSaveLocal();
+      try { paint(); } catch (err) {}
+    },
+    aiSet: function (key, patch) {   /* 검사용: 큐 항목 직접 만들기 */
+      var id = aiDocIdOf(key);
+      AIQ.items[id] = Object.assign({ key: key, status: 'queued', requestedAt: Date.now() }, patch || {});
+      aiSaveLocal();
+      try { paint(); } catch (err) {}
+    },
+    aiReset: function () { AIQ.items = {}; aiSaveLocal(); try { paint(); } catch (err) {} },
+    aiSig: groupSig, aiDocId: aiDocIdOf, fbMsg: fbSettleMsg, shipOf: shipOf, totalOf: totalOf,
+    held: function (key) { return key ? isHeld(key) : holdAll(); },
+    sel: function () { return Object.keys(Q.sel); }
   };
 })();
