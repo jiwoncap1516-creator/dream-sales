@@ -23,6 +23,7 @@
 - **절대 삭제 금지(보호)** — 오늘·어제 `sb_sale_*`, `sb_sale_ids`, `sb_memo_*`, `sb_keep_by_fb`, `sb_trash_by_fb`, `sb_hold_by_fb`, `sb_ai_send_queue`, `sb_sellers`, `sb_fee_*`, `sb_cust_db`, `sb_regulars`, `sb_notice_tpl`, `sb_addr_*`, `sb_kr_by_fb`, `sb_daylog_index`, `sb_cls_index`, `ds_pin_*` · `ds_dev` · `ds_role` · `ds_owner_ok`, 화면의 미저장 입력값. 그 밖의 `ds_*` 와 다른 앱(`seori.*` · `dd_*` · `karrot*` · `naesu*`) 키는 절대 건드리지 않습니다.
 - **비운 사본도 그대로 보임** — 지운 오래된 사본은 스냅샷에서 받은 값을 메모리 사본(`STORE_GC.hydrated`)에 두고 `getJSON()` 이 읽습니다. 지난 날짜 마감본·분류표·기간 합계(`periodAllSales`/`revAllSales`)·복구 버튼이 그대로 동작하고, 저장공간이 완전히 꽉 차 `localStorage` 에 못 써도 새 판매 등록·조회는 메모리 사본 + Firestore 로 계속 됩니다. `STORE_GC.pruned` 키는 다시 로컬에 쓰지 않습니다.
 - `?shop=dream-sales-test*` 로만 바꿀 수 있는 클라우드 검증 구역을 추가했습니다(운영 `shops/dream-sales` 는 바꾸지 못함).
+- `mergeIndex`(마감·분류표 날짜 목록)는 새 기기에서 서버 목록을 그대로 받은 경우 서버로 되돌려 쓰지 않고, 로컬에만 있는 날짜가 있을 때만 합집합을 올립니다 (새 기기 로그인만으로 운영 쓰기가 생기던 것 제거 · 운영 쓰기 0).
 
 ### ② 화면 복귀 자동 재연결 · sw.js update()
 - `startCloudSync()` 가 구독 해제 함수를 `CL.subs` 에 모아 두고, 다시 붙일 때 옛 구독을 정리한 뒤 **sales · kv · keep · trash** 4개 `onSnapshot` 을 오류 콜백과 함께 다시 겁니다. `subscription 오류` / `마지막 스냅샷 60초 초과` / `오프라인→온라인` / `local 모드 부팅 실패` 를 감지합니다.
