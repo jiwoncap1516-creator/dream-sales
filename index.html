@@ -10992,14 +10992,17 @@
       if (!Array.isArray(rem)) return false;
       var cur = getJSON(key, []);
       var out = (Array.isArray(cur) ? cur : []).slice();
-      var grew = false;
-      rem.forEach(function (x) { if (out.indexOf(x) < 0) { out.push(x); grew = true; } });
+      rem.forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
+      /* v36: 내 기기에만 있는 날짜(서버에 없는 항목)가 있을 때만 서버로 되돌려 합칩니다.
+         새 기기에서 서버 목록을 그대로 받은 것만으로 불필요한 쓰기를 하지 않습니다 (운영 쓰기 0). */
+      var extraLocal = false;
+      (Array.isArray(cur) ? cur : []).forEach(function (x) { if (rem.indexOf(x) < 0) extraLocal = true; });
       if (key === K.daylogIdx) out.sort().reverse();
       var raw = JSON.stringify(out);
       if (lsGet(key) !== raw) {
         if (!lsSetRaw(key, raw)) STORE_GC.hydrated[key] = raw;
       }
-      return grew ? raw : true;
+      return extraLocal ? raw : true;
     }
 
     function applyMapSnap(kind, qs) {
