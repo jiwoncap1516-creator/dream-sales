@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- 2026-12-20 · v36: 폰 저장공간(localStorage 5MB · 도메인 공유) 자동 정리 —
+     QuotaExceededError·용량 높음일 때 서버(Firestore kv)에 이미 있는 3일 이전 사본
+     (마감기록·분류표·지난 백업·지난 정산보드·오래된 판매)만 비우고 메모리 사본으로 보여 준다.
+     오늘·어제 판매·메모·킵·휴지통·보류·AI대기·셀러·설정·비밀번호·기기값은 절대 보존.
+     화면 복귀(visibilitychange·pageshow) 시 끊긴 Firestore 구독 자동 재연결 + sw update(). -->
 <!-- 2026-12-14 · Dream Sales 독립 웹앱(GitHub Pages + Firebase) — 피클 미니앱과 같은 화면·기능.
      ① 기기 저장(localStorage) 위에 Firestore `shops/dream-sales/{sales,kv,keep,trash}` 실시간 공유
         → 폰·PC 여러 대에서 동시에 입력해도 서로 바로 보임 (지원님 · 와이프 · 직원)
@@ -31,6 +36,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
+  <meta name="app-version" content="v36" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -6029,7 +6035,7 @@
       return K.memoPrefix + encodeURIComponent((tt || '-') + '||' + (fb || '-'));
     }
     function getMemo(tt, fb) {
-      try { return localStorage.getItem(memoKey(tt, fb)) || ''; } catch (e) { return ''; }
+      try { return lsGet(memoKey(tt, fb)) || ''; } catch (e) { return ''; }
     }
     function setMemo(tt, fb, v) {
       const txt = String(v == null ? '' : v).trim();
@@ -6124,7 +6130,12 @@
     };
 
     function getJSON(k, fb) {
-      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+      try {
+        /* v36: 저장공간이 꽉 차 로컬에 못 쓴 값·비운 오래된 사본은 메모리 사본(hydrated)을 읽는다 */
+        const v = (typeof STORE_GC !== 'undefined' && STORE_GC && STORE_GC.hydrated && STORE_GC.hydrated[k] != null)
+          ? STORE_GC.hydrated[k] : localStorage.getItem(k);
+        return v ? JSON.parse(v) : fb;
+      }
       catch (e) { return fb; }
     }
     function setJSON(k, v) { lsSet(k, JSON.stringify(v)); }
@@ -10430,13 +10441,230 @@
       appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
     };
     var SHOP_PATH = ['shops', 'dream-sales'];
+    /* 🧪 v36: 클라우드 검증용 테스트 구역 — dream-sales-test* 이름만 허용 (운영 dream-sales 는 이 주소로 못 바꿈) */
+    (function () {
+      try {
+        var ts = new URLSearchParams(location.search).get('shop') || '';
+        if (/^dream-sales-test[0-9a-z-]*$/.test(ts)) SHOP_PATH = ['shops', ts];
+      } catch (e) {}
+    })();
 
     var CL = {
       on: false, db: null, fs: null, dev: '', applying: false,
       state: 'boot', q: new Map(), timer: 0, pending: 0, lastAt: 0, fails: 0,
       pinHash: '', cfgRef: null, keepShadow: null, trashShadow: null, aiKey: '',
-      gone: {}, seenSales: null, seenMap: { keep: null, trash: null }, booted: false
+      gone: {}, seenSales: null, seenMap: { keep: null, trash: null }, booted: false,
+      /* v36: 구독 해제 함수 모음 · 다시 연결·오류 추적 */
+      subs: [], subErr: false, booting: false, bootFailed: false, rebinding: false
     };
+
+    /* ══════════════════════════════════════════════════════════════════
+       🧹 v36: 저장공간 자동 정리 (localStorage 5MB · 도메인 공유)
+       · 같은 주소(jiwoncap1516-creator.github.io)의 모든 앱이 5MB 한 통을 같이 써서
+         꽉 차면(QuotaExceededError) 서버 데이터가 와도 저장·표시가 안 되던 문제 해결.
+       · 규칙: 이 앱(dream-sales)의 sb_* 사본 중
+           ① Firestore kv 에 이미 올라가 있다고 확인된 것 (cloudKeys/hydrated)
+           ② 오늘 기준 3일보다 오래된 것 (마감기록·분류표·지난 백업·지난 정산보드·오래된 판매)
+         만 비운다. 비운 키는 다시 로컬에 쓰지 않고 서버에서 메모리 사본으로만 보여 준다.
+       · 절대 보호: 오늘·어제 판매(sb_sale_*) · 메모(sb_memo_*) · 킵(sb_keep_by_fb) ·
+         휴지통(sb_trash_by_fb) · 보류(sb_hold_by_fb) · AI 발송 대기(sb_ai_send_queue) ·
+         셀러(sb_sellers·sb_fee_*) · 고객DB·단골·주소·고지문구 · 인덱스(daylog/cls) ·
+         비밀번호·기기값(ds_pin_* · ds_dev · ds_role) · 미저장 입력값(화면 칸)
+       ══════════════════════════════════════════════════════════════════ */
+    var STORE_GC = {
+      DAYS: 3,
+      HIGH_BYTES: 8000000,   /* UTF-16 바이트 기준 약 4M자 (Chrome 5MiB 한도의 약 76%) 이상이면 앱 시작 시 선제 정리 */
+      armed: false,          /* 이 기기가 저장공간 부족을 한 번이라도 겪었는지 (ds_gc_on) */
+      cloudKeys: {},         /* logical key → 1 : Firestore kv 에 있다고 확인된 키 */
+      pruned: {},            /* logical key → 1 : 오래되어 로컬에서 비운 키 (다시 로컬에 안 씀) */
+      hydrated: {},          /* logical key → raw : 로컬 대신 메모리에만 둔 사본 (서버 값) */
+      runs: 0, freed: 0, lastAt: 0, writeFails: 0, busy: false,
+      lastSnapAt: 0, subErr: false, lastBytes: 0
+    };
+    try { STORE_GC.armed = !!localStorage.getItem('ds_gc_on'); } catch (e) {}
+
+    function gcCutoff() { return shiftDays(-STORE_GC.DAYS); }
+    function gcIsOldDate(d) {
+      d = String(d || '').slice(0, 10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < gcCutoff();
+    }
+    function gcIsoLocalDate(iso) {
+      try {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      } catch (e) { return ''; }
+    }
+    function gcPersistArm() {
+      try { if (localStorage.getItem('ds_gc_on') == null) localStorage.setItem('ds_gc_on', String(Date.now())); } catch (e) {}
+    }
+    function armGc(reason) {
+      if (STORE_GC.armed) { gcPersistArm(); return; }
+      STORE_GC.armed = true;
+      gcPersistArm();
+      try { console.info('[storage] auto-clean armed:', reason || ''); } catch (e) {}
+    }
+    function isQuotaErr(e) {
+      if (!e) return false;
+      var n = String(e.name || ''), c = String(e.code || ''), m = String(e.message || '');
+      return n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED' || c === '22' || c === '1014' || /quota/i.test(m);
+    }
+    function storageBytes() {
+      var n = 0;
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k == null) continue;
+          var v = localStorage.getItem(k) || '';
+          n += (k.length + v.length) * 2;
+        }
+      } catch (e) {}
+      STORE_GC.lastBytes = n;
+      return n;
+    }
+    /* logical key(sb_…) → 정리 후보면 {key, kind, date} · 보호 대상이면 null */
+    function gcPrunable(logicalKey, raw) {
+      if (!logicalKey || logicalKey.indexOf('sb_') !== 0) return null;
+      /* 절대 보호: 지금 작업·설정·인덱스·비밀번호·기기값 */
+      if (logicalKey === K.sellers || logicalKey === K.saleIds || logicalKey === K.keep || logicalKey === K.trash ||
+          logicalKey === K.custDb || logicalKey === K.noticeTpl || logicalKey === K.regulars ||
+          logicalKey === K.addrIds || logicalKey.indexOf(K.addrPrefix) === 0 ||
+          logicalKey === K.daylogIdx || logicalKey === K.clsIdx ||
+          logicalKey === 'sb_hold_by_fb' || logicalKey === 'sb_kr_by_fb' || logicalKey === 'sb_ai_send_queue' ||
+          (logicalKey.indexOf(K.memoPrefix) === 0 && logicalKey !== K_MEMOBACK) || logicalKey.indexOf('sb_fee_') === 0) return null;
+      if (logicalKey === K.keepBack || logicalKey === K_DAYBACK || logicalKey === K_MEMOBACK || logicalKey === K_BACKUP) {
+        var rec = null;
+        try { rec = JSON.parse(raw); } catch (e) { rec = null; }
+        var at = rec && rec.at ? gcIsoLocalDate(rec.at) : '';
+        if (!at || !gcIsOldDate(at)) return null;
+        return { key: logicalKey, kind: 'backup', date: at };
+      }
+      if (logicalKey.indexOf('sb_payboard_') === 0) {
+        var m = /_(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/.exec(logicalKey);
+        if (!m || !gcIsOldDate(m[2])) return null;
+        return { key: logicalKey, kind: 'payboard', date: m[2] };
+      }
+      if (logicalKey.indexOf(K.clsDayPrefix) === 0) {
+        var cd = logicalKey.slice(K.clsDayPrefix.length).replace(/_r\d+$/, '');
+        if (!gcIsOldDate(cd)) return null;
+        return { key: logicalKey, kind: 'cls', date: cd };
+      }
+      if (logicalKey.indexOf(K.daylogPrefix) === 0) {
+        var dd = logicalKey.slice(K.daylogPrefix.length);
+        if (!gcIsOldDate(dd)) return null;
+        return { key: logicalKey, kind: 'daylog', date: dd };
+      }
+      if (logicalKey.indexOf(K.salePrefix) === 0) {
+        var sid = logicalKey.slice(K.salePrefix.length);
+        var s = null;
+        try { s = JSON.parse(raw); } catch (e) { s = null; }
+        var sd = s && s.date ? String(s.date).slice(0, 10) : '';
+        if (!gcIsOldDate(sd)) return null;
+        return { key: logicalKey, kind: 'sale', date: sd, id: sid };
+      }
+      return null;
+    }
+    function gcRawKey(logicalKey) { return TEST ? (TEST_P + logicalKey) : logicalKey; }
+    function gcRemoveLocal(logicalKey) {
+      try { localStorage.removeItem(gcRawKey(logicalKey)); } catch (e) {}
+    }
+    /* localStorage 안에서 '오래되었고 + 서버에 있다고 확인된' 사본 목록 (지울 수 있는 것만) */
+    function gcCandidates() {
+      var out = [];
+      var keys = [];
+      try { for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); } catch (e) { return out; }
+      keys.forEach(function (rawKey) {
+        if (!rawKey) return;
+        var isTest = rawKey.indexOf(TEST_P + 'sb_') === 0;
+        var logical;
+        if (isTest) logical = rawKey.slice(TEST_P.length);
+        else if (rawKey.indexOf('sb_') === 0) logical = rawKey;
+        else return;
+        try {
+          var val = localStorage.getItem(rawKey);
+          var info = gcPrunable(logical, val);
+          if (!info) return;
+          /* 서버(Firestore kv/sales)에 이미 저장됐다고 확인된 것만 — 확인 안 되면 절대 안 지움 */
+          if (!isTest) {
+            var confirmed = !!STORE_GC.cloudKeys[logical] || STORE_GC.hydrated[logical] != null ||
+              (info.kind === 'sale' && !!(CL.seenSales && CL.seenSales[info.id]));
+            if (!confirmed) return;
+          }
+          info.rawKey = rawKey;
+          info.test = isTest;
+          info.bytes = (rawKey.length + (val || '').length) * 2;
+          out.push(info);
+        } catch (e) {}
+      });
+      /* 지난 백업·정산보드 → 분류표 → 마감기록 → 오래된 판매 순, 같은 종류는 오래된 날짜부터 */
+      var rank = { backup: 0, payboard: 1, cls: 2, daylog: 3, sale: 4 };
+      out.sort(function (a, b) {
+        var r = (rank[a.kind] || 9) - (rank[b.kind] || 9);
+        return r || String(a.date).localeCompare(String(b.date));
+      });
+      return out;
+    }
+    /* 안전 정리 실행 — 오래된 사본(3일 이전 · 서버 확인)만 비운다. allowSales=false 면 판매 사본은 보류 */
+    function gcStorage(reason, allowSales) {
+      if (STORE_GC.busy) return 0;
+      STORE_GC.busy = true;
+      var freed = 0, n = 0;
+      try {
+        var list = gcCandidates();
+        list.forEach(function (c) {
+          if (c.kind === 'sale' && !allowSales) return;
+          try { localStorage.removeItem(c.rawKey); } catch (e) { return; }
+          if (!c.test) STORE_GC.pruned[c.key] = 1;
+          freed += c.bytes; n++;
+        });
+      } finally { STORE_GC.busy = false; }
+      if (n) {
+        STORE_GC.runs++; STORE_GC.freed += freed; STORE_GC.lastAt = Date.now();
+        if (STORE_GC.armed) gcPersistArm();   /* 꽉 차서 못 적어 둔 정리모드 표시를 공간이 생긴 뒤에 기록 */
+        try { console.info('[storage] 정리(' + (reason || 'quota') + '): ' + n + '개 · ' + Math.round(freed / 1024) + 'KB 확보'); } catch (e) {}
+        try { scheduleRender(); } catch (e) {}
+      }
+      return freed;
+    }
+    /* 앱 시작·화면 복귀 때: 저장공간이 차 있으면(또는 이미 정리 중인 기기면) 오래된 사본 정리 */
+    function storageBootCheck(why) {
+      var bytes = storageBytes();
+      var over = bytes >= STORE_GC.HIGH_BYTES;
+      if (over) armGc(why || 'boot');
+      if (!over && !STORE_GC.armed) return 0;
+      var freed = gcStorage(why || 'boot', over);
+      if (STORE_GC.armed) gcPersistArm();
+      return freed;
+    }
+    /* 원시 로컬 쓰기 — QuotaExceededError 면 안전 정리 후 다시 시도. 성공 시 true */
+    function lsSetRaw(key, val) {
+      try {
+        localStorage.setItem(key, val);
+        if (STORE_GC.hydrated[key] != null) delete STORE_GC.hydrated[key];
+        return true;
+      } catch (e) {
+        if (!isQuotaErr(e)) { STORE_GC.writeFails++; return false; }
+      }
+      armGc('quota');
+      gcStorage('quota', false);
+      try {
+        localStorage.setItem(key, val);
+        if (STORE_GC.hydrated[key] != null) delete STORE_GC.hydrated[key];
+        return true;
+      } catch (e2) {}
+      gcStorage('quota', true);   /* 그래도 부족하면 오래된 판매 사본까지 */
+      try {
+        localStorage.setItem(key, val);
+        if (STORE_GC.hydrated[key] != null) delete STORE_GC.hydrated[key];
+        return true;
+      } catch (e3) {}
+      STORE_GC.writeFails++;
+      return false;
+    }
+    function lsGet(k) {
+      if (STORE_GC && STORE_GC.hydrated && STORE_GC.hydrated[k] != null) return STORE_GC.hydrated[k];
+      try { return localStorage.getItem(k); } catch (e) { return null; }
+    }
 
     function dsDevice() {
       var d = '';
@@ -10466,11 +10694,13 @@
 
     /* ── 저장 (localStorage + 클라우드) ───────────────── */
     function lsSet(k, v) {
-      try { localStorage.setItem(k, v); } catch (e) {}
+      if (!lsSetRaw(k, v)) STORE_GC.hydrated[k] = v;   /* 꽉 차도 화면·계산은 계속 (메모리 사본) */
+      else if (STORE_GC.armed) { try { if (gcPrunable(k, v)) STORE_GC.hydrated[k] = v; } catch (e) {} }
       cloudPush(k, v);
     }
     function lsRemove(k) {
       try { localStorage.removeItem(k); } catch (e) {}
+      if (STORE_GC) { delete STORE_GC.hydrated[k]; delete STORE_GC.pruned[k]; }
       cloudPush(k, null);
     }
 
@@ -10613,9 +10843,25 @@
           if (CL.gone[id] && now - CL.gone[id] < 90000) return;
           var rec = d.data() || {};
           if (typeof rec.d !== 'string') return;
-          if (localStorage.getItem(K.salePrefix + id) !== rec.d) {
-            try { localStorage.setItem(K.salePrefix + id, rec.d); } catch (e) {}
+          var key = K.salePrefix + id;
+          var recDate = '';
+          try { var p = JSON.parse(rec.d); recDate = p && p.date ? String(p.date).slice(0, 10) : ''; } catch (e) {}
+          var oldSale = gcIsOldDate(recDate);
+          if (oldSale && (STORE_GC.pruned[key] || STORE_GC.armed)) {
+            /* v36: 저장공간이 차던 기기 — 3일 이전 판매 사본은 로컬에 두지 않음 (오늘·어제는 절대 보존) */
+            STORE_GC.pruned[key] = 1;
+            STORE_GC.hydrated[key] = rec.d;
+            gcRemoveLocal(key);
+            ids.push(id);
+            return;
           }
+          var localRaw = null;
+          try { localRaw = localStorage.getItem(key); } catch (e) {}
+          if (localRaw !== rec.d) {
+            if (!lsSetRaw(key, rec.d)) STORE_GC.hydrated[key] = rec.d;   /* 꽉 차도 화면은 계속 */
+          }
+          /* 오래된 판매는 서버 값의 메모리 사본을 항상 유지 — 나중에 공간이 부족해 로컬 사본을 비워도 화면·합계 그대로 */
+          if (oldSale) STORE_GC.hydrated[key] = rec.d;
           ids.push(id);
         });
         var live = {};
@@ -10626,7 +10872,10 @@
             if (live[id]) return;
             if (CL.gone[id]) { return; }
             if (CL.q.has('sales/' + id)) return;
-            try { localStorage.removeItem(K.salePrefix + id); } catch (e) {}
+            var goneKey = K.salePrefix + id;
+            gcRemoveLocal(goneKey);
+            delete STORE_GC.hydrated[goneKey];
+            delete STORE_GC.pruned[goneKey];
           });
         }
         CL.seenSales = live;
@@ -10639,8 +10888,8 @@
           return ta - tb;
         }).forEach(function (id) { out.push(id); });
         var raw = JSON.stringify(out);
-        if (localStorage.getItem(K.saleIds) !== raw) {
-          try { localStorage.setItem(K.saleIds, raw); } catch (e) {}
+        if (lsGet(K.saleIds) !== raw) {
+          if (!lsSetRaw(K.saleIds, raw)) STORE_GC.hydrated[K.saleIds] = raw;
         }
       } finally {
         CL.applying = false;
@@ -10652,12 +10901,38 @@
       var now = Date.now();
       var pushBack = {};
       var changed = false;
+      STORE_GC.lastSnapAt = now;
+      STORE_GC.subErr = false;
       CL.applying = true;
       try {
         qs.forEach(function (d) {
           var o = d.data() || {};
           if (typeof o.k !== 'string' || typeof o.v !== 'string') return;
-          if (o.by === CL.dev && now - (o.t || 0) < 3000) return;   /* 방금 내가 쓴 것 */
+          STORE_GC.cloudKeys[o.k] = 1;                  /* Firestore kv 에 있는 키 — 서버 확인 완료 */
+          var oldInfo = gcPrunable(o.k, o.v);
+          var ownRecent = (o.by === CL.dev && now - (o.t || 0) < 3000);
+          if (oldInfo) {
+            if (STORE_GC.pruned[o.k] || STORE_GC.armed) {
+              /* v36: 3일 이전 사본은 로컬에 다시 쓰지 않고 메모리 사본으로 보여 준다 */
+              STORE_GC.pruned[o.k] = 1;
+              STORE_GC.hydrated[o.k] = o.v;
+              var oldLocalRaw = null;
+              try { oldLocalRaw = localStorage.getItem(o.k); } catch (e2) {}
+              gcRemoveLocal(o.k);
+              if (oldLocalRaw != null) { STORE_GC.runs++; STORE_GC.freed += (o.k.length + oldLocalRaw.length) * 2; STORE_GC.lastAt = Date.now(); }
+              return;
+            }
+            if (ownRecent) return;   /* 방금 내가 쓴 것 */
+            var oldRaw = null;
+            try { oldRaw = localStorage.getItem(o.k); } catch (e) {}
+            if (oldRaw !== o.v) {
+              lsSetRaw(o.k, o.v);
+              changed = true;
+            }
+            STORE_GC.hydrated[o.k] = o.v;   /* 나중에 공간이 부족해 로컬 사본을 비워도 메모리 사본으로 남게 */
+            return;
+          }
+          if (ownRecent) return;   /* 방금 내가 쓴 것 */
           var r = applyKvValue(o.k, o.v);
           if (r === true) changed = true;
           else if (typeof r === 'string') { changed = true; pushBack[o.k] = r; }
@@ -10666,6 +10941,9 @@
         CL.applying = false;
       }
       Object.keys(pushBack).forEach(function (k) { cloudPush(k, pushBack[k]); });
+      if (STORE_GC.armed) gcPersistArm();
+      /* v36: 스냅샷을 받은 뒤에도 저장공간이 차 있으면(또는 정리 중인 기기면) 오래된 사본 정리 */
+      try { setTimeout(function () { storageBootCheck('kv'); }, 0); } catch (e) {}
       if (changed) scheduleRender();
     }
 
@@ -10675,8 +10953,9 @@
       if (key.indexOf(K.salePrefix) === 0) return false;
       if (key === K.custDb) return mergeCustDb(v);
       if (key === K.daylogIdx || key === K.clsIdx) return mergeIndex(key, v);
-      if (localStorage.getItem(key) === v) return false;
-      try { localStorage.setItem(key, v); } catch (e) { return false; }
+      if (lsGet(key) === v) return false;
+      if (lsSetRaw(key, v)) return true;
+      STORE_GC.hydrated[key] = v;   /* 저장공간이 꽉 차도 메모리로 보여 주고 계산은 계속 */
       return true;
     }
 
@@ -10700,8 +10979,8 @@
         out[k] = u;
       });
       var raw = JSON.stringify(out);
-      if (localStorage.getItem(K.custDb) !== raw) {
-        try { localStorage.setItem(K.custDb, raw); } catch (e) {}
+      if (lsGet(K.custDb) !== raw) {
+        if (!lsSetRaw(K.custDb, raw)) STORE_GC.hydrated[K.custDb] = raw;
       }
       return grew ? raw : true;
     }
@@ -10717,8 +10996,8 @@
       rem.forEach(function (x) { if (out.indexOf(x) < 0) { out.push(x); grew = true; } });
       if (key === K.daylogIdx) out.sort().reverse();
       var raw = JSON.stringify(out);
-      if (localStorage.getItem(key) !== raw) {
-        try { localStorage.setItem(key, raw); } catch (e) {}
+      if (lsGet(key) !== raw) {
+        if (!lsSetRaw(key, raw)) STORE_GC.hydrated[key] = raw;
       }
       return grew ? raw : true;
     }
@@ -10753,8 +11032,8 @@
         CL.seenMap[kind] = {};
         Object.keys(docMap).forEach(function (k) { CL.seenMap[kind][k] = 1; });
         var raw = JSON.stringify(next);
-        if (localStorage.getItem(keyOf) !== raw) {
-          try { localStorage.setItem(keyOf, raw); } catch (e) {}
+        if (lsGet(keyOf) !== raw) {
+          if (!lsSetRaw(keyOf, raw)) STORE_GC.hydrated[keyOf] = raw;
           changed = true;
         }
         if (kind === 'keep') CL.keepShadow = next; else CL.trashShadow = next;
@@ -10765,30 +11044,116 @@
     }
 
     /* ── 연결 · 첫 데이터 ─────────────────────────────── */
+    /* v36: 화면 복귀·오류 때 다시 붙일 수 있게 구독 해제 함수를 모아 둔다 */
+    function stopCloudSubs() {
+      (CL.subs || []).forEach(function (un) { try { if (typeof un === 'function') un(); } catch (e) {} });
+      CL.subs = [];
+    }
     function startCloudSync() {
       if (!CL.db || !CL.fs) return;
       hideGate();
       CL.on = true;
       CL.dev = CL.dev || dsDevice();
       setCloud('boot');
+      stopCloudSubs();
       var fs = CL.fs;
       var base = [CL.db].concat(SHOP_PATH);
-      var opts = { includeMetadataChanges: false };
-      fs.onSnapshot(fs.collection.apply(null, base.concat(['sales'])), function (qs) {
+      var onErr = function (name) {
+        return function (e) {
+          console.warn('[cloud] ' + name, e && e.message);
+          STORE_GC.subErr = true;
+          CL.subErr = true;
+          setCloud('err');
+        };
+      };
+      var touch = function () {
+        STORE_GC.lastSnapAt = Date.now();
+        STORE_GC.subErr = false;
+        CL.subErr = false;
+      };
+      CL.subs.push(fs.onSnapshot(fs.collection.apply(null, base.concat(['sales'])), function (qs) {
+        touch();
         applySalesSnap(qs);
-        if (CL.state === 'boot') setCloud('live');
-      }, function (e) { console.warn('[cloud] sales', e && e.message); setCloud('err'); });
-      fs.onSnapshot(fs.collection.apply(null, base.concat(['kv'])), function (qs) { applyKvSnap(qs); });
-      fs.onSnapshot(fs.collection.apply(null, base.concat(['keep'])), function (qs) { applyMapSnap('keep', qs); });
-      fs.onSnapshot(fs.collection.apply(null, base.concat(['trash'])), function (qs) { applyMapSnap('trash', qs); });
+        if (CL.state === 'boot' || CL.state === 'err') setCloud('live');
+      }, onErr('sales')));
+      CL.subs.push(fs.onSnapshot(fs.collection.apply(null, base.concat(['kv'])), function (qs) {
+        touch();
+        applyKvSnap(qs);
+        if (CL.state === 'boot' || CL.state === 'err') setCloud('live');
+      }, onErr('kv')));
+      CL.subs.push(fs.onSnapshot(fs.collection.apply(null, base.concat(['keep'])), function (qs) {
+        touch();
+        applyMapSnap('keep', qs);
+      }, onErr('keep')));
+      CL.subs.push(fs.onSnapshot(fs.collection.apply(null, base.concat(['trash'])), function (qs) {
+        touch();
+        applyMapSnap('trash', qs);
+      }, onErr('trash')));
       setCloud('live');
+      /* v36: 클라우드가 늦게 붙기 전에 쌓인 밀어 올리기(q)가 있으면 바로 보낸다 */
+      try { flushQueue(); } catch (e) {}
       /* 📱 PC 화면이 읽은 채팅 손님 목록을 폰과 공유 (shops/dream-sales/live/chatQueue) */
       try { if (typeof cqBoot === 'function') cqBoot(); } catch (e) {}
       /* 💬 큰 채팅창을 로그인·연결 전에 먼저 열어 두었어도 이제 대화 줄을 받는다 */
       try { if (typeof cfBoot === 'function') cfBoot(); } catch (e) {}
     }
 
+    /* v36: 화면 복귀(visibilitychange·pageshow·online) 때 끊긴 Firestore 구독 자동 재연결.
+       로컬 값·화면·입력 칸은 건드리지 않고 구독만 다시 붙인다. */
+    function cloudRebind(why) {
+      if (CL.rebinding) return;
+      if (navigator.onLine === false) { if (CL.on) setCloud('err'); return; }
+      if (!CL.db || !CL.fs) {
+        /* 부팅이 실패했던 기기면 조용히 다시 시도 */
+        if (CL.bootFailed && !CL.booting) { CL.bootFailed = false; try { cloudBoot(); } catch (e) {} }
+        return;
+      }
+      if (!CL.on) {
+        var ok = '';
+        try { ok = localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
+        if (ok && CL.pinHash && ok === CL.pinHash) startCloudSync();
+        return;
+      }
+      CL.rebinding = true;
+      try {
+        startCloudSync();
+        try { if (typeof window.ds2NetResume === 'function') window.ds2NetResume(); } catch (e) {}
+        try { flushQueue(); } catch (e) {}
+      } finally {
+        setTimeout(function () { CL.rebinding = false; }, 1200);
+      }
+    }
+
+    function swUpdateCheck() {
+      try {
+        if (!('serviceWorker' in navigator) || !navigator.serviceWorker.getRegistration) return;
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg) { try { reg.update(); } catch (e) {} }
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
+    function cloudResume(why, force) {
+      if (document.visibilityState === 'hidden') return;
+      swUpdateCheck();
+      try { if (typeof storageBootCheck === 'function') storageBootCheck(why || 'resume'); } catch (e) {}
+      var stale = !STORE_GC.lastSnapAt || (Date.now() - STORE_GC.lastSnapAt > 60000);
+      var broken = STORE_GC.subErr || !CL || CL.subErr || CL.state === 'err' || CL.state === 'local';
+      if (force || stale || broken) cloudRebind(why || 'resume');
+      else if (CL && CL.on) { try { flushQueue(); } catch (e) {} }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { try { cloudResume('visibility'); } catch (e) {} }
+    });
+    window.addEventListener('pageshow', function (ev) {
+      try { cloudResume('pageshow', !!(ev && ev.persisted)); } catch (e) {}
+    });
+    window.addEventListener('online', function () { try { cloudResume('online', true); } catch (e) {} });
+    window.addEventListener('offline', function () { try { if (CL && CL.on) { STORE_GC.subErr = true; setCloud('err'); } } catch (e) {} });
+
     function cloudBoot() {
+      if (CL.booting) return;
+      CL.booting = true;
       setCloud('boot');
       CL.dev = dsDevice();
       CL.bootP = new Promise(function (r) { CL.bootResolve = r; });
@@ -10834,6 +11199,8 @@
           try { ok = localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
           /* 비밀번호가 바뀌었으면 이 기기도 다시 잠금 */
           if (ok && ok !== CL.pinHash) { try { localStorage.removeItem('ds_pin_ok'); } catch (e) {} ok = ''; }
+          CL.booting = false;
+          CL.bootFailed = false;
           bootDone();
           if (ok === CL.pinHash) { startCloudSync(); }
           else { gateReady(); showGate(false); setCloud('locked'); }
@@ -10841,6 +11208,8 @@
         });
       }).catch(function (err) {
         console.warn('[cloud] boot failed', err && err.message);
+        CL.booting = false;
+        CL.bootFailed = true;
         setCloud('local');
         var ok = '';
         try { ok = localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
@@ -10853,7 +11222,8 @@
 
     function watchConfig(fsMod) {
       if (!CL.cfgRef) return;
-      fsMod.onSnapshot(CL.cfgRef, function (snap) {
+      try { if (CL.cfgSub) CL.cfgSub(); } catch (e) {}
+      CL.cfgSub = fsMod.onSnapshot(CL.cfgRef, function (snap) {
         if (!snap || !snap.exists()) return;
         var h = (snap.data() || {}).pinHash;
         if (!h || h === CL.pinHash) return;
@@ -10862,7 +11232,7 @@
         var ok = '';
         try { ok = localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
         if (ok && ok !== h) { /* 다른 기기에서 바꿈 — 지금 쓰는 화면은 그대로 두고 다음에 잠금 */ }
-      });
+      }, function (e) { console.warn('[cloud] config', e && e.message); STORE_GC.subErr = true; });
     }
 
     /* ── 🔒 매장 비밀번호 (기기당 1회) ─────────────────── */
@@ -10964,10 +11334,21 @@
       });
     }
 
-    /* ── 오프라인에서도 열리게: 서비스 워커 ────────────── */
+    /* ── 오프라인에서도 열리게: 서비스 워커 (+v36: 새 버전 확인·즉시 적용) ── */
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          try { reg.update(); } catch (e) {}
+          var promote = function (w) { if (!w) return; try { w.postMessage('skipWaiting'); } catch (e) {} };
+          if (reg.waiting) promote(reg.waiting);
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) promote(nw);
+            });
+          });
+        }).catch(function () {});
       });
     }
 
@@ -13182,7 +13563,7 @@
       if (!CL.db || !CL.fs) { CF.state = 'off'; return; }
       try {
         CF.self = CF.self || CL.dev || ('cf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
-        CF.ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', CF_COLL, 'chatFeed');
+        CF.ref = CL.fs.doc.apply(null, [CL.db].concat(SHOP_PATH, [CF_COLL, 'chatFeed']));
         CF.on = true;
         CL.fs.onSnapshot(CF.ref, function (snap) {
           CF.state = 'on';
@@ -15053,7 +15434,7 @@
       if (!TEST || !CF_TEST || OVERLAY || CQ.on) return;
       if (!CL.db || !CL.fs) return;
       try {
-        CQ.ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', CF_COLL, 'chatQueue');
+        CQ.ref = CL.fs.doc.apply(null, [CL.db].concat(SHOP_PATH, [CF_COLL, 'chatQueue']));
         CQ.on = true;
         CL.fs.onSnapshot(CQ.ref, function (snap) {
           CQ.state = 'on';
@@ -15537,6 +15918,8 @@
     function dsBoot() {
       wireDs();
       if (OVERLAY) { ovBoot(); return; }
+      /* v36: 앱 시작 시 저장공간이 차 있으면 오래된 사본부터 안전 정리 */
+      try { storageBootCheck('boot'); } catch (e) {}
       if (TEST) { testBoot(); return; }
       setCloud('boot');
       /* 홈 화면 바로가기(?tab=cust 등)로 열면 그 탭부터 */

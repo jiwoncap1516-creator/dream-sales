@@ -8,6 +8,34 @@
 - 저장소: Firebase Firestore `dream-karrot-shop` 프로젝트의 `shops/dream-sales/**`
   (기존 당근·번장 앱과 같은 프로젝트, 경로만 분리 · 무료 Spark 요금제, 카드 등록 없음)
 
+## 🧹 저장공간 자동 정리 · 기록복구 · 화면 복귀 자동 재연결 (2026-12-20 · sw v36)
+
+지원님 폰(크롬·홈화면 앱)에서 같은 주소(`jiwoncap1516-creator.github.io`)의 앱들이 `localStorage` 5MB 한 통을 같이 쓰다가 꽉 차면(`QuotaExceededError`) Firestore 에 오늘 기록(예: 87건)이 와도 폰에 못 써서 **옛날 화면(`0원`)에서 멈추고 새 매출이 기록되지 않던 문제**를 긴급 수정했습니다. 기존 UI·레이아웃·저장 키 경로(`sb_*` · `shops/dream-sales` · `ds_test_sb_*`)는 하나도 바꾸지 않았습니다.
+
+### ① 안전한 자동 정리 (`STORE_GC` · `gcStorage` · `lsSetRaw`)
+- 모든 로컬 쓰기(`lsSet` · `setJSON` · `applySalesSnap` · `applyKvSnap` · `applyKvValue` · `mergeCustDb` · `mergeIndex` · `applyMapSnap` · `aiSaveLocal`)가 공통 `lsSetRaw()` 를 거칩니다. `QuotaExceededError` 가 나면 **자동 정리 → 다시 저장**을 한 번에 합니다.
+- 앱 시작(`storageBootCheck('boot')`)·스냅샷 도착(`applyKvSnap`)·화면 복귀 때 로컬 사용량이 높으면(UTF-16 바이트 약 4M자 = Chrome 5MiB 한도의 약 76%) 정리 모드(`ds_gc_on`)로 전환해, 이후에도 오래된 사본을 로컬에 쌓지 않습니다.
+- **정리 대상(이것만 지움)** — 이 앱의 `sb_*` 사본 중 ① Firestore(`kv`/`sales`)에 이미 올라가 있다고 확인된 것(`cloudKeys`/`hydrated`/`seenSales`) 이고 ② 오늘이 기준으로 **3일보다 오래된**(`date < 오늘-3일`, 예: 12-20 이면 12-16 이하) 것:
+  - `sb_daylog_YYYY-MM-DD` (마감 기록) · `sb_cls_day_YYYY-MM-DD_rN` (분류표 저장본)
+  - `sb_keep_backup` · `sb_reset_backup` · `sb_memo_backup` · `sb_daylog_backup` (저장 시각 `at` 이 3일보다 오래된 것)
+  - `sb_payboard_<셀러>_<from>_<to>` (기간 끝 `to` 가 오래된 입금 캡처)
+  - `sb_sale_<id>` (오래된 판매 — 다른 오래된 사본을 다 비워도 공간이 부족할 때만, 그리고 오늘·어제·최근 3일 판매는 절대 안 지움)
+- **절대 삭제 금지(보호)** — 오늘·어제 `sb_sale_*`, `sb_sale_ids`, `sb_memo_*`, `sb_keep_by_fb`, `sb_trash_by_fb`, `sb_hold_by_fb`, `sb_ai_send_queue`, `sb_sellers`, `sb_fee_*`, `sb_cust_db`, `sb_regulars`, `sb_notice_tpl`, `sb_addr_*`, `sb_kr_by_fb`, `sb_daylog_index`, `sb_cls_index`, `ds_pin_*` · `ds_dev` · `ds_role` · `ds_owner_ok`, 화면의 미저장 입력값. 그 밖의 `ds_*` 와 다른 앱(`seori.*` · `dd_*` · `karrot*` · `naesu*`) 키는 절대 건드리지 않습니다.
+- **비운 사본도 그대로 보임** — 지운 오래된 사본은 스냅샷에서 받은 값을 메모리 사본(`STORE_GC.hydrated`)에 두고 `getJSON()` 이 읽습니다. 지난 날짜 마감본·분류표·기간 합계(`periodAllSales`/`revAllSales`)·복구 버튼이 그대로 동작하고, 저장공간이 완전히 꽉 차 `localStorage` 에 못 써도 새 판매 등록·조회는 메모리 사본 + Firestore 로 계속 됩니다. `STORE_GC.pruned` 키는 다시 로컬에 쓰지 않습니다.
+- `?shop=dream-sales-test*` 로만 바꿀 수 있는 클라우드 검증 구역을 추가했습니다(운영 `shops/dream-sales` 는 바꾸지 못함).
+
+### ② 화면 복귀 자동 재연결 · sw.js update()
+- `startCloudSync()` 가 구독 해제 함수를 `CL.subs` 에 모아 두고, 다시 붙일 때 옛 구독을 정리한 뒤 **sales · kv · keep · trash** 4개 `onSnapshot` 을 오류 콜백과 함께 다시 겁니다. `subscription 오류` / `마지막 스냅샷 60초 초과` / `오프라인→온라인` / `local 모드 부팅 실패` 를 감지합니다.
+- `visibilitychange(visible)` · `pageshow(bfcache 포함)` · `online` 때 `cloudResume()` → 필요하면 `cloudRebind()` 로 조용히 다시 연결하고, 밀려 있던 쓰기 큐(`flushQueue`)와 AI 발송 큐 구독(`ds2NetResume`)도 다시 보냅니다. 화면·입력값·로컬 값은 건드리지 않습니다.
+- 서비스 워커: 등록 직후 `reg.update()` · `waiting/installed` 워커에 `skipWaiting` 메시지 · `sw.js` 에 `message` 처리 추가. 화면 복귀 때마다 `getRegistration().update()` 로 새 버전을 확인합니다. 캐시 `dream-sales-v36`.
+- `index.html` 에 `<meta name="app-version" content="v36">` · v36 헤더 주석 추가.
+
+### ③ 검증 (v36)
+- `work/dream-sales-pwa/_tests/v36_storage_gc/shoot.py` — localStorage 꽉 찬 상태 시뮬레이션: 자동 정리 후 오늘 판매 등록·조회·기간 합계·보호 키 유지·오래된 판매 최후 단계·메모리 사본·재연결·버전 마커.
+- 기존 회귀: `_tests/v35_board_check/shoot.py` (버전 마커만 v36으로 갱신) · `test/browser-check.py` — 모두 통과.
+- 클라우드 검증 구역 `shops/dream-sales-test36`: `_tests/v36_storage_gc/cloud_test36.py` (실제 Firestore 읽기/쓰기 · 운영 `shops/dream-sales` 쓰기 0건).
+- 라이브 읽기 전용: `https://jiwoncap1516-creator.github.io/dream-sales/?v=36` — `_tests/v36_storage_gc/live_check.py` (md5 일치 · 운영 쓰기 0건).
+
 ## 🧾 `📋 고객 분류표` 정산서 보드 개편 — 2열 영수증 · 📋 페북 복사 · 보류→취소→복구 · 🤖 AI정산서 (2026-12-20 · sw v35)
 
 지원님 지시("정산서는 틱톡 xxxx · 페이스북 xxxx / (1) 8,000 (10) 9,000 / 택배비 5,000 / 총합 29,000 이런 식으로 이쁘게 보드로 … 보류 버튼 한 번 누르면 취소, 취소 누르면 복구, 취소 자리에 AI정산서 보내기, 체크박스·모두선택·검색 바, 발송 완료·발송실패 분류")를 시안 없이 바로 반영했습니다. 기존 데이터(`sb_sale_*`·`sb_keep_by_fb`·`sb_trash_by_fb`·`sb_notice_tpl`)와 Firestore 경로는 하나도 바꾸지 않았습니다.

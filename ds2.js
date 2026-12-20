@@ -1049,7 +1049,7 @@
   function fetchOwnerHash() {
     if (!CL || !CL.db || !CL.fs) return Promise.resolve('');
     try {
-      var ref = CL.fs.doc(CL.db, 'shops', 'dream-sales', 'config', 'main');
+      var ref = CL.fs.doc.apply(null, [CL.db].concat(shopPathArgs(), ['config', 'main']));
       return CL.fs.getDoc(ref).then(function (d) {
         var c = (d && d.exists && d.exists()) ? (d.data() || {}) : {};
         if (c && c.ownerPinHash) { CL.ownerPinHash = String(c.ownerPinHash); return CL.ownerPinHash; }
@@ -1828,12 +1828,22 @@
   function aiNormStatus(st) { return st === 'sent' ? 'sent' : (st === 'failed' ? 'failed' : 'queued'); }
   function aiLoadLocal() {
     try {
-      var d = JSON.parse(localStorage.getItem(AI_KEY) || '{}');
+      var raw = (typeof STORE_GC !== 'undefined' && STORE_GC.hydrated && STORE_GC.hydrated[AI_KEY] != null)
+        ? STORE_GC.hydrated[AI_KEY] : localStorage.getItem(AI_KEY);
+      var d = JSON.parse(raw || '{}');
       AIQ.items = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
     } catch (e) { AIQ.items = {}; }
   }
   function aiSaveLocal() {
-    try { localStorage.setItem(AI_KEY, JSON.stringify(AIQ.items)); } catch (e) {}
+    var raw = JSON.stringify(AIQ.items);
+    try {
+      /* v36: 저장공간이 꽉 차면 오래된 사본을 정리한 뒤 저장하고, 그래도 안 되면 메모리 사본으로 유지 */
+      if (typeof window.lsSetRaw === 'function') {
+        if (!window.lsSetRaw(AI_KEY, raw) && typeof STORE_GC !== 'undefined') STORE_GC.hydrated[AI_KEY] = raw;
+      } else localStorage.setItem(AI_KEY, raw);
+    } catch (e) {
+      try { if (typeof STORE_GC !== 'undefined') STORE_GC.hydrated[AI_KEY] = raw; } catch (e2) {}
+    }
   }
   function aiCloudOn() {
     try {
@@ -1843,8 +1853,13 @@
       return true;
     } catch (e) { return false; }
   }
-  function aiDocRef(id) { return CL.fs.doc(CL.db, 'shops', 'dream-sales', AI_COL, String(id)); }
-  function aiColRef() { return CL.fs.collection(CL.db, 'shops', 'dream-sales', AI_COL); }
+  /* v36: ?shop=dream-sales-test36 검증 구역도 같은 경로 규칙을 따른다 (운영은 shops/dream-sales) */
+  function shopPathArgs() {
+    return (typeof SHOP_PATH !== 'undefined' && Array.isArray(SHOP_PATH) && SHOP_PATH.length === 2)
+      ? SHOP_PATH : ['shops', 'dream-sales'];
+  }
+  function aiDocRef(id) { return CL.fs.doc.apply(null, [CL.db].concat(shopPathArgs(), [AI_COL, String(id)])); }
+  function aiColRef() { return CL.fs.collection.apply(null, [CL.db].concat(shopPathArgs(), [AI_COL])); }
 
   function aiEntryOf(g, key) {
     if (!g) return null;
@@ -3282,5 +3297,16 @@
     aiSig: groupSig, aiDocId: aiDocIdOf, fbMsg: fbSettleMsg, shipOf: shipOf, totalOf: totalOf,
     held: function (key) { return key ? isHeld(key) : holdAll(); },
     sel: function () { return Object.keys(Q.sel); }
+  };
+
+  /* v36: 화면 복귀·재연결 때 AI 발송 큐 구독도 다시 붙인다 */
+  window.ds2NetResume = function () {
+    try {
+      if (AIQ.un) { try { AIQ.un(); } catch (e) {} AIQ.un = null; }
+      AIQ.watching = false;
+      AIQ.dead = false;
+      AIQ.fails = 0;
+      aiWatch();
+    } catch (e) {}
   };
 })();
