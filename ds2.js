@@ -133,9 +133,12 @@
     rv_range_clear: ['기간 해제', 'ยกเลิกช่วงวันที่', 'Clear range'],
     rv_prev_m: ['전달', 'เดือนก่อน', 'Previous month'],
     rv_next_m: ['다음달', 'เดือนถัดไป', 'Next month'],
-    rv_cal_hint: ['날짜를 누르면 정산표 · 날짜 두 번 누르면 기간 매출',
-      'แตะวันที่เพื่อดูตารางสรุป · แตะสองวันเพื่อดูยอดช่วงวันที่',
-      'Tap a date for the table · tap two dates for a range'],
+    rv_cal_hint: ['날짜를 누르면 정산표 · 서로 다른 두 날짜를 누르면 기간 매출',
+      'แตะวันที่เพื่อดูตารางสรุป · แตะสองวันต่างกันเพื่อดูยอดช่วงวันที่',
+      'Tap a date for the table · tap two different dates for a range'],
+    /* ── v38: AI 어드민 돌아가기 안내 ── */
+    v2_adm_note: ['🤖 AI 어드민 화면이에요 · 위 탭을 누르거나 돌아가기를 눌러요', '🤖 หน้าจอ AI แอดมิน · กดแท็บด้านบนหรือปุ่มย้อนกลับ', '🤖 AI admin screen · tap a top tab or Back'],
+    v2_adm_back: ['← 돌아가기', '← ย้อนกลับ', '← Back'],
     rv_sub_one: ['<b>{n}</b>건 · 손님 <b>{m}</b>명', '<b>{n}</b> รายการ · ลูกค้า <b>{m}</b> คน', '<b>{n}</b> items · <b>{m}</b> customers'],
     rv_sub_all: ['총 <b>{n}</b>건 · 손님 <b>{m}</b>명', 'รวม <b>{n}</b> รายการ · ลูกค้า <b>{m}</b> คน', 'Total <b>{n}</b> items · <b>{m}</b> customers'],
     rv_sub_range: ['<b>{d}</b>일 · <b>{n}</b>건 · 손님 <b>{m}</b>명', '<b>{d}</b> วัน · <b>{n}</b> รายการ · ลูกค้า <b>{m}</b> คน', '<b>{d}</b> days · <b>{n}</b> items · <b>{m}</b> customers'],
@@ -245,10 +248,37 @@
     else if (!_r && TEST) ROLE = 'owner';
   } catch (e) {}
   var Q = { q: '', filter: 'all', open: {}, sel: {}, ai: 'all', pos: {}, posNext: 0 };
+  var lastMainTab = 'live';   /* v38 — AI 어드민에서 돌아갈 때 위 3탭 중 어디를 활성으로 보여 줄지 */
   var OWNER_DEFAULT_PIN = '3535';
 
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsPut(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  /* ── v38 — 직원 빠른 입력 초안 (ds_ui_v1 / 테스트 ds_test_ui_v1 분리) ──
+     #v2No · #v2Tt · #v2Fb · #v2Amt · saleDate · 셀러 칩(SEL_SELLER) 을 입력 즉시 저장하고
+     새로고침 뒤 복원한다. 추가 등록에 성공했을 때만 비운다. */
+  var QDRAFT_KEY = TEST ? 'ds_test_ui_v1' : 'ds_ui_v1';
+  var QDRAFT_IDS = ['v2No', 'v2Tt', 'v2Fb', 'v2Amt'];
+  function qdRead() {
+    try { var o = JSON.parse(localStorage.getItem(QDRAFT_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function qdSave() {
+    try {
+      var o = qdRead(); o.draft = o.draft || {};
+      QDRAFT_IDS.forEach(function (id) { var e = byId(id); if (e) o.draft[id] = String(e.value == null ? '' : e.value); });
+      var sd = byId('saleDate'); if (sd) o.draft.saleDate = String(sd.value || '');
+      if (SEL_SELLER) o.draft.saleSeller = SEL_SELLER;
+      o.at = Date.now();
+      localStorage.setItem(QDRAFT_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function qdRestore() {
+    var d = qdRead().draft || {};
+    QDRAFT_IDS.forEach(function (id) { var e = byId(id); if (e && d[id] !== undefined && d[id] !== null) e.value = String(d[id]); });
+    var sd = byId('saleDate'); if (sd && /^\d{4}-\d{2}-\d{2}$/.test(String(d.saleDate || ''))) sd.value = String(d.saleDate);
+    var sv = d.saleSeller || d.v2Seller || '';
+    if (sv) { var ss = byId('saleSeller'); if (ss) ss.value = sv; SEL_SELLER = sv; }
+  }
 
   function el(tag, cls, txt) {    var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -521,6 +551,12 @@
     });
 
     if (cloud) { hs.appendChild(cloudWrap); cloudWrap.appendChild(cloud); }
+    /* v38 — 헤더 ☁️ 상태를 누르면 옛 '동기화 상태' 버튼과 같은 상세를 띄운다 */
+    cloudWrap.style.cursor = 'pointer';
+    cloudWrap.setAttribute('role', 'button');
+    cloudWrap.setAttribute('tabindex', '0');
+    cloudWrap.addEventListener('click', function () { var sb = byId('syncInfoBtn'); if (sb) sb.click(); });
+    cloudWrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var sb = byId('syncInfoBtn'); if (sb) sb.click(); } });
 
     var first = app.firstChild;
     app.insertBefore(hd, first);
@@ -573,7 +609,7 @@
       '</div>' +
       '<div class="v2q-fbhit" id="v2FbHit"></div>' +
       '<button type="button" class="v2q-add" id="v2AddBtn"></button>' +
-      '<div class="v2q-mini"><label><input type="checkbox" id="v2AutoNo" checked /> <span id="v2LbAutoNo"></span></label><span id="v2DateWrap"></span></div>' +
+      '<div class="v2q-mini"><label><input type="checkbox" id="v2AutoNo" checked /> <span id="v2LbAutoNo"></span></label><span id="v2DateWrap"></span><button type="button" class="v2q-xls" id="v2QuickXls"></button></div>' +
       '</div>';
 
     /* 최근 내역 — 엑셀형: 표 머리 + 전체 스크롤 + 칸 눌러 바로 수정 (#18833) */
@@ -603,6 +639,17 @@
     var tbody = el('div', 'v2fold-body');
     tools.appendChild(tsum); tools.appendChild(tbody);
     secLive.appendChild(tools);
+    /* v38 — 옛 하단 푸터(동기화 상태 · 오늘 엑셀 저장)를 접힌 도구 맨 위로 옮긴다 (고정 바와 겹침 0) */
+    var util = el('div', 'v2util');
+    util.id = 'v2Util';
+    var uSync = el('button', 'v2ubtn', '');
+    uSync.type = 'button'; uSync.id = 'v2UtilSync';
+    uSync.addEventListener('click', function () { var sb = byId('syncInfoBtn'); if (sb) sb.click(); });
+    var uXls = el('button', 'v2ubtn', '');
+    uXls.type = 'button'; uXls.id = 'v2UtilXlsx';
+    uXls.addEventListener('click', function () { var xb = byId('settleXlsxBtn'); if (xb) xb.click(); });
+    util.appendChild(uSync); util.appendChild(uXls);
+    tbody.appendChild(util);
 
     /* ── 방송 도구 (사장님 · AI 어드민은 여기로) ── */
     var air = el('details', 'v2fold v2owner');
@@ -859,6 +906,20 @@
       '</div>';
     document.body.appendChild(kbox);
 
+    /* v38 — AI 어드민 화면 맨 위에 안내 + 돌아가기 버튼 (위 3탭 중 보던 탭도 활성 표시) */
+    var secAdmin = byId('secAdmin');
+    if (secAdmin) {
+      var abk = el('div', 'v2admbk');
+      abk.id = 'v2AdmBack';
+      var abkT = el('span', 'v2admbk-t', '');
+      abkT.id = 'v2AdmBackTxt';
+      var abkB = el('button', 'v2admbk-b', '');
+      abkB.type = 'button'; abkB.id = 'v2AdmBackBtn';
+      abkB.addEventListener('click', function () { v2SwitchTab(lastMainTab); });
+      abk.appendChild(abkT); abk.appendChild(abkB);
+      secAdmin.insertBefore(abk, secAdmin.firstChild);
+    }
+
     wire();
   }
 
@@ -884,7 +945,7 @@
         if (fbEl && !fbEl.value.trim()) fbEl.focus(); else if (amtEl) amtEl.focus(); else quickAdd();
       });
       ttEl.addEventListener('input', function () { paintFbHit(); });
-      ttEl.addEventListener('blur', function () { linkTtFb('tt'); paintFbHit(); });
+      ttEl.addEventListener('blur', function () { linkTtFb('tt'); paintFbHit(); qdSave(); });
     }
     if (fbEl) {
       fbEl.addEventListener('keydown', function (e) {
@@ -893,11 +954,13 @@
         if (amtEl) amtEl.focus(); else quickAdd();
       });
       fbEl.addEventListener('input', function () { paintFbHit(); });
-      fbEl.addEventListener('blur', function () { linkTtFb('fb'); paintFbHit(); });
+      fbEl.addEventListener('blur', function () { linkTtFb('fb'); paintFbHit(); qdSave(); });
     }
     if (amtEl) amtEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); quickAdd(); } });
     b = byId('v2AddBtn');
     if (b) b.addEventListener('click', quickAdd);
+    b = byId('v2QuickXls');
+    if (b) b.addEventListener('click', function () { var xb = byId('settleXlsxBtn'); if (xb) xb.click(); });
 
     var q = byId('v2q');
     if (q) {
@@ -1110,7 +1173,7 @@
     ROLE = 'staff';
     document.documentElement.classList.remove('role-owner');
     document.documentElement.classList.add('role-staff');
-    var lang = lsGet('ds_lang_staff') || 'th';
+    var lang = lsGet('ds_lang_staff') || LANG || 'th';
     setLang(lang);
     v2SwitchTab('live');
     paint();
@@ -1123,7 +1186,7 @@
     var root = document.documentElement;
     root.classList.toggle('role-owner', ROLE === 'owner');
     root.classList.toggle('role-staff', ROLE === 'staff');
-    var lang = lsGet('ds_lang_' + ROLE) || (ROLE === 'owner' ? 'ko' : 'th');
+    var lang = lsGet('ds_lang_' + ROLE) || (ROLE === 'owner' ? 'ko' : (LANG || 'th'));   /* v38 — 저장값 없으면 게이트에서 고른 언어(기본 ko) */
     if (fromPin || LANG !== lang) {
       try { setLang(lang); } catch (e) {}
     }
@@ -1136,6 +1199,7 @@
     if (tb !== 'cust' && tb !== 'rev' && tb !== 'admin') tb = 'live';
     if (TABS[ROLE].indexOf(tb) < 0 && tb !== 'admin') tb = 'live';
     if (tb === 'admin' && ROLE !== 'owner') tb = 'live';
+    if (tb !== 'admin') lastMainTab = tb;   /* v38 — AI 어드민에서 돌아갈 탭 */
     currentTab = tb;
     document.documentElement.setAttribute('data-v2tab', tb);
     try { sessionStorage.setItem('sb_tab2', tb); } catch (e) {}
@@ -1166,7 +1230,7 @@
       var on = allowed.indexOf(tbName) >= 0;
       b.hidden = !on;
       b.style.display = on ? '' : 'none';
-      b.classList.toggle('on', tbName === currentTab);
+      b.classList.toggle('on', tbName === (currentTab === 'admin' ? lastMainTab : currentTab));   /* v38 — AI 어드민 화면에서도 보던 탭을 활성으로 */
       b.textContent = t(ROLE === 'owner'
         ? ({ live: 'v2_tab_live_o', cust: 'v2_tab_cust_o', rev: 'v2_tab_rev_o' })[tbName]
         : ({ live: 'v2_tab_live_s', cust: 'v2_tab_cust_s' })[tbName]);
@@ -1219,6 +1283,12 @@
     } else {
       mn.textContent = t('v2_bar_close');
     }
+    var us = byId('v2UtilSync'); if (us) us.textContent = t('btn_sync');
+    var ux = byId('v2UtilXlsx'); if (ux) ux.textContent = t('btn_settle_excel');
+    var qx = byId('v2QuickXls'); if (qx) qx.textContent = t('btn_settle_excel');
+    var abt = byId('v2AdmBackTxt'); if (abt) abt.textContent = t('v2_adm_note');
+    var abb = byId('v2AdmBackBtn'); if (abb) abb.textContent = t('v2_adm_back');
+    var cw = byId('v2CloudWrap'); if (cw) { cw.setAttribute('title', t('btn_sync')); cw.setAttribute('aria-label', t('btn_sync')); }
     if (window.DreamSalesTools) window.DreamSalesTools.paintFooter();
   }
 
@@ -1586,6 +1656,7 @@
         if (sel) sel.value = s.id;
         box.setAttribute('data-sig', '');
         paintSellers();
+        qdSave();   /* v38 — 고른 셀러도 초안에 */
       });
       box.appendChild(b);
     });
@@ -1598,12 +1669,12 @@
     if (!w.firstChild) {
       var btn = el('button', 'v2chip', '');
       btn.type = 'button';
-      btn.style.padding = '5px 9px';
+      btn.style.padding = '8px 11px';   /* v38 — 터치 높이 36px */
       btn.addEventListener('click', function () {
         try { d.showPicker ? d.showPicker() : d.focus(); } catch (e) { try { d.focus(); } catch (e2) {} }
       });
       w.appendChild(btn);
-      d.addEventListener('change', function () { v2Paint(); });
+      d.addEventListener('change', function () { try { renderAll(); } catch (e) {} qdSave(); });
     }
     var b = w.firstChild;
     b.textContent = '📅 ' + (d.value || todayStr()).slice(5).replace('-', '/');
@@ -1713,6 +1784,7 @@
       byId('v2No').value = '';
     }
     renderAll();
+    qdSave();   /* v38 — 추가 등록 성공: 비운 칸·다음 번호를 초안에도 그대로 */
     flashMsg(t('msg_saved').replace('{amt}', num(amt)));
     try { byId('v2Tt').focus(); } catch (e) {}
   }
@@ -3243,11 +3315,14 @@
   function start() {
     aiLoadLocal();                 /* v35: AI정산서 발송 큐(기기 저장분) 먼저 읽기 */
     build();
+    qdRestore();                   /* v38 — 빠른 입력 초안 복원 (#v2No·#v2Tt·#v2Fb·#v2Amt·날짜·셀러) */
     var root = document.documentElement;
     root.classList.toggle('role-owner', ROLE === 'owner');
     root.classList.toggle('role-staff', ROLE === 'staff');
+    /* v38 — PIN 게이트가 떠 있는 동안에는 게이트 언어(한국어 기본 · 게이트 안 전환)를 건드리지 않는다 */
+    var gateShown = (function () { var g = byId('pinGate'); return !!(g && !g.hidden); })();
     var lang = lsGet('ds_lang_' + ROLE) || (ROLE === 'owner' ? 'ko' : 'th');
-    if (LANG !== lang) { try { setLang(lang); } catch (e) {} }
+    if (!gateShown && LANG !== lang) { try { setLang(lang); } catch (e) {} }
     if (byId('saleSeller')) SEL_SELLER = byId('saleSeller').value || '';
     if (TABS[ROLE].indexOf(currentTab) < 0) v2SwitchTab('live');
     else v2SwitchTab(currentTab);

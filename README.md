@@ -8,6 +8,17 @@
 - 저장소: Firebase Firestore `dream-karrot-shop` 프로젝트의 `shops/dream-sales/**`
   (기존 당근·번장 앱과 같은 프로젝트, 경로만 분리 · 무료 Spark 요금제, 카드 등록 없음)
 
+## 🛠️ 실사용 QA 수정 — 빠른 입력 초안 · 하단 겹침 · PIN 게이트 언어 · 터치 높이 (2026-12-22 · v38 · sw v38)
+
+2026-12-22 실사용 QA(`work/_qa_20261222/REPORT_karrot_sales.md`)에서 나온 드림 정산 버그·불편을 수정했습니다. Firestore 경로·계산·기존 저장 키(`sb_*` · `ds_ui_v1` · `ds_test_ui_v1`)는 그대로입니다.
+
+- **① [높음] 직원 빠른 입력 초안 유지** — `ds2` 빠른 입력 `#v2No` · `#v2Tt` · `#v2Fb` · `#v2Amt` · `saleDate` · 고른 셀러(`SEL_SELLER`)을 입력 즉시 `localStorage`(`ds_ui_v1.draft`, 테스트는 `ds_test_ui_v1`)에 저장하고 새로고침 뒤 복원합니다(`ds2.js` `qdSave`/`qdRestore`, `DS_DRAFT_IDS`에 v2 필드 추가). **추가 등록에 성공했을 때만** 비우고 다음 상품번호(`v2No`)는 그대로 남깁니다. 셀러 칩 클릭 · 틱톡↔페북 자동 짝 · 날짜 변경도 즉시 저장.
+- **② [중간] 옛 하단 푸터 겹침 제거** — 새 고정 바(`#v2BarFix`) 뒤로 비치던 옛 `footer.bar`(`☁️ 동기화 상태` · `📄 오늘 엑셀 저장`)를 ds2 레이아웃에서 숨기고(`ds2.css footer.bar{display:none}`), 같은 동작을 보이는 UI로 옮겼습니다: 헤더 `☁️` 상태 누르기(동기화 상세 토스트) · 빠른 입력 오른쪽 `📄 오늘 엑셀 저장`(`#v2QuickXls`) · 사장님 `🧰 도구` 맨 위 버튼 두 개(`#v2UtilSync` · `#v2UtilXlsx`). 글자 겹침 0건 · 두 고정 바 버튼 모두 정상 클릭.
+- **③ [중간] 새 기기 첫 PIN 게이트 한국어 기본 + 게이트 안 언어 전환** — 기본 언어는 `sessionStorage sb_lang` → `localStorage ds_lang_gate` → 브라우저 언어 → `ko` 순서. PIN 게이트 카드 안에 `한국어 / ไทย / EN` 버튼(`#pinLang`)을 넣어 입장 전에도 바꿀 수 있고, 게이트가 떠 있는 동안 `ds2`가 게이트 언어를 덮어쓰지 않습니다. 게이트에서 고른 언어는 입장 뒤 직원 기본 언어로 이어집니다(저장값 `ds_lang_staff`가 있으면 그 값 우선).
+- **④ [경미]** — AI 어드민 화면에서 위 3탭 중 보던 탭을 활성 표시 + 맨 위에 `← 돌아가기` 안내 막대(`#v2AdmBack`). 달력 안내 문구 → `날짜를 누르면 정산표 · 서로 다른 두 날짜를 누르면 기간 매출`. `live.html` 내수 타일에서 `엑셀 저장` 제거(한·태·영). `#saleDate` change 핸들러의 `v2Paint is not defined` 오류 수정.
+- **⑤ [경미] 터치 높이** — `.se-cell.se-tt` 26→34px · `.rv-pick` 29→36px · `.rv-d-clear` 34px · 셀러 칩 `.v2q-sl` 34px · 날짜 칩 `.v2chip` 34px · 인라인 셀러 select `.v2x-sel` 34px · 삭제 `.v2x-del` 36px · 주차 행 `.rv-wk-row` 36px · 헤더 ☁️/잠금 버튼 확대.
+- **검증** — `_tests/v38/test_v38.py` **30/30 PASS** (`?test=1` 격리 · 390×844 · `ds_test_*`만 · 간판 0) : 초안 저장→reload 복원→등록 후 비움→reload 유지 · 옛 푸터 `display:none` & 고정 바 클릭 가능 · 새 기기(ko-KR) 게이트 한국어 + ไทย/EN 전환 · AI 어드민 활성/돌아가기 · 달력 문구 · se-cell 높이 34+ & 34px 미만 컨트롤 0 · live.html 문구 · 콘솔 오류 0. 회귀 `_tests/v37/test_v37.py` 12/13(버전 마커 1건만 v37→v38).
+
 ## 🔒 화면·입력·스크롤·사진 유지 (2026-12-21 · v37)
 
 - **보던 탭**: `sessionStorage` 대신 `localStorage ds_ui_v1.tab` (테스트는 `ds_test_ui_v1`) — 새로고침·앱 전환 뒤에도 그 탭 (`ds2.js`의 v2SwitchTab도 같은 저장)

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- 2026-12-21 · v37: 🔒 전앱 화면·입력·사진 유지 — 보던 탭(localStorage ds_ui_v1.tab) · 탭별 스크롤 · 판매 입력·검색·설정 칸 입력 즉시 초안 저장·복원 · PIN 세션(ds_pin_ok)·사진 유지
+<!-- 2026-12-22 · v38: 실사용 QA 수정 — 빠른 입력 초안(#v2No·#v2Tt·#v2Fb·#v2Amt·saleDate·셀러) 유지 · 옛 하단 푸터 겹침 제거(도구·빠른입력·헤더 ☁️) · 새 기기 PIN 게이트 한국어 기본 + 게이트 안 한국어/ไทย/EN · AI 어드민 돌아가기 안내 · 달력 안내 문구 · 터치 높이
+     2026-12-21 · v37: 🔒 전앱 화면·입력·사진 유지 — 보던 탭(localStorage ds_ui_v1.tab) · 탭별 스크롤 · 판매 입력·검색·설정 칸 입력 즉시 초안 저장·복원 · PIN 세션(ds_pin_ok)·사진 유지
      2026-12-20 · v36: 폰 저장공간(localStorage 5MB · 도메인 공유) 자동 정리 —
      QuotaExceededError·용량 높음일 때 서버(Firestore kv)에 이미 있는 3일 이전 사본
      (마감기록·분류표·지난 백업·지난 정산보드·오래된 판매)만 비우고 메모리 사본으로 보여 준다.
@@ -37,7 +38,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v37" />
+  <meta name="app-version" content="v38" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -2686,6 +2687,10 @@
       text-align: center;
     }
     .pin-brand { font-size: 19px; font-weight: 900; letter-spacing: -0.4px; color: var(--text); }
+    /* v38 — PIN 게이트 안 언어 전환 (입장 전에도 한국어/ไทย/EN) */
+    .pin-lang { display: inline-flex; gap: 2px; margin: 10px auto 0; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--head); }
+    .pin-lang button { appearance: none; border: 0; background: transparent; font: inherit; font-size: 11.5px; font-weight: 800; color: var(--sub); padding: 6px 11px; min-height: 32px; border-radius: 999px; cursor: pointer; line-height: 1; }
+    .pin-lang button.active { background: var(--accent); color: #fff; }
     .pin-sub { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--sub); line-height: 1.45; }
     .pin-dots { display: flex; justify-content: center; gap: 13px; margin: 18px 0 15px; }
     .pin-dots i {
@@ -3768,6 +3773,11 @@
   <div id="pinGate" class="pin-gate" role="dialog" aria-modal="true" aria-label="매장 비밀번호" hidden>
     <div class="pin-card">
       <div class="pin-brand">🏪 Dream Sales</div>
+      <div class="pin-lang" id="pinLang" role="group" aria-label="Language / ภาษา / English">
+        <button type="button" data-gatelang="ko" aria-pressed="true">한국어</button>
+        <button type="button" data-gatelang="th" aria-pressed="false">ไทย</button>
+        <button type="button" data-gatelang="en" aria-pressed="false">EN</button>
+      </div>
       <div class="pin-sub" id="pinSub" data-i18n="pin_sub">매장 비밀번호 4자리를 눌러 주세요</div>
       <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
       <div class="pin-pad" id="pinPad">
@@ -5961,7 +5971,13 @@
     });
 
     let LANG = 'ko';
-    try { const _sl = sessionStorage.getItem('sb_lang'); if (_sl === 'th' || _sl === 'en') LANG = _sl; } catch (e) {}
+    /* v38 — 새 기기 기본 언어: 저장값(sessionStorage sb_lang · localStorage ds_lang_gate) → 브라우저 언어 → ko */
+    try {
+      const _sl = sessionStorage.getItem('sb_lang'), _gl = localStorage.getItem('ds_lang_gate');
+      const _okl = (x) => (x === 'ko' || x === 'th' || x === 'en');
+      const _bl = String(navigator.language || '').toLowerCase().slice(0, 2);
+      LANG = _okl(_sl) ? _sl : (_okl(_gl) ? _gl : (_bl === 'th' ? 'th' : (_bl === 'en' ? 'en' : 'ko')));
+    } catch (e) {}
     /* 세 언어 중 하나 고르기 — 영어는 LANG==='en' */
     function L3(ko, th, en) { return LANG === 'en' ? en : (LANG === 'th' ? th : ko); }
 
@@ -6072,6 +6088,11 @@
       document.querySelectorAll('[data-setlang]').forEach(el => {
         el.classList.toggle('active', el.getAttribute('data-setlang') === LANG);
       });
+      document.querySelectorAll('[data-gatelang]').forEach(el => {
+        const on = el.getAttribute('data-gatelang') === LANG;
+        el.classList.toggle('active', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
       /* 잠금 화면 안내 (핀 게이트는 앱 밖이라 따로) */
       const _po = document.getElementById('pinOffline');
       if (_po) _po.textContent = t('pin_offline');
@@ -6089,6 +6110,14 @@
 
     document.querySelectorAll('[data-setlang]').forEach(b => {
       b.addEventListener('click', () => setLang(b.getAttribute('data-setlang')));
+    });
+    /* v38 — PIN 게이트 안 언어 전환 — 입장 전에도 바꿀 수 있고 ds_lang_gate 로 기억 */
+    document.querySelectorAll('[data-gatelang]').forEach(b => {
+      b.addEventListener('click', () => {
+        const l = b.getAttribute('data-gatelang');
+        try { localStorage.setItem('ds_lang_gate', l); } catch (e) {}
+        setLang(l);
+      });
     });
 
     const SEED_CUSTOMERS = {
@@ -6366,7 +6395,7 @@
     /* ══════════════════ v37 — 화면·입력·스크롤 유지 (localStorage ds_ui_v1) ══════════════════
        { tab, scroll: { 탭: y }, draft: { 입력칸id: 값 } } — 입력·탭 변경·스크롤 때 즉시 저장, 새로고침 뒤 그대로 */
     var DS_UI_KEY = TEST ? 'ds_test_ui_v1' : 'ds_ui_v1';
-    var DS_DRAFT_IDS = ['saleDate', 'saleNo', 'saleTt', 'saleFb', 'saleAmount', 'saleSeller', 'matchQ',
+    var DS_DRAFT_IDS = ['saleDate', 'saleNo', 'saleTt', 'saleFb', 'saleAmount', 'saleSeller', 'v2No', 'v2Tt', 'v2Fb', 'v2Amt', 'matchQ',
       'voiceRegName', 'admRegName', 'admBidName', 'admBidAmt', 'admRouName', 'liveNick', 'liveAmt',
       'dlDate', 'periodSel', 'revFrom', 'revTo', 'mapSearch', 'noticeTpl'];
     var dsUiRestoring = null, dsUiScrollT = null;

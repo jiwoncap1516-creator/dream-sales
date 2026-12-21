@@ -45,6 +45,7 @@ html[lang="th"] body, html[lang="th"] .v2hd-t h1 { font-family: var(--v2-thai); 
 
 /* ── 기존 껍데기 정리 ──────────────────────────────── */
 .modetabs, .modebar, .topbar, .tabbar, #dayStrip { display: none !important; }
+footer.bar { display: none !important; }   /* v38 — 옛 하단 푸터(동기화·오늘 엑셀)는 새 고정 바와 겹치므로 숨김 · 도구·빠른입력·헤더 ☁️ 로 이동 */
 .v2modewrap .modetabs { display: flex !important; }
 html.role-staff .v2owner, html.role-staff .v2only-owner { display: none !important; }
 html.role-owner .v2staff, html.role-owner .v2only-staff { display: none !important; }
@@ -187,7 +188,7 @@ html.role-staff .v2tab { padding: 12px 4px; }
 .v2q-sellers { display: flex; gap: 3px; flex: 0 1 auto; min-width: 0; }
 .v2q-sl {
   flex: 0 0 auto; min-width: 0; appearance: none; cursor: pointer; font-family: var(--sans); font-size: 11px; font-weight: 900;
-  padding: 5px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--sub);
+  padding: 8px 9px; min-height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--sub);
   white-space: nowrap; line-height: 1.15; letter-spacing: -.1px;
 }
 .v2q-sl.on { background: var(--accent-soft); border-color: rgba(14,123,76,.4); color: var(--v2-green-d); }
@@ -243,7 +244,7 @@ html[lang="th"] .v2q-f.f-tt input, html[lang="th"] .v2q-f.f-fb input { font-fami
 .v2chip {
   flex: 0 0 auto; appearance: none; cursor: pointer; font-family: var(--sans);
   font-size: 11.5px; font-weight: 900; color: var(--sub);
-  padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  padding: 7px 11px; min-height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
 }
 .v2chip b { font-weight: 900; color: var(--text); margin-left: 3px; }
 .v2chip.on { background: var(--accent-soft); border-color: rgba(14,123,76,.35); color: var(--v2-green-d); }
@@ -463,7 +464,7 @@ html[lang="th"] .v2x-in { font-family: var(--v2-thai); }
 .v2x-sel {
   appearance: none; -webkit-appearance: none; border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface); color: var(--sub); font-family: var(--sans);
-  font-size: 9.5px; font-weight: 900; line-height: 1.1; padding: 3px 2px 3px 5px;
+  font-size: 11px; font-weight: 900; line-height: 1.1; padding: 6px 2px 6px 5px; min-height: 34px;
   width: 100%; max-width: 100%; min-width: 0; text-align: center; cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -471,7 +472,7 @@ html[lang="th"] .v2x-sel { font-family: var(--v2-thai); font-weight: 700; }.v2x-
 
 .v2x-del {
   appearance: none; border: 0; background: transparent; color: var(--red);
-  font-size: 12px; font-weight: 900; height: 32px; padding: 0 1px; cursor: pointer; line-height: 1;
+  font-size: 13px; font-weight: 900; height: 36px; min-width: 28px; padding: 0 1px; cursor: pointer; line-height: 1;
 }
 
 /* 맨 아래 합계 줄 — 엑셀의 SUM 처럼 스크롤 박스 바닥에 고정 */
@@ -617,7 +618,7 @@ html[lang="th"] .rv button, html[lang="th"] .rv input { font-family: var(--v2-th
   appearance: none; cursor: pointer;
   font-size: 14.5px; font-weight: 900; letter-spacing: -.2px; line-height: 1.15;
   color: var(--v2-green-d); background: var(--accent-soft); border: 1.5px solid rgba(14,123,76,.34);
-  border-radius: 999px; padding: 5px 11px 5px 13px; display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 999px; padding: 8px 12px 8px 14px; min-height: 36px; display: inline-flex; align-items: center; gap: 5px;   /* v38 — 터치 36px */
   white-space: nowrap;
 }
 .rv-pick #rvPickName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -692,7 +693,7 @@ html[lang="th"] .rv button, html[lang="th"] .rv input { font-family: var(--v2-th
 .rv-d-clear {
   margin-left: auto; flex: 0 0 auto; appearance: none; cursor: pointer;
   font-size: 11px; font-weight: 800; color: var(--sub); background: var(--head);
-  border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; min-height: 34px; white-space: nowrap;
 }
 .rv-d-amt { margin-top: 1px; font-size: 30px; line-height: 1.08; font-weight: 900; letter-spacing: -.9px; color: var(--v2-green-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rv-d-amt small { font-size: 14px; font-weight: 900; letter-spacing: 0; margin-left: 2px; color: var(--accent); }
@@ -748,7 +749,7 @@ html[lang="th"] .rv button, html[lang="th"] .rv input { font-family: var(--v2-th
 .rv-wk-list { margin-top: 3px; display: flex; flex-direction: column; }
 .rv-wk-row {
   appearance: none; cursor: pointer; width: 100%;
-  display: flex; align-items: center; gap: 6px; padding: 3.5px 4px;
+  display: flex; align-items: center; gap: 6px; padding: 6px 4px; min-height: 36px;
   background: transparent; border: 0; border-top: 1px solid rgba(230,220,198,.8); text-align: left; color: var(--text);
 }
 .rv-wk-row:active { transform: translateY(1px); }
@@ -1043,3 +1044,33 @@ html[lang="th"] .v2c-ai, html[lang="th"] .v2c-sub, html[lang="th"] .v2c-pack, ht
 }
 .v2c-bd .se-customer-edit:active { transform: translateY(1px); }
 html[lang="th"] .v2c-bd .se-customer-edit { font-family: var(--v2-thai); font-weight: 700; }
+
+
+/* ══════════════════ v38 — QA 수정분 ══════════════════ */
+.v2util { display: flex; gap: 7px; }
+.v2ubtn {
+  flex: 1 1 0; appearance: none; cursor: pointer; font-family: var(--sans); font-size: 12px; font-weight: 900;
+  padding: 10px 6px; min-height: 42px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text);
+}
+.v2ubtn:active { transform: translateY(1px); }
+.v2q-xls {
+  margin-left: auto; appearance: none; cursor: pointer; font-family: var(--sans);
+  font-size: 10.5px; font-weight: 900; color: var(--accent); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; min-height: 34px; white-space: nowrap;
+}
+.v2admbk {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  background: var(--v2-gold-soft); border: 1px solid rgba(168,123,34,.34); border-radius: 14px; padding: 10px 12px;
+}
+.v2admbk-t { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 900; color: var(--v2-gold-d); line-height: 1.35; }
+.v2admbk-b {
+  flex: 0 0 auto; appearance: none; cursor: pointer; font-family: var(--sans); font-size: 12px; font-weight: 900;
+  padding: 8px 12px; min-height: 36px; border-radius: 11px; border: 1px solid rgba(168,123,34,.4);
+  background: var(--surface); color: var(--v2-gold-d); white-space: nowrap;
+}
+html[lang="th"] .v2admbk-t, html[lang="th"] .v2admbk-b, html[lang="th"] .v2q-xls { font-family: var(--v2-thai); font-weight: 700; }
+
+/* v38 — 헤더 ☁️(동기화 상태) 누르는 칸 · 잠금 버튼 터치 높이 */
+.v2cloud { padding: 11px 6px; margin: -11px -6px; }
+.v2rb-btn { min-height: 34px; }
