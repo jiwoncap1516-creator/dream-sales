@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- 2026-12-20 · v36: 폰 저장공간(localStorage 5MB · 도메인 공유) 자동 정리 —
+<!-- 2026-12-21 · v37: 🔒 전앱 화면·입력·사진 유지 — 보던 탭(localStorage ds_ui_v1.tab) · 탭별 스크롤 · 판매 입력·검색·설정 칸 입력 즉시 초안 저장·복원 · PIN 세션(ds_pin_ok)·사진 유지
+     2026-12-20 · v36: 폰 저장공간(localStorage 5MB · 도메인 공유) 자동 정리 —
      QuotaExceededError·용량 높음일 때 서버(Firestore kv)에 이미 있는 3일 이전 사본
      (마감기록·분류표·지난 백업·지난 정산보드·오래된 판매)만 비우고 메모리 사본으로 보여 준다.
      오늘·어제 판매·메모·킵·휴지통·보류·AI대기·셀러·설정·비밀번호·기기값은 절대 보존.
@@ -36,7 +37,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v36" />
+  <meta name="app-version" content="v37" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -6360,7 +6361,97 @@
 
     /* ── 상태 ───────────────────────────────────── */
     let currentTab = 'live';
-    try { currentTab = sessionStorage.getItem('sb_tab2') || 'live'; } catch (e) {}
+    try { currentTab = dsUiRead().tab || sessionStorage.getItem('sb_tab2') || 'live'; } catch (e) {}
+    if (currentTab !== 'cust' && currentTab !== 'rev' && currentTab !== 'admin') currentTab = 'live';
+    /* ══════════════════ v37 — 화면·입력·스크롤 유지 (localStorage ds_ui_v1) ══════════════════
+       { tab, scroll: { 탭: y }, draft: { 입력칸id: 값 } } — 입력·탭 변경·스크롤 때 즉시 저장, 새로고침 뒤 그대로 */
+    var DS_UI_KEY = TEST ? 'ds_test_ui_v1' : 'ds_ui_v1';
+    var DS_DRAFT_IDS = ['saleDate', 'saleNo', 'saleTt', 'saleFb', 'saleAmount', 'saleSeller', 'matchQ',
+      'voiceRegName', 'admRegName', 'admBidName', 'admBidAmt', 'admRouName', 'liveNick', 'liveAmt',
+      'dlDate', 'periodSel', 'revFrom', 'revTo', 'mapSearch', 'noticeTpl'];
+    var dsUiRestoring = null, dsUiScrollT = null;
+    function dsUiRead() {
+      try { var o = JSON.parse(localStorage.getItem(DS_UI_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+    }
+    function dsUiWrite(o) { try { localStorage.setItem(DS_UI_KEY, JSON.stringify(o)); } catch (e) {} }
+    function dsUiCurY() { return Math.max(0, Math.round(window.pageYOffset || document.documentElement.scrollTop || 0)); }
+    function dsUiSaveNow(keepScroll) {
+      var o = dsUiRead();
+      o.tab = currentTab;
+      o.scroll = o.scroll || {};
+      if (!keepScroll && !dsUiRestoring && currentTab) o.scroll[currentTab] = dsUiCurY();
+      o.draft = o.draft || {};
+      DS_DRAFT_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) o.draft[id] = String(el.value == null ? '' : el.value);
+      });
+      o.at = Date.now();
+      dsUiWrite(o);
+    }
+    function dsUiSaveField(el) {
+      if (!el || !el.id || DS_DRAFT_IDS.indexOf(el.id) < 0) return;
+      var o = dsUiRead();
+      o.draft = o.draft || {};
+      o.draft[el.id] = String(el.value == null ? '' : el.value);
+      o.tab = currentTab;
+      o.at = Date.now();
+      dsUiWrite(o);
+    }
+    function dsUiApplyDraft() {
+      var d = dsUiRead().draft || {};
+      DS_DRAFT_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el || d[id] === undefined || d[id] === null) return;
+        var v = String(d[id]);
+        if (el.tagName === 'SELECT') {
+          var okOpt = Array.prototype.some.call(el.options || [], function (op) { return op.value === v; });
+          if (okOpt && v) el.value = v;
+          return;
+        }
+        if (v === '') return;                    /* 비운 칸(등록 후 등)은 기본값 유지 */
+        if (id === 'saleDate' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+        el.value = v;
+      });
+    }
+    function dsUiCancelRestore() {
+      if (!dsUiRestoring) return;
+      (dsUiRestoring.timers || []).forEach(function (t) { clearTimeout(t); });
+      dsUiRestoring = null;
+    }
+    function dsUiRestoreScroll(tab) {
+      var y = Number(((dsUiRead().scroll || {})[tab]) || 0);
+      dsUiCancelRestore();
+      if (!(y > 8)) { try { window.scrollTo(0, 0); } catch (e) {} return; }
+      var r = { tab: tab, y: y, timers: [] };
+      dsUiRestoring = r;
+      try { window.scrollTo(0, y); } catch (e) {}
+      [80, 220, 450, 800, 1300, 2000, 3000].forEach(function (ms) {
+        r.timers.push(setTimeout(function () {
+          if (dsUiRestoring !== r || currentTab !== tab) return;
+          try { window.scrollTo(0, y); } catch (e) {}
+        }, ms));
+      });
+      r.timers.push(setTimeout(function () { if (dsUiRestoring === r) dsUiRestoring = null; }, 3300));
+    }
+    window.addEventListener('scroll', function () {
+      if (dsUiRestoring) return;
+      clearTimeout(dsUiScrollT);
+      dsUiScrollT = setTimeout(function () { dsUiScrollT = null; if (dsUiRestoring) return; dsUiSaveNow(); }, 150);
+    }, { passive: true });
+    ['touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function () { if (dsUiRestoring) dsUiCancelRestore(); }, { passive: true, capture: true });
+    });
+    document.addEventListener('input', function (e) { dsUiSaveField(e.target); });
+    document.addEventListener('change', function (e) { dsUiSaveField(e.target); });
+    /* ds2.js 의 v2SwitchTab 도 같은 저장·복원을 쓰도록 */
+    window.dsUiOnTab = function (tb) {
+      var oo = dsUiRead(); oo.tab = tb; oo.scroll = oo.scroll || {}; dsUiWrite(oo);
+      try { dsUiRestoreScroll(tb); } catch (e) {}
+    };
+    window.addEventListener('pagehide', function () { clearTimeout(dsUiScrollT); dsUiScrollT = null; dsUiSaveNow(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { clearTimeout(dsUiScrollT); dsUiScrollT = null; dsUiSaveNow(); } });
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+
     let period = 'day';
     /* 3번 탭의 기간은 따로 (보드·고객표 기간을 바꾸지 않음) */
     let revPeriod = 'day';
@@ -6375,8 +6466,13 @@
       if (tb !== 'cust' && tb !== 'rev' && tb !== 'admin') tb = 'live';
       /* 🏪 어드민(운영) 모드에는 AI 도구·게임 탭이 없다 — 저장돼 있던 탭이어도 실시간 정산서로 */
       if (tb === 'admin' && !TEST) tb = 'live';
+      var prevTab = currentTab;
+      if (prevTab && prevTab !== tb && !dsUiRestoring) {
+        var o = dsUiRead(); o.scroll = o.scroll || {}; o.scroll[prevTab] = dsUiCurY(); dsUiWrite(o);
+      }
       currentTab = tb;
       try { sessionStorage.setItem('sb_tab2', tb); } catch (e) {}
+      try { var ooTab = dsUiRead(); ooTab.tab = tb; ooTab.scroll = ooTab.scroll || {}; dsUiWrite(ooTab); } catch (e) {}   /* v37 — 탭만 저장 (입력 초안 덮어쓰지 않음) */
       document.getElementById('tabLiveBtn').classList.toggle('active', tb === 'live');
       document.getElementById('tabCustBtn').classList.toggle('active', tb === 'cust');
       document.getElementById('tabRevBtn').classList.toggle('active', tb === 'rev');
@@ -6392,6 +6488,7 @@
       if (tb === 'cust') renderCust();
       if (tb === 'rev') renderMgr();
       if (tb === 'admin' && typeof admEnter === 'function') admEnter();
+      try { dsUiRestoreScroll(tb); } catch (e) {}   /* v37 — 탭별 스크롤 자리 복원 */
     }
 
     document.getElementById('tabLiveBtn').addEventListener('click', () => switchTab('live'));
@@ -8063,6 +8160,7 @@
       fbMulti.style.display = 'none';
       bumpAutoNo(no);
       renderAll();
+      try { dsUiSaveNow(true); } catch (e) {}   /* v37 — 등록 완료: 비운 칸을 초안에서도 비움 */
       ttInput.focus();
       flashMsg(t('msg_saved').replace('{amt}', num(amount)));
     }
@@ -12629,6 +12727,7 @@
       ttInput.value = '';
       fbInput.value = '';
       renderAll();
+      try { dsUiSaveNow(true); } catch (e) {}   /* v37 — 입력 초안도 같이 비움 */
       var who = fields.fb || fields.tt || '';
       var title = '✅ ' + (fields.no ? fields.no + '번 ' : '') + (who ? who + ' ' : '') + num(fields.amount) + t('won');
       vBanner('ok', title, raw, true);
@@ -16110,6 +16209,8 @@
     applyI18n();
     switchTab(currentTab);
     renderAll();
+    /* v37 — 저장해 둔 입력 초안 되살리고, 보던 탭 스크롤 자리로 */
+    try { dsUiApplyDraft(); dsUiRestoreScroll(currentTab); } catch (e) {}
     dsBoot();
   </script>
   <!-- 🏪 사장님(3535)/직원(1515) 모드 레이어 — 저장값·계산은 그대로, 화면만 다시 짠다 -->

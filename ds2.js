@@ -1139,6 +1139,7 @@
     currentTab = tb;
     document.documentElement.setAttribute('data-v2tab', tb);
     try { sessionStorage.setItem('sb_tab2', tb); } catch (e) {}
+    try { if (typeof window.dsUiOnTab === 'function') window.dsUiOnTab(tb); } catch (e) {}   /* v37 — 보던 탭·탭별 스크롤 유지 */
     ['tabLiveBtn', 'tabCustBtn', 'tabRevBtn'].forEach(function (id) {
       var n = byId(id);
       if (n) n.classList.toggle('active', id === 'tab' + tb.charAt(0).toUpperCase() + tb.slice(1) + 'Btn');

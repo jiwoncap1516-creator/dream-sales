@@ -8,6 +8,15 @@
 - 저장소: Firebase Firestore `dream-karrot-shop` 프로젝트의 `shops/dream-sales/**`
   (기존 당근·번장 앱과 같은 프로젝트, 경로만 분리 · 무료 Spark 요금제, 카드 등록 없음)
 
+## 🔒 화면·입력·스크롤·사진 유지 (2026-12-21 · v37)
+
+- **보던 탭**: `sessionStorage` 대신 `localStorage ds_ui_v1.tab` (테스트는 `ds_test_ui_v1`) — 새로고침·앱 전환 뒤에도 그 탭 (`ds2.js`의 v2SwitchTab도 같은 저장)
+- **탭별 스크롤**(`ds_ui_v1.scroll` · 150ms 디바운스 + pagehide/visibilitychange 즉시) 복원
+- **입력 즉시 초안**(`ds_ui_v1.draft`): 판매 입력(날짜·번호·틱톡·페북·금액·셀러·매칭검색) · 단골/입찰/룰렛 이름 · 라이브 닉·금액 · 매출 기간/날짜 · 공지문 — 새로고침 뒤 그대로, 등록 완료 시 비운 칸은 초안에서도 비움
+- PIN 세션(`ds_pin_ok`) · 판매 줄 📸 사진(레코드에 즉시 저장) 유지 · 한·태·영 새 문구 없음
+
+검사: `_tests/v37/test_v37.py` **13/13** (`?test=1` 나혼자 방송 모드 · `ds_test_*` 만 · 390×844 · 사진 첨부 → `page.reload()` → PIN 안 튕김 · 같은 탭 · 입력·사진·스크롤 그대로)
+
 ## 🧹 저장공간 자동 정리 · 기록복구 · 화면 복귀 자동 재연결 (2026-12-20 · sw v36)
 
 지원님 폰(크롬·홈화면 앱)에서 같은 주소(`jiwoncap1516-creator.github.io`)의 앱들이 `localStorage` 5MB 한 통을 같이 쓰다가 꽉 차면(`QuotaExceededError`) Firestore 에 오늘 기록(예: 87건)이 와도 폰에 못 써서 **옛날 화면(`0원`)에서 멈추고 새 매출이 기록되지 않던 문제**를 긴급 수정했습니다. 기존 UI·레이아웃·저장 키 경로(`sb_*` · `shops/dream-sales` · `ds_test_sb_*`)는 하나도 바꾸지 않았습니다.
