@@ -18,7 +18,7 @@
     v2_lock: ['🔒 잠금', '🔒 ล็อก', '🔒 Lock'],
     v2_owner_btn: ['🔑 사장님', '🔑 เจ้าของ', '🔑 Owner'],
     v2_mode_owner: ['🔓 <b>사장님 모드</b> — 매출 · 셀러 실적까지 보여요', '🔓 <b>โหมดเจ้าของ</b> — เห็นยอดขายและยอดผู้ขาย', '🔓 <b>Owner mode</b> — sales & seller totals shown'],
-    v2_mode_staff: ['🔒 <b>직원 모드</b> — 고객표 · 최근 내역은 모든 날짜를 볼 수 있어요 <br>매출 요약란 · 셀러 정산 · 매출 탭은 사장님만', '🔒 <b>โหมดพนักงาน</b> — ดูตารางลูกค้า · รายการล่าสุดได้ทุกวัน <br>สรุปยอดขาย · ผู้ขาย · แท็บยอดขาย เจ้าของเท่านั้น', '🔒 <b>Staff mode</b> — customer list & recent entries for every day <br>Sales summary · seller totals · Sales tab owner only'],
+    v2_mode_staff: ['🔒 <b>직원 모드</b> — 고객표 · 최근 내역 · 실시간 매출을 볼 수 있어요 <br>셀러 정산 · 매출 탭은 사장님만', '🔒 <b>โหมดพนักงาน</b> — ดูตารางลูกค้า · รายการล่าสุด · ยอดขายสดได้ทุกวัน <br>ผู้ขาย · แท็บยอดขาย เจ้าของเท่านั้น', '🔒 <b>Staff mode</b> — customer list, recent entries & live sales for every day <br>Seller totals · Sales tab owner only'],
     v2_title_owner: ['드림 정산', 'สรุปยอด DREAM', 'Dream Sales'],
     v2_title_staff: ['드림 정산', 'สรุปยอด DREAM', 'DREAM Summary'],
     v2_tab_live_o: ['📊 실시간', '📊 ใบสรุปยอดสด', '📊 Live'],
@@ -29,6 +29,9 @@
     v2_today: ['오늘 매출', 'ยอดขายวันนี้', "Today's sales"],
     /* ── v39: 상단 날짜 달력 · 날짜별 보기 ── */
     v2_day_sales_fmt: ['{d} 매출', 'ยอดขาย {d}', '{d} sales'],
+    /* ── v40: 상단 고정 실시간 매출 바 ── */
+    v2_salebar_sub: ['{n}건 · {m}명', '{n} รายการ · {m} คน', '{n} items · {m} customers'],
+    v2_salebar_aria: ['{d} · {a} · {s} — 실시간 탭 열기', '{d} · {a} · {s} — เปิดแท็บสรุปยอดสด', '{d} · {a} · {s} — open the Live tab'],
     v2_datebar_aria: ['날짜 바꾸기', 'เปลี่ยนวันที่', 'Change date'],
     v2_cal_title: ['날짜 선택', 'เลือกวันที่', 'Pick a date'],
     v2_cal_prev: ['이전 달', 'เดือนก่อน', 'Previous month'],
@@ -639,17 +642,34 @@
     app.insertBefore(rb, hd.nextSibling);
     app.insertBefore(tabs, rb.nextSibling);
 
+    /* ── v40: 어느 탭에 있든 맨 위에 고정되는 슬림 실시간 매출 바 ──
+       선택한 날짜(오늘/지난 날)의 매출 금액 · 건수 · 손님 수를 한 줄로 보여 주고, 누르면 실시간(직원은 요약) 탭으로 */
+    var sbar = el('button', 'v2salebar');
+    sbar.type = 'button';
+    sbar.id = 'v2SaleBar';
+    sbar.innerHTML =
+      '<span class="v2sb-lb" id="v2SaleBarLb"></span>' +
+      '<b class="v2sb-amt" id="v2SaleBarAmt">0</b>' +
+      '<span class="v2sb-sub" id="v2SaleBarSub"></span>' +
+      '<span class="v2sb-go" aria-hidden="true">›</span>';
+    sbar.addEventListener('click', function () {
+      if (currentTab !== 'live') v2SwitchTab('live');
+      else { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} } }
+    });
+    app.insertBefore(sbar, app.firstChild);
+
     UI.title = h1; UI.chip = chip; UI.date = dt; UI.roleTxt = rt; UI.roleBtn = rbtn; UI.tabs = tabs;
 
     /* ── 실시간 판에 붙는 새 카드 ── */
     var secLive = byId('secLive');
     buildDatePicker();
 
-    var kpi = el('section', 'v2card v2owner');
+    /* v40 — 매출 카드(#v2Kpi)는 사장님·직원 모두 본다 (사장님만 배지 없음 · 셀러 정산은 그대로 사장님 전용) */
+    var kpi = el('section', 'v2card');
     kpi.id = 'v2Kpi';
     kpi.innerHTML =
       '<div class="v2kpi">' +
-      '<div class="v2kpi-l"><span id="v2KpiLb"></span> <span class="d" id="v2KpiDate"></span><span class="only" id="v2KpiBadge"></span></div>' +
+      '<div class="v2kpi-l"><span id="v2KpiLb"></span> <span class="d" id="v2KpiDate"></span></div>' +
       '<div class="v2kpi-v" id="v2KpiAmt">0<small></small></div>' +
       '<div class="v2kpi-s" id="v2KpiSub"></div>' +
       '<div class="v2split">' +
@@ -1549,10 +1569,9 @@
     var vd = vdCur();
     var pastDay = vd !== todayStr();
 
-    /* ── 사장님 KPI ── */
+    /* ── 매출 카드 (사장님·직원 공통 — 직원은 선택한 날짜의 당일 매출) ── */
     var kb = byId('v2KpiLb');
     if (kb) kb.textContent = perKey ? t(perKey) : (pastDay ? t('v2_day_sales_fmt').replace('{d}', vdLabel(vd)) : t('v2_today'));
-    var kbadge = byId('v2KpiBadge'); if (kbadge) kbadge.textContent = t('v2_only_owner');
     var kdate = byId('v2KpiDate'); if (kdate) kdate.textContent = (perKey || pastDay) ? '' : mmdd(refToday());
     var kAmt = byId('v2KpiAmt');
     if (kAmt) {
@@ -3521,10 +3540,31 @@
     });
   }
 
+  /* ── v40: 상단 고정 실시간 매출 바 — 어느 탭에 있든 같은 기준(선택 날짜)으로 한 줄 표시 ── */
+  function paintSaleBar() {
+    var sb = byId('v2SaleBar');
+    if (!sb) return;
+    var pr = periodRows(ROLE === 'staff' ? 'day' : null);
+    var keys = {};
+    pr.sales.forEach(function (x) { keys[fbKeyOf(x)] = 1; });
+    var custN = Object.keys(keys).length;
+    var vd = vdCur();
+    var perKey = (ROLE === 'owner' && period === 'week') ? 'v2_lb_week' : (ROLE === 'owner' && period === 'month') ? 'v2_lb_month' : (ROLE === 'owner' && period === 'all') ? 'v2_lb_all' : '';
+    var lb = perKey ? t(perKey) : t('v2_day_sales_fmt').replace('{d}', vdLabel(vd));
+    var amt = num(pr.agg.sum);
+    var sub = t('v2_salebar_sub').replace('{n}', String(pr.agg.n)).replace('{m}', String(custN));
+    var lbEl = byId('v2SaleBarLb'); if (lbEl) lbEl.textContent = lb;
+    var amtEl = byId('v2SaleBarAmt');
+    if (amtEl) { amtEl.textContent = amt; amtEl.appendChild(el('small', '', t('won'))); }
+    var subEl = byId('v2SaleBarSub'); if (subEl) subEl.textContent = sub;
+    sb.setAttribute('aria-label', t('v2_salebar_aria').replace('{d}', lb).replace('{a}', amt + t('won')).replace('{s}', sub));
+  }
+
   /* ── 10. paint 전체 ───────────────────────────────────────── */
   function paint() {
     if (!built) return;
     paintShell();
+    try { paintSaleBar(); } catch (e) { console.warn('[v2] salebar', e); }
     if (currentTab === 'live' || currentTab === 'cust') {
       paintLive();
       paintCust();

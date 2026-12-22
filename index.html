@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- 2026-12-22 · v39: 상단 날짜 달력(누르면 날짜 선택) · 날짜 바(요약/고객표 맨 위 📅 날짜 ▾ · 어제 · 오늘) — 고르는 날짜의 고객표 · 최근 내역(사장님은 요약란까지)을 바로 보고, 직원 모드에서도 모든 날짜의 고객 정보를 본다 · 매출 요약란(오늘 매출·판매수량·손님)은 사장님 전용
+<!-- 2026-12-22 · v40: 실시간 매출 상단 고정 — 직원 모드에도 매출 카드(#v2Kpi) 공개 · 어느 탭에 있든 맨 위 슬림 실시간 매출 바(선택 날짜 매출·건수·손님, 누르면 실시간/요약 탭) · 390px 헤더 '실시간 공유 중' 겹침 정리
+     2026-12-22 · v39: 상단 날짜 달력(누르면 날짜 선택) · 날짜 바(요약/고객표 맨 위 📅 날짜 ▾ · 어제 · 오늘) — 고르는 날짜의 고객표 · 최근 내역(사장님은 요약란까지)을 바로 보고, 직원 모드에서도 모든 날짜의 고객 정보를 본다 · 매출 요약란(오늘 매출·판매수량·손님)은 사장님 전용
      2026-12-22 · v38: 실사용 QA 수정 — 빠른 입력 초안(#v2No·#v2Tt·#v2Fb·#v2Amt·saleDate·셀러) 유지 · 옛 하단 푸터 겹침 제거(도구·빠른입력·헤더 ☁️) · 새 기기 PIN 게이트 한국어 기본 + 게이트 안 한국어/ไทย/EN · AI 어드민 돌아가기 안내 · 달력 안내 문구 · 터치 높이
      2026-12-21 · v37: 🔒 전앱 화면·입력·사진 유지 — 보던 탭(localStorage ds_ui_v1.tab) · 탭별 스크롤 · 판매 입력·검색·설정 칸 입력 즉시 초안 저장·복원 · PIN 세션(ds_pin_ok)·사진 유지
      2026-12-20 · v36: 폰 저장공간(localStorage 5MB · 도메인 공유) 자동 정리 —
@@ -39,7 +40,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v39" />
+  <meta name="app-version" content="v40" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />

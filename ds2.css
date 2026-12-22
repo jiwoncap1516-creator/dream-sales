@@ -63,7 +63,7 @@ html.role-owner .v2staff, html.role-owner .v2only-staff { display: none !importa
   font-family: var(--sans); font-weight: 900; font-size: 20px; line-height: 1.1; margin: 0; letter-spacing: -.4px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.v2hd-s { margin-top: 4px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+.v2hd-s { margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; row-gap: 0; font-size: 11px; font-weight: 800; color: var(--sub); white-space: nowrap; }
 .v2role {
   padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900; letter-spacing: .1px;
   color: var(--v2-gold-d); background: var(--v2-gold-soft); border: 1px solid rgba(168,123,34,.32);
@@ -97,10 +97,10 @@ html.role-staff .v2rb-txt { color: var(--sub); font-family: var(--v2-thai); }
 }
 .v2rb-btn:active { transform: translateY(1px); }
 
-/* 구름 상태 — 헤더 한 줄 안에 얇게 */
-.v2cloud { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
-.cloudbar { border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; display: inline-flex !important; align-items: center; gap: 3px; }
-.cloudbar #cloudText { font-size: 10px; font-weight: 800; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 구름 상태 — 헤더 한 줄 안에 얇게 (v40: 390px에서 언어 버튼과 겹치지 않게 줄바꿈·말줄임) */
+.v2cloud { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; overflow: hidden; }
+.cloudbar { border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; display: inline-flex !important; align-items: center; gap: 3px; min-width: 0; max-width: 100%; }
+.cloudbar #cloudText { min-width: 0; font-size: 10px; font-weight: 800; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cloudbar .cbdot { width: 6px; height: 6px; flex: 0 0 auto; }
 .cloudbar #cloudSp { font-size: 9.5px; font-weight: 700; color: var(--sub); opacity: .8; }
 .v2kpi-l .only, .v2kpi-l .x {
@@ -606,7 +606,7 @@ html[lang="th"] .rv button, html[lang="th"] .rv input { font-family: var(--v2-th
 
 /* ── ① 오늘 매출 — 탭 맨 위 상단 고정 ── */
 .rv-today {
-  position: -webkit-sticky; position: sticky; top: 0; z-index: 30;
+  position: -webkit-sticky; position: sticky; top: var(--v2sale-top, 42px); z-index: 30;
   padding: 7px 13px 8px;
   box-shadow: 0 1px 2px rgba(60,45,20,.05), 0 14px 28px -18px rgba(60,45,20,.62);
 }
@@ -878,7 +878,7 @@ html[lang="th"] .rv button, html[lang="th"] .rv input { font-family: var(--v2-th
    ══════════════════════════════════════════════════════════════════ */
 
 /* ── 상단 고정 툴바 (카드 바깥 · sticky) ── */
-#v2ToolCard { position: -webkit-sticky; position: sticky; top: 0; z-index: 32; overflow: visible; }
+#v2ToolCard { position: -webkit-sticky; position: sticky; top: var(--v2sale-top, 42px); z-index: 32; overflow: visible; }
 .v2tool {
   display: flex; flex-direction: column; gap: 7px; padding: 8px 10px 9px; border-radius: 16px;
   background: rgba(255, 253, 248, .97); border: 1px solid var(--line);
@@ -1085,7 +1085,7 @@ html[lang="th"] .v2admbk-t, html[lang="th"] .v2admbk-b, html[lang="th"] .v2q-xls
   display: inline-flex; align-items: center; justify-content: center; gap: 3px;
 }
 .v2datebtn:active { transform: translateY(1px); }
-.v2datehd { min-height: 34px; padding: 0 9px; }
+.v2datehd { min-height: 34px; padding: 0 9px; position: relative; z-index: 2; }
 html.role-staff .v2datehd { color: var(--v2-green-d); }
 .v2datebar {
   display: flex; align-items: center; gap: 6px; padding: 8px;
@@ -1164,4 +1164,38 @@ html[lang="th"] .v2d-q, html[lang="th"] .v2d-go, html[lang="th"] .v2d-olb { font
   .v2datebar .v2dateq { padding: 0 9px; font-size: 11.5px; }
   .v2d-cell { min-height: 38px; font-size: 12px; }
   .v2date-card { padding: 11px; }
+}
+
+/* ══════════════════ v40 — 상단 고정 실시간 매출 바 ══════════════════ */
+:root {
+  --v2sale-h: 42px;
+  --v2sale-top: calc(var(--v2sale-h) + env(safe-area-inset-top, 0px));
+}
+.v2salebar {
+  position: -webkit-sticky; position: sticky; top: 0; z-index: 36;
+  width: calc(100% + 28px); margin: -14px -14px -8px;
+  height: var(--v2sale-top);
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 14px 4px;
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+  appearance: none; -webkit-appearance: none; cursor: pointer; text-align: left;
+  border: 0; border-bottom: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #FFFDF8 0%, #F6F0E1 100%);
+  box-shadow: 0 10px 18px -16px rgba(60,45,20,.7);
+  color: var(--text); font-family: var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+html[lang="th"] .v2salebar { font-family: var(--v2-thai); }
+.v2salebar:active { filter: brightness(.98); }
+.v2salebar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.v2sb-lb { flex: 0 1 auto; min-width: 0; font-size: 11.5px; font-weight: 900; color: var(--sub); letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v2sb-amt { flex: 0 0 auto; font-size: 18px; line-height: 1; font-weight: 900; letter-spacing: -.5px; color: var(--v2-green-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v2sb-amt small { font-size: 11px; font-weight: 900; margin-left: 1px; color: var(--accent); }
+.v2sb-sub { flex: 0 1 auto; min-width: 0; font-size: 11px; font-weight: 800; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.v2sb-go { margin-left: auto; flex: 0 0 auto; font-size: 16px; font-weight: 900; line-height: 1; color: var(--sub); opacity: .6; }
+
+@media (max-width: 356px) {
+  .v2salebar { width: calc(100% + 20px); margin: -12px -10px -8px; padding-left: 10px; padding-right: 10px; gap: 5px; }
+  .v2sb-lb { font-size: 10.5px; }
+  .v2sb-amt { font-size: 16px; }
+  .v2sb-sub { font-size: 10px; }
 }
