@@ -245,7 +245,48 @@
     /* 기존 ds2.js 가 쓰는데 사전에 빠져 있던 키 (지난 날짜 보기 중 새 판매 등록 안내) */
     dl_arch_note: ['지난 날짜 기록을 보는 중이에요 — 새 판매는 오늘 날짜에 넣어 주세요',
       'กำลังดูข้อมูลวันเก่า · การขายใหม่จะบันทึกเป็นวันนี้',
-      'Viewing a past day — new sales go to today']
+      'Viewing a past day — new sales go to today'],
+
+    /* ── 🏷️ v41: 셀러 알약 · 행 셀러 바꾸기(#N번부터 끝까지) · 셀러 관리 시트 ── */
+    v2_plus_aria: ['셀러 추가 · 삭제', 'เพิ่ม · ลบผู้ขาย', 'Add · remove sellers'],
+    v2sl_row_aria: ['{no}번 셀러 {name} · 눌러서 바꾸기', 'ผู้ขาย رقم {no} คือ {name} · แตะเพื่อเปลี่ยน', '#{no} seller {name} · tap to change'],
+    v2sl_row_aria_none: ['{no}번 셀러 없음 · 눌러서 바꾸기', 'رقم {no} ยังไม่มีผู้ขาย · แตะเพื่อเปลี่ยน', '#{no} no seller · tap to change'],
+    v2sl_pop_ttl: ['{no}번 셀러 바꾸기', 'เปลี่ยนผู้ขาย رقم {no}', 'Change seller · #{no}'],
+    v2sl_no_name: ['이름 없음', 'ไม่มีชื่อ', 'No name'],
+    v2sl_lab_pick: ['바꿀 셀러', 'ผู้ขายที่จะเปลี่ยน', 'New seller'],
+    v2sl_lab_scope: ['적용 범위', 'ขอบเขตที่ใช้', 'Apply to'],
+    v2sl_scope_from: ['#{no}번부터 끝까지', 'ตั้งแต่ #{no} ถึงท้ายสุด', 'From #{no} to end'],
+    v2sl_scope_only: ['이 1줄만', 'เฉพาะแถวนี้', 'Just this row'],
+    v2sl_head_from: ['#{no}번부터 끝까지 {n}건', 'ตั้งแต่ #{no} ถึงท้ายสุด {n} รายการ', 'From #{no} to end · {n} items'],
+    v2sl_head_one: ['{no}번 1줄', 'แถว {no} 1 รายการ', 'Row #{no} only'],
+    v2sl_apply_fmt: ['{head} → {name}{ro} 바꾸기', 'เปลี่ยน {head} → {name}', 'Change {head} → {name}'],
+    v2sl_apply_same: ['{head} · 이미 {name}', '{head} · เป็น {name} อยู่แล้ว', '{head} · already {name}'],
+    v2sl_toast_from: ['#{no}번부터 끝까지 {name}{ro} 바꿨어요', 'เปลี่ยนตั้งแต่ #{no} ถึงท้ายสุดเป็น {name} แล้ว', 'Changed #{no}–end to {name}'],
+    v2sl_toast_one: ['{no}번 한 줄 {name}{ro} 바꿨어요', 'เปลี่ยนแถว {no} เป็น {name} แล้ว', 'Changed row {no} to {name}'],
+    v2sl_undo: ['↩️ 복구', '↩️ กู้คืน', '↩️ Undo'],
+    v2sl_restored: ['되돌렸어요', 'ย้อนกลับแล้ว', 'Undone'],
+    v2sl_mng_open: ['⚙ 셀러 관리 (추가 · 삭제)', '⚙ จัดการผู้ขาย (เพิ่ม · ลบ)', '⚙ Manage sellers'],
+    v2sl_sheet_ttl: ['🏷️ 셀러 관리', '🏷️ จัดการผู้ขาย', '🏷️ Manage sellers'],
+    v2sl_sum_fmt: ['{d} · {n}건 · {amt}', '{d} · {n} รายการ · {amt}', '{d} · {n} items · {amt}'],
+    v2sl_name_ph: ['셀러 이름 (예: 미니)', 'ชื่อผู้ขาย (เช่น มินิ)', 'Seller name (e.g. mini)'],
+    v2sl_add: ['＋ 추가', '＋ เพิ่ม', '＋ Add'],
+    v2sl_empty: ['등록된 셀러가 없어요 — 위에서 이름을 넣고 ＋ 추가', 'ยังไม่มีผู้ขาย — พิมพ์ชื่อด้านบนแล้วกด ＋ เพิ่ม', 'No sellers yet — type a name above and tap ＋ Add'],
+    v2sl_del: ['× 삭제', '× ลบ', '× Delete'],
+    v2sl_del_aria: ['{name} 셀러 삭제', 'ลบผู้ขาย {name}', 'Delete seller {name}'],
+    v2sl_base: ['기본', 'ค่าเริ่มต้น', 'Default'],
+    v2sl_deleted_badge: ['삭제됨', 'ลบแล้ว', 'Deleted'],
+    v2sl_note: ['삭제해도 지난 판매는 그대로 남고, <b>↩️ 복구</b>로 되돌릴 수 있어요.', 'แม้ลบแล้วยอดขายเดิมยังอยู่ และกด <b>↩️ กู้คืน</b> ได้', 'Past sales stay after deleting · restore with <b>↩️ Undo</b>'],
+    v2sl_bulk_lb: ['일괄 지정할 셀러', 'ผู้ขายที่จะกำหนดให้ทั้งหมด', 'Seller for all'],
+    v2sl_bulk_all: ['이 날짜 전체 {n}건', 'ทั้งหมดของวันนี้ {n} รายการ', 'All {n} items this date'],
+    v2sl_bulk_btn: ['이 날짜 전체 {n}건 → {name}', 'ทั้งหมดของวันนี้ {n} รายการ → {name}', 'All {n} items this date → {name}'],
+    v2sl_added: ['‘{name}’ 셀러를 추가했어요', 'เพิ่มผู้ขาย ‘{name}’ แล้ว', 'Added seller “{name}”'],
+    v2sl_restored_seller: ['‘{name}’ 셀러를 되돌렸어요', 'กู้คืนผู้ขาย ‘{name}’ แล้ว', 'Restored seller “{name}”'],
+    v2sl_need_name: ['셀러 이름을 넣어 주세요', 'กรุณากรอกชื่อผู้ขาย', 'Enter a seller name'],
+    v2sl_dup: ['이미 있는 셀러 이름이에요', 'มีชื่อผู้ขายนี้อยู่แล้ว', 'That seller name already exists'],
+    v2sl_deleted: ['‘{name}’ 셀러를 삭제했어요', 'ลบผู้ขาย ‘{name}’ แล้ว', 'Deleted seller “{name}”'],
+    v2sl_bulk_toast: ['이 날짜 {n}건 → {name}{ro} 바꿨어요', 'เปลี่ยนทั้งหมดของวันนี้ {n} รายการเป็น {name} แล้ว', 'Changed all {n} items this date to {name}'],
+    v2sl_no_seller: ['셀러를 먼저 추가해 주세요', 'เพิ่มผู้ขายก่อนนะ', 'Add a seller first'],
+    v2sl_qty: ['{n}건 · {p}%', '{n} รายการ · {p}%', '{n} items · {p}%']
   };
   var LANGS = ['ko', 'th', 'en'];
   Object.keys(T2).forEach(function (k) {
@@ -276,7 +317,12 @@
   var QDRAFT_KEY = TEST ? 'ds_test_ui_v1' : 'ds_ui_v1';
   var QDRAFT_IDS = ['v2No', 'v2Tt', 'v2Fb', 'v2Amt'];
   function qdRead() {
-    try { var o = JSON.parse(localStorage.getItem(QDRAFT_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+    try {
+      var raw = (typeof STORE_GC !== 'undefined' && STORE_GC && STORE_GC.hydrated && STORE_GC.hydrated[QDRAFT_KEY] != null)
+        ? STORE_GC.hydrated[QDRAFT_KEY] : localStorage.getItem(QDRAFT_KEY);
+      var o = JSON.parse(raw || '{}');
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
   }
   function qdSave() {
     try {
@@ -285,7 +331,11 @@
       var sd = byId('saleDate'); if (sd) o.draft.saleDate = String(sd.value || '');
       if (SEL_SELLER) o.draft.saleSeller = SEL_SELLER;
       o.at = Date.now();
-      localStorage.setItem(QDRAFT_KEY, JSON.stringify(o));
+      var raw = JSON.stringify(o);
+      /* v41 — 꽉 찼으면 lsSetRaw 의 안전 정리 경로로 저장, 그래도 안 되면 메모리 사본 */
+      var done = (typeof window.lsSetRaw === 'function') ? window.lsSetRaw(QDRAFT_KEY, raw) : false;
+      if (!done) { try { localStorage.setItem(QDRAFT_KEY, raw); done = true; } catch (e2) {} }
+      if (!done && typeof STORE_GC !== 'undefined' && STORE_GC) STORE_GC.hydrated[QDRAFT_KEY] = raw;
     } catch (e) {}
   }
   function qdRestore() {
@@ -697,7 +747,8 @@
     quick.id = 'v2Quick';
     quick.innerHTML =
       '<div class="v2ch v2q-ch"><span id="v2QuickTitle"></span><span class="x" id="v2QuickNote"></span>' +
-      '<span class="v2q-sell"><span class="v2q-selllb" id="v2LbSeller"></span><span class="v2q-sellers" id="v2Sellers"></span></span></div>' +
+      '<span class="v2q-sell"><span class="v2q-selllb" id="v2LbSeller"></span><span class="v2q-sellers" id="v2Sellers"></span>' +
+      '<button type="button" class="v2q-plus" id="v2SellerPlus" aria-haspopup="dialog">＋</button></span></div>' +
       '<div class="v2q">' +
       '<div class="v2q-fields">' +
       '<div class="v2q-f f-no"><label id="v2LbNo"></label><input id="v2No" type="text" inputmode="numeric" autocomplete="off" /></div>' +
@@ -1022,6 +1073,9 @@
       secAdmin.insertBefore(abk, secAdmin.firstChild);
     }
 
+    /* v41 — 🏷️ 셀러 관리 시트 · 행 셀러 바꾸기 시트 · ↩️ 복구 토스트 */
+    buildSellerSheets();
+
     wire();
   }
 
@@ -1185,6 +1239,10 @@
 
   function wire() {
     var b;
+
+    /* v41 — 판매 입력 헤더 (+) → 셀러 관리 시트 */
+    b = byId('v2SellerPlus');
+    if (b) b.addEventListener('click', function () { openSellerSheet(); });
 
     b = byId('v2RoleBtn');
     if (b) b.addEventListener('click', function () {
@@ -1794,28 +1852,27 @@
     return n;
   }
 
+  /* 셀러 칸 — v41: 둥근 알약 버튼 → 누르면 바텀시트(N번 셀러 바꾸기 · #N번부터 끝까지 일괄 / 이 1줄만) */
   function xSeller(x) {
     var c = el('span', 'v2xc c-sl');
     var sellers = getSellerList(getSellers());
-    var cur = x.seller || (sellers[0] || {}).id;
-    var sel = document.createElement('select');
-    sel.className = 'v2x-sel';
-    sel.setAttribute('aria-label', t('v2_seller'));
-    sellers.forEach(function (s) {
-      var o = document.createElement('option');
-      o.value = s.id;
-      o.textContent = xSellerShort(s.name);
-      if (s.id === cur) o.selected = true;
-      sel.appendChild(o);
+    var curId = x.seller || (sellers[0] || {}).id || 's1';
+    var cur = sellers.filter(function (s) { return s.id === curId; })[0];
+    var label = cur ? xSellerShort(cur.name) : xSellerShort(slSellerNameById(curId));
+    var pill = el('button', 'v2x-pill' + (cur ? '' : ' gone'), label);
+    pill.type = 'button';
+    pill.setAttribute('data-id', x.id);
+    pill.setAttribute('data-sid', curId);
+    pill.setAttribute('aria-haspopup', 'dialog');
+    var noTxt = String(x.no == null ? '' : x.no);
+    pill.setAttribute('aria-label', cur
+      ? t('v2sl_row_aria').replace('{no}', noTxt).replace('{name}', cur.name)
+      : t('v2sl_row_aria_none').replace('{no}', noTxt));
+    pill.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      openRowSheet(x.id);
     });
-    sel.addEventListener('change', function () {
-      if (xSaveRec(x.id, { seller: sel.value }, { seller: x.seller })) {
-        renderAll();
-        xFlash(document.querySelector('.v2x-row[data-id="' + x.id + '"]'));
-        flashMsg(t('v2x_saved'));
-      } else sel.value = x.seller || cur;
-    });
-    c.appendChild(sel);
+    c.appendChild(pill);
     return c;
   }
 
@@ -1887,10 +1944,459 @@
     e.appendChild(el('i', '', unit || ''));
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🏷️ v41 — 셀러 알약 · 행 셀러 바꾸기(#N번부터 끝까지) · 셀러 관리 시트
+     · 저장소는 기존 sb_sellers(getSellers/saveSellers) 그대로 — 매출·셀러 탭과 같은 데이터
+     · 판매 줄 셀러 변경은 DreamSalesTools.changeSellers() — 한 번의 writeBatch(로컬 안전 + Firestore)
+     ══════════════════════════════════════════════════════════════════ */
+  var SL = { rowId: '', pick: '', scope: 'from', target: '', sheetOpen: false, popOpen: false };
+  var SL_UNDO = null, SL_TOAST_TIMER = 0;
+
+  function slShort(name) { return xSellerShort(name); }
+  function slParticle(name) {   /* 받침에 따라 '로' / '으로' */
+    var t2 = String(name || '');
+    if (!t2) return '로';
+    var c = t2.charCodeAt(t2.length - 1);
+    var has = c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) > 0;
+    return has ? '으로' : '로';
+  }
+  function slNumOfNo(no) {
+    var s = String(no == null ? '' : no).trim();
+    if (!s) return NaN;
+    var m = s.match(/\d+/);
+    return m ? Number(m[0]) : NaN;
+  }
+  function slCurPeriod() { return ROLE === 'staff' ? 'day' : period; }
+  function slShownRows() {
+    var list = [];
+    try { list = periodAllSales(slCurPeriod()) || []; } catch (e) { list = []; }
+    return list.filter(function (x) { return x && x.id && !x.canceled; });
+  }
+  function slRowDate(x) { return String((x && x.date) || vdCur()).slice(0, 10); }
+  function slDateRows(d) {
+    return slShownRows().filter(function (x) { return slRowDate(x) === d; });
+  }
+  function slRowById(id) {
+    var a = slShownRows();
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
+  function slFromRows(clicked) {
+    var n = slNumOfNo(clicked.no), d = slRowDate(clicked);
+    return slDateRows(d).filter(function (x) {
+      if (x.id === clicked.id) return true;
+      var xn = slNumOfNo(x.no);
+      return isFinite(n) && isFinite(xn) && xn >= n;
+    });
+  }
+  function slSellerNameById(sid) {
+    var s = getSellers();
+    if (sid === 's1') return s.s1Name || '드림';
+    return s[sid + 'Name'] || sid;
+  }
+  function slSellerStats() {
+    var sellers = getSellerList(getSellers());
+    var rows = slDateRows(vdCur());
+    var map = {}, deleted = {};
+    sellers.forEach(function (s) { map[s.id] = { id: s.id, name: s.name, amt: 0, n: 0 }; });
+    var total = 0;
+    rows.forEach(function (x) {
+      var sid = x.seller || 's1';
+      var v = saleValue(x);
+      total += v;
+      if (map[sid]) { map[sid].amt += v; map[sid].n++; }
+      else {   /* 삭제된 셀러에 남은 판매 */
+        if (!deleted[sid]) deleted[sid] = { id: sid, name: slSellerNameById(sid), amt: 0, n: 0 };
+        deleted[sid].amt += v; deleted[sid].n++;
+      }
+    });
+    return { sellers: sellers, map: map, deleted: Object.keys(deleted).map(function (k) { return deleted[k]; }), total: total, n: rows.length };
+  }
+
+  /* ── ↩️ 복구 토스트 ── */
+  function slToastPos() {
+    var tt = byId('v2SlToast');
+    if (tt) tt.classList.toggle('top', SL.sheetOpen || SL.popOpen);
+  }
+  function slToast(msg, undo) {
+    var tEl = byId('v2SlToast'), b = byId('v2SlToastB'), u = byId('v2SlToastU');
+    if (!tEl) return;
+    /* 판매 수정 안내(seNotice)와 자리가 겹치므로 새 토스트를 띄울 때는 그쪽을 숨긴다 */
+    var sn = byId('seNotice'); if (sn) sn.hidden = true;
+    b.textContent = msg;
+    SL_UNDO = undo || null;
+    u.hidden = !SL_UNDO;
+    u.textContent = t('v2sl_undo');
+    tEl.classList.add('on');
+    slToastPos();
+    clearTimeout(SL_TOAST_TIMER);
+    SL_TOAST_TIMER = setTimeout(function () { tEl.classList.remove('on'); SL_UNDO = null; }, SL_UNDO ? 5200 : 2400);
+  }
+
+  function buildSellerSheets() {
+    if (byId('v2SlSheet')) return;
+    var w = el('div', 'v2sl-sheetw');
+    w.id = 'v2SlSheet'; w.hidden = true;
+    w.innerHTML =
+      '<div class="v2sl-bg" data-v2sl-close="sheet"></div>' +
+      '<div class="v2sl-sheet" role="dialog" aria-modal="true" aria-labelledby="v2SlSheetTtl">' +
+        '<div class="v2sl-sh">' +
+          '<h2 id="v2SlSheetTtl"></h2>' +
+          '<button type="button" class="v2sl-x" data-v2sl-close="sheet">✕</button>' +
+        '</div>' +
+        '<p class="v2sl-sum" id="v2SlSum"></p>' +
+        '<div class="v2sl-add">' +
+          '<input id="v2SlNewName" class="v2sl-in" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" />' +
+          '<button type="button" class="v2sl-addb" id="v2SlAddBtn"></button>' +
+        '</div>' +
+        '<div class="v2sl-list" id="v2SlList"></div>' +
+        '<p class="v2sl-note" id="v2SlNote"></p>' +
+        '<div class="v2sl-bulk">' +
+          '<div class="v2sl-bulkh"><span class="v2sl-bulkt" id="v2SlBulkLb"></span><span class="v2sl-targets" id="v2SlTargets"></span></div>' +
+          '<button type="button" class="v2sl-bk" id="v2SlBulkAll"></button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(w);
+
+    var p = el('div', 'v2sl-sheetw v2sl-popw');
+    p.id = 'v2SlPop'; p.hidden = true;
+    p.innerHTML =
+      '<div class="v2sl-bg" data-v2sl-close="pop"></div>' +
+      '<div class="v2sl-pop" role="dialog" aria-modal="true" aria-labelledby="v2SlPopTtl">' +
+        '<div class="v2sl-ph"><b id="v2SlPopTtl"></b><button type="button" class="v2sl-x sm" data-v2sl-close="pop">✕</button></div>' +
+        '<p class="v2sl-psub" id="v2SlPopWho"></p>' +
+        '<div class="v2sl-lab" id="v2SlPopLab1"></div>' +
+        '<div class="v2sl-opts" id="v2SlPopOpts"></div>' +
+        '<div class="v2sl-lab" id="v2SlPopLab2"></div>' +
+        '<div class="v2sl-scope" id="v2SlPopScope"></div>' +
+        '<button type="button" class="v2sl-apply" id="v2SlPopApply"></button>' +
+        '<button type="button" class="v2sl-mngbtn" id="v2SlPopMng"></button>' +
+      '</div>';
+    document.body.appendChild(p);
+
+    var tt = el('div', 'v2sl-toast');
+    tt.id = 'v2SlToast'; tt.setAttribute('role', 'status'); tt.setAttribute('aria-live', 'polite');
+    tt.innerHTML = '<span class="v2sl-toast-b" id="v2SlToastB"></span><button type="button" class="v2sl-toast-u" id="v2SlToastU" hidden></button>';
+    document.body.appendChild(tt);
+
+    document.addEventListener('click', function (ev) {
+      var c = ev.target.closest ? ev.target.closest('[data-v2sl-close]') : null;
+      if (!c) return;
+      if (c.getAttribute('data-v2sl-close') === 'sheet') closeSellerSheet();
+      else closeRowSheet();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      if (SL.popOpen) closeRowSheet();
+      else if (SL.sheetOpen) closeSellerSheet();
+    });
+    byId('v2SlToastU').addEventListener('click', function () {
+      if (!SL_UNDO) return;
+      var f = SL_UNDO; SL_UNDO = null;
+      var tEl = byId('v2SlToast'); if (tEl) tEl.classList.remove('on');
+      try { f(); } catch (e) { console.warn('[v2] undo', e); }
+    });
+    byId('v2SlAddBtn').addEventListener('click', slAddFromSheet);
+    byId('v2SlNewName').addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' || ev.isComposing) return;
+      ev.preventDefault();
+      slAddFromSheet();
+    });
+    byId('v2SlList').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-v2sl-del]') : null;
+      if (!b) return;
+      slDeleteSeller(b.getAttribute('data-v2sl-del'));
+    });
+    byId('v2SlTargets').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-v2sl-tg]') : null;
+      if (!b) return;
+      SL.target = b.getAttribute('data-v2sl-tg');
+      paintSellerSheet();
+    });
+    byId('v2SlBulkAll').addEventListener('click', slBulkAll);
+    byId('v2SlPopOpts').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-v2sl-pick]') : null;
+      if (!b || !SL.rowId) return;
+      SL.pick = b.getAttribute('data-v2sl-pick');
+      paintRowSheet();
+    });
+    byId('v2SlPopScope').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-v2sl-scope]') : null;
+      if (!b || !SL.rowId) return;
+      SL.scope = b.getAttribute('data-v2sl-scope');
+      paintRowSheet();
+    });
+    byId('v2SlPopApply').addEventListener('click', slApplyRowSheet);
+    byId('v2SlPopMng').addEventListener('click', function () { closeRowSheet(); openSellerSheet(); });
+  }
+
+  /* ── 시트 열기 / 닫기 ── */
+  function openSellerSheet() {
+    if (!byId('v2SlSheet')) buildSellerSheets();
+    var sellers = getSellerList(getSellers());
+    var hasTarget = sellers.some(function (s) { return s.id === SL.target; });
+    if (!hasTarget) SL.target = sellers[0] ? sellers[0].id : '';
+    SL.sheetOpen = true;
+    var inp = byId('v2SlNewName'); if (inp) inp.value = '';
+    paintSellerSheet();
+    var box = byId('v2SlSheet'); if (box) box.hidden = false;
+    slToastPos();
+  }
+  function closeSellerSheet() {
+    var box = byId('v2SlSheet'); if (box) box.hidden = true;
+    SL.sheetOpen = false;
+    var inp = byId('v2SlNewName'); if (inp) { try { inp.blur(); } catch (e) {} }
+    slToastPos();
+  }
+
+  function paintSellerSheet() {
+    if (!SL.sheetOpen) return;
+    var ttl = byId('v2SlSheetTtl'); if (ttl) ttl.textContent = t('v2sl_sheet_ttl');
+    var xb = document.querySelector('#v2SlSheet .v2sl-x'); if (xb) xb.setAttribute('aria-label', t('v2_cal_close'));
+    var inp = byId('v2SlNewName');
+    if (inp) { inp.setAttribute('placeholder', t('v2sl_name_ph')); inp.setAttribute('aria-label', t('v2sl_name_ph')); }
+    var ab = byId('v2SlAddBtn'); if (ab) ab.textContent = t('v2sl_add');
+    var nt = byId('v2SlNote'); if (nt) nt.innerHTML = t('v2sl_note');
+    var st = slSellerStats();
+    var d = vdCur();
+    var sum = byId('v2SlSum');
+    if (sum) sum.innerHTML = '<b>' + rvEsc(t('v2sl_sum_fmt').replace('{d}', vdLabel(d)).replace('{n}', String(st.n)).replace('{amt}', num(st.total) + t('won'))) + '</b>';
+
+    var html = '';
+    st.sellers.forEach(function (s) {
+      var v = st.map[s.id] || { amt: 0, n: 0 };
+      var pct = st.total ? Math.round(v.amt / st.total * 100) : 0;
+      html += '<div class="v2sl-row" data-sid="' + rvEsc(s.id) + '">' +
+        '<span class="v2sl-pill">' + rvEsc(slShort(s.name)) + '</span>' +
+        '<div class="v2sl-info"><b class="v2sl-amt">' + rvEsc(num(v.amt) + t('won')) + '</b>' +
+        '<span class="v2sl-sub">' + rvEsc(t('v2sl_qty').replace('{n}', String(v.n)).replace('{p}', String(pct))) + '</span></div>' +
+        (s.id === 's1'
+          ? '<span class="v2sl-base">' + rvEsc(t('v2sl_base')) + '</span>'
+          : '<button type="button" class="v2sl-del" data-v2sl-del="' + rvEsc(s.id) + '" aria-label="' + rvEsc(t('v2sl_del_aria').replace('{name}', s.name)) + '">' + rvEsc(t('v2sl_del')) + '</button>') +
+        '</div>';
+    });
+    st.deleted.forEach(function (dd) {
+      html += '<div class="v2sl-row muted">' +
+        '<span class="v2sl-pill none">' + rvEsc(slShort(dd.name)) + '</span>' +
+        '<div class="v2sl-info"><b class="v2sl-amt">' + rvEsc(num(dd.amt) + t('won')) + '</b>' +
+        '<span class="v2sl-sub">' + rvEsc(t('v2_cal_n').replace('{n}', String(dd.n))) + '</span></div>' +
+        '<span class="v2sl-base">' + rvEsc(t('v2sl_deleted_badge')) + '</span>' +
+        '</div>';
+    });
+    if (!st.sellers.length) html = '<div class="v2sl-empty">' + rvEsc(t('v2sl_empty')) + '</div>' + html;
+    var lst = byId('v2SlList'); if (lst) lst.innerHTML = html;
+
+    if (!st.sellers.some(function (s) { return s.id === SL.target; })) SL.target = st.sellers.length ? st.sellers[0].id : '';
+    var tg = byId('v2SlTargets');
+    if (tg) tg.innerHTML = st.sellers.map(function (s) {
+      return '<button type="button" class="v2sl-tg' + (s.id === SL.target ? ' on' : '') + '" data-v2sl-tg="' + rvEsc(s.id) + '" aria-pressed="' + (s.id === SL.target ? 'true' : 'false') + '">' + rvEsc(slShort(s.name)) + '</button>';
+    }).join('') || '<span class="v2sl-sub">' + rvEsc(t('v2sl_no_seller')) + '</span>';
+    var blb = byId('v2SlBulkLb'); if (blb) blb.textContent = t('v2sl_bulk_lb');
+
+    var bb = byId('v2SlBulkAll');
+    if (bb) {
+      var tgt = slShort(slSellerNameById(SL.target));
+      var rows = slDateRows(d);
+      var allSame = rows.length > 0 && !!SL.target && rows.every(function (x) { return (x.seller || 's1') === SL.target; });
+      bb.innerHTML = '<span class="v2sl-bk-t">' + rvEsc(t('v2sl_bulk_all').replace('{n}', String(st.n))) + '</span>' +
+        '<span class="v2sl-bk-to">→ <b>' + rvEsc(tgt || '—') + '</b></span>';
+      bb.setAttribute('aria-label', t('v2sl_bulk_btn').replace('{n}', String(st.n)).replace('{name}', tgt || ''));
+      bb.disabled = !SL.target || st.n === 0 || allSame;
+    }
+  }
+
+  function slAddFromSheet() {
+    var inp = byId('v2SlNewName');
+    var name = String((inp && inp.value) || '').trim().slice(0, 12);
+    if (!name) { slToast(t('v2sl_need_name')); if (inp) { try { inp.focus(); } catch (e) {} } return; }
+    var s = getSellers();
+    var dupId = '', dup = false;
+    Object.keys(s).forEach(function (k) {
+      if (!/^s\d+Name$/.test(k)) return;
+      if (String(s[k] || '').trim().toLowerCase() !== name.toLowerCase()) return;
+      var sid = k.replace(/Name$/, '');
+      if (s[sid + 'Del']) dupId = sid; else dup = true;
+    });
+    if (dup) { slToast(t('v2sl_dup')); return; }
+    if (dupId) {   /* 예전에 지운 같은 이름 → 되살린다 */
+      delete s[dupId + 'Del'];
+      saveSellers(s);
+      if (inp) inp.value = '';
+      try { renderAll(); } catch (e) {}
+      paintSellerSheet();
+      slToast(t('v2sl_restored_seller').replace('{name}', slShort(name)));
+      return;
+    }
+    var n = 1;
+    while (s['s' + n + 'Name'] != null || s['s' + n + 'Rate'] != null || s['s' + n + 'Del'] != null) n++;
+    s['s' + n + 'Name'] = name;
+    s['s' + n + 'Rate'] = 100;
+    saveSellers(s);
+    if (inp) inp.value = '';
+    try { renderAll(); } catch (e) {}
+    paintSellerSheet();
+    slToast(t('v2sl_added').replace('{name}', slShort(name)));
+  }
+
+  function slDeleteSeller(sid) {
+    if (!sid || sid === 's1') return;              /* 기본 셀러(s1)는 지울 수 없다 */
+    var s = getSellers();
+    if (!s[sid + 'Name'] || s[sid + 'Del']) return;
+    var nm = slShort(s[sid + 'Name']);
+    var prevActive = SEL_SELLER;
+    s[sid + 'Del'] = true;
+    saveSellers(s);
+    var rest = getSellerList(getSellers());
+    if (SEL_SELLER === sid || !rest.some(function (x) { return x.id === SEL_SELLER; })) {
+      SEL_SELLER = rest[0] ? rest[0].id : 's1';
+      var ss = byId('saleSeller'); if (ss) ss.value = SEL_SELLER;
+      qdSave();
+    }
+    try { renderAll(); } catch (e) {}
+    paintSellerSheet();
+    slToast(t('v2sl_deleted').replace('{name}', nm), function () {
+      var s2 = getSellers();
+      delete s2[sid + 'Del'];
+      saveSellers(s2);
+      if (prevActive) {
+        SEL_SELLER = prevActive;
+        var ss2 = byId('saleSeller'); if (ss2) ss2.value = SEL_SELLER;
+        qdSave();
+      }
+      try { renderAll(); } catch (e) {}
+      if (SL.sheetOpen) paintSellerSheet();
+      slToast(t('v2sl_restored_seller').replace('{name}', nm));
+    });
+  }
+
+  function slBulkAll() {
+    var d = vdCur();
+    var rows = slDateRows(d);
+    var target = SL.target;
+    if (!target || !rows.length) return;
+    var targetName = slShort(slSellerNameById(target));
+    var changes = [], prev = [];
+    rows.forEach(function (r) {
+      if ((r.seller || 's1') === target) return;
+      prev.push({ id: r.id, seller: r.seller });
+      changes.push({ id: r.id, seller: target });
+    });
+    if (!changes.length) return;
+    var n = 0;
+    try { n = window.DreamSalesTools ? window.DreamSalesTools.changeSellers(changes) : 0; } catch (e) { console.warn('[v2] changeSellers', e); n = 0; }
+    if (!n) return;
+    try { renderAll(); } catch (e) {}
+    paintSellerSheet();
+    var ro = LANG === 'ko' ? slParticle(targetName) : '';
+    slToast(t('v2sl_bulk_toast').replace('{n}', String(rows.length)).replace('{name}', targetName).replace('{ro}', ro), function () {
+      try { if (window.DreamSalesTools) window.DreamSalesTools.changeSellers(prev); } catch (e) {}
+      try { renderAll(); } catch (e) {}
+      if (SL.sheetOpen) paintSellerSheet();
+      slToast(t('v2sl_restored'));
+    });
+  }
+
+  /* ── 행(번호) 셀러 바꾸기 시트 ── */
+  function openRowSheet(id) {
+    if (!byId('v2SlPop')) buildSellerSheets();
+    var x = slRowById(id);
+    if (!x) return;
+    var sellers = getSellerList(getSellers());
+    var curId = x.seller || 's1';
+    SL.rowId = id;
+    SL.pick = sellers.some(function (s) { return s.id === curId; }) ? curId : (sellers[0] ? sellers[0].id : '');
+    SL.scope = 'from';      /* 기본: 이 번호부터 끝까지 */
+    SL.popOpen = true;
+    paintRowSheet();
+    var box = byId('v2SlPop'); if (box) box.hidden = false;
+    slToastPos();
+  }
+  function closeRowSheet() {
+    var box = byId('v2SlPop'); if (box) box.hidden = true;
+    SL.popOpen = false; SL.rowId = '';
+    slToastPos();
+  }
+  function slRowSheetTargets(x) { return SL.scope === 'from' ? slFromRows(x) : [x]; }
+
+  function paintRowSheet() {
+    if (!SL.popOpen) return;
+    var x = slRowById(SL.rowId);
+    if (!x) { closeRowSheet(); return; }
+    var no = String(x.no == null ? '' : x.no) || '-';
+    var ttl = byId('v2SlPopTtl'); if (ttl) ttl.textContent = t('v2sl_pop_ttl').replace('{no}', no);
+    var who = [x.tt || x.fb || t('v2sl_no_name'), (x.tt && x.fb) ? x.fb : '', num(x.amount) + t('won')].filter(Boolean).join(' · ');
+    var wh = byId('v2SlPopWho'); if (wh) wh.textContent = who;
+    var lab1 = byId('v2SlPopLab1'); if (lab1) lab1.textContent = t('v2sl_lab_pick');
+    var lab2 = byId('v2SlPopLab2'); if (lab2) lab2.textContent = t('v2sl_lab_scope');
+    var sellers = getSellerList(getSellers());
+    var opts = byId('v2SlPopOpts');
+    if (opts) opts.innerHTML = sellers.map(function (s) {
+      return '<button type="button" class="v2sl-opt' + (s.id === SL.pick ? ' on' : '') + '" data-v2sl-pick="' + rvEsc(s.id) + '" aria-pressed="' + (s.id === SL.pick ? 'true' : 'false') + '">' + rvEsc(slShort(s.name)) + '</button>';
+    }).join('');
+    var fromRows = slFromRows(x);
+    var scope = byId('v2SlPopScope');
+    if (scope) scope.innerHTML =
+      '<button type="button" class="v2sl-scope-opt from' + (SL.scope === 'from' ? ' on' : '') + '" data-v2sl-scope="from" aria-pressed="' + (SL.scope === 'from' ? 'true' : 'false') + '">' +
+        '<span class="v2sl-so-t">' + rvEsc(t('v2sl_scope_from').replace('{no}', no)) + '</span><span class="v2sl-so-n">' + rvEsc(t('v2_cal_n').replace('{n}', String(fromRows.length))) + '</span></button>' +
+      '<button type="button" class="v2sl-scope-opt only' + (SL.scope === 'only' ? ' on' : '') + '" data-v2sl-scope="only" aria-pressed="' + (SL.scope === 'only' ? 'true' : 'false') + '">' +
+        '<span class="v2sl-so-t">' + rvEsc(t('v2sl_scope_only')) + '</span></button>';
+
+    var targets = slRowSheetTargets(x);
+    var pickName = SL.pick ? slShort(slSellerNameById(SL.pick)) : '';
+    var need = targets.filter(function (r) { return (r.seller || 's1') !== SL.pick; }).length;
+    var head = SL.scope === 'from'
+      ? t('v2sl_head_from').replace('{no}', no).replace('{n}', String(targets.length))
+      : t('v2sl_head_one').replace('{no}', no);
+    var btn = byId('v2SlPopApply');
+    if (btn) {
+      btn.textContent = need
+        ? t('v2sl_apply_fmt').replace('{head}', head).replace('{name}', pickName).replace('{ro}', LANG === 'ko' ? slParticle(pickName) : '')
+        : t('v2sl_apply_same').replace('{head}', head).replace('{name}', pickName);
+      btn.disabled = need === 0 || !SL.pick;
+    }
+    var mg = byId('v2SlPopMng'); if (mg) mg.textContent = t('v2sl_mng_open');
+    var xb = document.querySelector('#v2SlPop .v2sl-x'); if (xb) xb.setAttribute('aria-label', t('v2_cal_close'));
+  }
+
+  function slApplyRowSheet() {
+    var x = slRowById(SL.rowId);
+    if (!x || !SL.pick) return;
+    var fromScope = SL.scope === 'from';
+    var targets = slRowSheetTargets(x);
+    var pick = SL.pick;
+    var pickName = slShort(slSellerNameById(pick));
+    var changes = [], prev = [];
+    targets.forEach(function (r) {
+      if ((r.seller || 's1') === pick) return;
+      prev.push({ id: r.id, seller: r.seller });
+      changes.push({ id: r.id, seller: pick });
+    });
+    if (!changes.length) return;
+    var n = 0;
+    try { n = window.DreamSalesTools ? window.DreamSalesTools.changeSellers(changes) : 0; } catch (e) { console.warn('[v2] changeSellers', e); n = 0; }
+    if (!n) { try { renderAll(); } catch (e) {} return; }
+    var no = String(x.no == null ? '' : x.no) || '-';
+    closeRowSheet();
+    try { renderAll(); } catch (e) {}
+    if (SL.sheetOpen) paintSellerSheet();
+    var ro = LANG === 'ko' ? slParticle(pickName) : '';
+    var msg = fromScope
+      ? t('v2sl_toast_from').replace('{no}', no).replace('{name}', pickName).replace('{ro}', ro)
+      : t('v2sl_toast_one').replace('{no}', no).replace('{name}', pickName).replace('{ro}', ro);
+    slToast(msg, function () {
+      try { if (window.DreamSalesTools) window.DreamSalesTools.changeSellers(prev); } catch (e) {}
+      try { renderAll(); } catch (e) {}
+      if (SL.sheetOpen) paintSellerSheet();
+      slToast(t('v2sl_restored'));
+    });
+  }
+
   function paintSellers() {
     var box = byId('v2Sellers');
     var sel = byId('saleSeller');
     if (!box) return;
+    var pb = byId('v2SellerPlus');
+    if (pb) { pb.setAttribute('aria-label', t('v2_plus_aria')); pb.title = t('v2_plus_aria'); }
     if (!SEL_SELLER && sel) SEL_SELLER = sel.value;
     var sellers = getSellerList(getSellers());
     if (!SEL_SELLER) SEL_SELLER = sellers[0] ? sellers[0].id : 's1';

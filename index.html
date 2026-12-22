@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<!-- 2026-12-22 · v40: 실시간 매출 상단 고정 — 직원 모드에도 매출 카드(#v2Kpi) 공개 · 어느 탭에 있든 맨 위 슬림 실시간 매출 바(선택 날짜 매출·건수·손님, 누르면 실시간/요약 탭) · 390px 헤더 '실시간 공유 중' 겹침 정리
+<!-- 2026-12-22 · v41: 🏷️ 셀러 알약 · 일괄 변경 · 관리 시트 + 5MB QuotaExceededError 해결 —
+     판매 입력 헤더 셀러 알약 끝 (+) → 셀러 관리 시트(추가·삭제·복구·이 날짜 전체 일괄) · 최근 내역 셀러 칸 OS select → 둥근 알약 →
+     누르면 바텀시트(#N번부터 끝까지 일괄 · 이 1줄만 · ↩️ 복구) · localStorage 가 꽉 차도(sales-tools writeBatch) 오래된 서버 확인분을
+     더 확실히 정리(어제·오늘은 절대 보존)하고, 그래도 부족하면 메모리 사본 + Firestore 즉시 쓰기로 저장 실패·롤백 0.
+     2026-12-22 · v40: 실시간 매출 상단 고정 — 직원 모드에도 매출 카드(#v2Kpi) 공개 · 어느 탭에 있든 맨 위 슬림 실시간 매출 바(선택 날짜 매출·건수·손님, 누르면 실시간/요약 탭) · 390px 헤더 '실시간 공유 중' 겹침 정리
      2026-12-22 · v39: 상단 날짜 달력(누르면 날짜 선택) · 날짜 바(요약/고객표 맨 위 📅 날짜 ▾ · 어제 · 오늘) — 고르는 날짜의 고객표 · 최근 내역(사장님은 요약란까지)을 바로 보고, 직원 모드에서도 모든 날짜의 고객 정보를 본다 · 매출 요약란(오늘 매출·판매수량·손님)은 사장님 전용
      2026-12-22 · v38: 실사용 QA 수정 — 빠른 입력 초안(#v2No·#v2Tt·#v2Fb·#v2Amt·saleDate·셀러) 유지 · 옛 하단 푸터 겹침 제거(도구·빠른입력·헤더 ☁️) · 새 기기 PIN 게이트 한국어 기본 + 게이트 안 한국어/ไทย/EN · AI 어드민 돌아가기 안내 · 달력 안내 문구 · 터치 높이
      2026-12-21 · v37: 🔒 전앱 화면·입력·사진 유지 — 보던 탭(localStorage ds_ui_v1.tab) · 탭별 스크롤 · 판매 입력·검색·설정 칸 입력 즉시 초안 저장·복원 · PIN 세션(ds_pin_ok)·사진 유지
@@ -40,7 +44,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v40" />
+  <meta name="app-version" content="v41" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -6407,9 +6411,19 @@
       'dlDate', 'periodSel', 'revFrom', 'revTo', 'mapSearch', 'noticeTpl'];
     var dsUiRestoring = null, dsUiScrollT = null;
     function dsUiRead() {
-      try { var o = JSON.parse(localStorage.getItem(DS_UI_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+      try {
+        var raw = (typeof STORE_GC !== 'undefined' && STORE_GC && STORE_GC.hydrated && STORE_GC.hydrated[DS_UI_KEY] != null)
+          ? STORE_GC.hydrated[DS_UI_KEY] : localStorage.getItem(DS_UI_KEY);
+        var o = JSON.parse(raw || '{}');
+        return (o && typeof o === 'object') ? o : {};
+      } catch (e) { return {}; }
     }
-    function dsUiWrite(o) { try { localStorage.setItem(DS_UI_KEY, JSON.stringify(o)); } catch (e) {} }
+    function dsUiWrite(o) {
+      var raw = JSON.stringify(o);
+      /* v41 — 꽉 찼으면 lsSetRaw 의 안전 정리 경로 → 그래도 안 되면 메모리 사본 */
+      if (typeof lsSetRaw === 'function' && lsSetRaw(DS_UI_KEY, raw)) return;
+      try { if (typeof STORE_GC !== 'undefined' && STORE_GC) STORE_GC.hydrated[DS_UI_KEY] = raw; } catch (e) {}
+    }
     function dsUiCurY() { return Math.max(0, Math.round(window.pageYOffset || document.documentElement.scrollTop || 0)); }
     function dsUiSaveNow(keepScroll) {
       var o = dsUiRead();
@@ -10655,10 +10669,12 @@
     };
     try { STORE_GC.armed = !!localStorage.getItem('ds_gc_on'); } catch (e) {}
 
-    function gcCutoff() { return shiftDays(-STORE_GC.DAYS); }
-    function gcIsOldDate(d) {
+    /* v41 — days 를 주면 그 기준(며칠 전 이전)으로 정리한다. 기본은 STORE_GC.DAYS(3일).
+       긴급 정리(days=1)는 오늘·어제를 절대 보존하고 그 이전의 서버 확인 사본만 비운다. */
+    function gcCutoff(days) { return shiftDays(-(days == null ? STORE_GC.DAYS : days)); }
+    function gcIsOldDate(d, days) {
       d = String(d || '').slice(0, 10);
-      return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < gcCutoff();
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < gcCutoff(days);
     }
     function gcIsoLocalDate(iso) {
       try {
@@ -10695,7 +10711,7 @@
       return n;
     }
     /* logical key(sb_…) → 정리 후보면 {key, kind, date} · 보호 대상이면 null */
-    function gcPrunable(logicalKey, raw) {
+    function gcPrunable(logicalKey, raw, days) {
       if (!logicalKey || logicalKey.indexOf('sb_') !== 0) return null;
       /* 절대 보호: 지금 작업·설정·인덱스·비밀번호·기기값 */
       if (logicalKey === K.sellers || logicalKey === K.saleIds || logicalKey === K.keep || logicalKey === K.trash ||
@@ -10708,22 +10724,22 @@
         var rec = null;
         try { rec = JSON.parse(raw); } catch (e) { rec = null; }
         var at = rec && rec.at ? gcIsoLocalDate(rec.at) : '';
-        if (!at || !gcIsOldDate(at)) return null;
+        if (!at || !gcIsOldDate(at, days)) return null;
         return { key: logicalKey, kind: 'backup', date: at };
       }
       if (logicalKey.indexOf('sb_payboard_') === 0) {
         var m = /_(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/.exec(logicalKey);
-        if (!m || !gcIsOldDate(m[2])) return null;
+        if (!m || !gcIsOldDate(m[2], days)) return null;
         return { key: logicalKey, kind: 'payboard', date: m[2] };
       }
       if (logicalKey.indexOf(K.clsDayPrefix) === 0) {
         var cd = logicalKey.slice(K.clsDayPrefix.length).replace(/_r\d+$/, '');
-        if (!gcIsOldDate(cd)) return null;
+        if (!gcIsOldDate(cd, days)) return null;
         return { key: logicalKey, kind: 'cls', date: cd };
       }
       if (logicalKey.indexOf(K.daylogPrefix) === 0) {
         var dd = logicalKey.slice(K.daylogPrefix.length);
-        if (!gcIsOldDate(dd)) return null;
+        if (!gcIsOldDate(dd, days)) return null;
         return { key: logicalKey, kind: 'daylog', date: dd };
       }
       if (logicalKey.indexOf(K.salePrefix) === 0) {
@@ -10731,7 +10747,7 @@
         var s = null;
         try { s = JSON.parse(raw); } catch (e) { s = null; }
         var sd = s && s.date ? String(s.date).slice(0, 10) : '';
-        if (!gcIsOldDate(sd)) return null;
+        if (!gcIsOldDate(sd, days)) return null;
         return { key: logicalKey, kind: 'sale', date: sd, id: sid };
       }
       return null;
@@ -10741,7 +10757,7 @@
       try { localStorage.removeItem(gcRawKey(logicalKey)); } catch (e) {}
     }
     /* localStorage 안에서 '오래되었고 + 서버에 있다고 확인된' 사본 목록 (지울 수 있는 것만) */
-    function gcCandidates() {
+    function gcCandidates(days) {
       var out = [];
       var keys = [];
       try { for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); } catch (e) { return out; }
@@ -10754,7 +10770,7 @@
         else return;
         try {
           var val = localStorage.getItem(rawKey);
-          var info = gcPrunable(logical, val);
+          var info = gcPrunable(logical, val, days);
           if (!info) return;
           /* 서버(Firestore kv/sales)에 이미 저장됐다고 확인된 것만 — 확인 안 되면 절대 안 지움 */
           if (!isTest) {
@@ -10777,15 +10793,20 @@
       return out;
     }
     /* 안전 정리 실행 — 오래된 사본(3일 이전 · 서버 확인)만 비운다. allowSales=false 면 판매 사본은 보류 */
-    function gcStorage(reason, allowSales) {
+    function gcStorage(reason, allowSales, days) {
       if (STORE_GC.busy) return 0;
       STORE_GC.busy = true;
       var freed = 0, n = 0;
       try {
-        var list = gcCandidates();
+        var list = gcCandidates(days);
         list.forEach(function (c) {
           if (c.kind === 'sale' && !allowSales) return;
+          /* v41: 로컬에서 비우기 전에 값 원본을 메모리 사본(hydrated)에 남긴다 —
+             서버 스냅샷 없이 정리돼도 화면·합계가 그대로 보이게 (getJSON/lsGet 이 먼저 읽는다) */
+          var keepRaw = null;
+          try { keepRaw = localStorage.getItem(c.rawKey); } catch (e0) {}
           try { localStorage.removeItem(c.rawKey); } catch (e) { return; }
+          if (keepRaw != null && STORE_GC.hydrated[c.key] == null) STORE_GC.hydrated[c.key] = keepRaw;
           if (!c.test) STORE_GC.pruned[c.key] = 1;
           freed += c.bytes; n++;
         });
@@ -10796,6 +10817,24 @@
         try { console.info('[storage] 정리(' + (reason || 'quota') + '): ' + n + '개 · ' + Math.round(freed / 1024) + 'KB 확보'); } catch (e) {}
         try { scheduleRender(); } catch (e) {}
       }
+      return freed;
+    }
+    /* v41: 긴급 정리 마지막 단계 — 운영 모드에서 남아 있는 테스트 모드 저장값(ds_test_*)은
+       실제 장부가 아니라 연습용 자료라 공간이 꽉 찼을 때만 비운다 (실제 sb_* · 다른 앱 키는 절대 안 건드림) */
+    function gcTestLeftovers() {
+      if (TEST) return 0;
+      var freed = 0, n = 0;
+      try {
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+        keys.forEach(function (k) {
+          if (!k || k.indexOf(TEST_P) !== 0) return;
+          var v = localStorage.getItem(k) || '';
+          try { localStorage.removeItem(k); } catch (e) { return; }
+          freed += (k.length + v.length) * 2; n++;
+        });
+      } catch (e) {}
+      if (n) { STORE_GC.runs++; STORE_GC.freed += freed; STORE_GC.lastAt = Date.now(); }
       return freed;
     }
     /* 앱 시작·화면 복귀 때: 저장공간이 차 있으면(또는 이미 정리 중인 기기면) 오래된 사본 정리 */
@@ -10830,6 +10869,20 @@
         if (STORE_GC.hydrated[key] != null) delete STORE_GC.hydrated[key];
         return true;
       } catch (e3) {}
+      /* v41 — 그래도 부족하면 어제·오늘은 남기고 그 이전 서버 확인분(마감기록·분류표·백업·판매)을 모두 비운다 */
+      gcStorage('quota-emg', true, 1);
+      try {
+        localStorage.setItem(key, val);
+        if (STORE_GC.hydrated[key] != null) delete STORE_GC.hydrated[key];
+        return true;
+      } catch (e4) {}
+      /* 마지막: 운영 모드에 남은 테스트 잔여 키(ds_test_*) */
+      gcTestLeftovers();
+      try {
+        localStorage.setItem(key, val);
+        if (STORE_GC.hydrated[key] != null) delete STORE_GC.hydrated[key];
+        return true;
+      } catch (e5) {}
       STORE_GC.writeFails++;
       return false;
     }

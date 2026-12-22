@@ -84,22 +84,39 @@
     return result;
   }
 
-  /* Validate every local write first. A storage error rolls the complete operation back.
-   * Queue cloud writes only after the complete local operation succeeded. */
-  function writeBatch(values) {
-    const before = new Map();
-    try {
-      values.forEach((raw, key) => { before.set(key, localStorage.getItem(key)); });
-      values.forEach((raw, key) => {
-        if (raw == null) localStorage.removeItem(key); else localStorage.setItem(key, raw);
-        if (localStorage.getItem(key) !== raw) throw new Error('storage');
-      });
-    } catch (error) {
-      before.forEach((raw, key) => { try { localStorage.removeItem(key); } catch (_) {} });
-      before.forEach((raw, key) => { try { if (raw != null) localStorage.setItem(key, raw); } catch (_) {} });
-      throw error;
+  /* v41 — localStorage 5MB 가 꽉 차(QuotaExceededError)도 수정이 실패·롤백되지 않게:
+   *   ① 전역 lsSetRaw (v36 안전 정리 → 재시도) 로 저장
+   *   ② 그래도 안 되면 메모리 사본(STORE_GC.hydrated) — getJSON/lsGet 이 먼저 읽는다
+   *   ③ 어느 쪽이든 성공으로 보고 Firestore(cloudPush) 로 새 값을 바로 올린다
+   * 이전에는 localStorage.setItem 이 던지면 통째로 되돌리고 '저장 공간이 부족해…'를 띄워
+   * 셀러 변경이 드림으로 롤백됐다(2026-12-22 지원님 캡처 83번 줄). */
+  function safeSet(key, raw) {
+    if (raw == null) {
+      try { localStorage.removeItem(key); } catch (_) {}
+      if (typeof STORE_GC !== 'undefined' && STORE_GC) {
+        if (STORE_GC.hydrated) delete STORE_GC.hydrated[key];
+        if (STORE_GC.pruned) delete STORE_GC.pruned[key];
+      }
+      return true;
     }
-    values.forEach((raw, key) => cloudPush(key, raw));
+    if (typeof lsSetRaw === 'function') {
+      if (lsSetRaw(key, raw)) return true;
+    } else {
+      try { localStorage.setItem(key, raw); return true; } catch (_) {}
+    }
+    if (typeof STORE_GC !== 'undefined' && STORE_GC && STORE_GC.hydrated) {
+      STORE_GC.hydrated[key] = raw;
+      return true;
+    }
+    return false;
+  }
+
+  /* 한 번의 묶음 쓰기 — 로컬(안전 정리·메모리 사본) 성공 뒤 Firestore 로 밀어 올린다. */
+  function writeBatch(values) {
+    const failed = [];
+    values.forEach((raw, key) => { if (!safeSet(key, raw)) failed.push(key); });
+    if (failed.length) throw new Error('storage');
+    values.forEach((raw, key) => { try { cloudPush(key, raw); } catch (_) {} });
   }
 
   function writeRecord(previous, next) {
@@ -170,6 +187,107 @@
     writeBatch(writes);
     revCache = null;
     if (archiveRec) archiveRec = getDaylog(archiveRec.date) || archiveRec;
+  }
+
+  /* v41 — 여러 판매 줄의 셀러를 한 번에 바꾼다 (행 시트의 #N번부터 끝까지 · 이 1줄만 · 시트의 이 날짜 전체 · ↩️ 복구).
+   * writeRecord 와 같은 규칙(판매 줄 · 마감기록 · keep · 분류표)을 쓰되 로컬 저장은 한 번의 writeBatch,
+   * 클라우드 밀어 올리기도 한 번에 한다. changes: [{ id, seller }] — seller 는 's1'/'s3'… 또는 '' (예전 값 복원) */
+  function changeSellers(changes) {
+    const list = Array.isArray(changes) ? changes.filter(c => c && c.id) : [];
+    if (!list.length) return 0;
+    const all = index(true);
+    const sellers = getSellers();
+    const plans = [];
+    const seen = new Set();
+    list.forEach(c => {
+      if (seen.has(c.id)) return;
+      seen.add(c.id);
+      const prev = all.get(c.id);
+      if (!prev) return;
+      const next = clone(prev);
+      const seller = c.seller == null ? '' : String(c.seller);
+      next.seller = seller;
+      next.sellerName = sellers[(seller || 's1') + 'Name'] || seller;
+      next.editedAt = new Date().toISOString();
+      plans.push({ prev, next });
+    });
+    if (!plans.length) return 0;
+
+    const writes = new Map();
+    const days = getDaylogIndex();
+    const dayRecs = {}, idDay = {};
+    days.forEach(day => {
+      const rec = getDaylog(day);
+      if (!rec) return;
+      dayRecs[day] = rec;
+      (rec.sales || []).forEach(row => { if (row && row.id) idDay[row.id] = day; });
+    });
+    const dayIdx = days.slice();
+    const keep = getKeep();
+    let keepChanged = false;
+    plans.forEach(({ prev, next }) => {
+      const live = getJSON(K.salePrefix + prev.id, null);
+      let archived = false;
+      if (live) writes.set(K.salePrefix + prev.id, JSON.stringify(next));
+      const day = idDay[prev.id];
+      if (day && dayRecs[day]) {
+        archived = true;
+        const rec = dayRecs[day];
+        rec.sales = (rec.sales || []).map(row => row && row.id === prev.id ? clone(next) : row);
+        rec.savedAt = next.editedAt;
+        writes.set(K.daylogPrefix + day, JSON.stringify(rec));
+      }
+      /* 지난 날짜의 진행 중 판매 줄(live, 마감기록 없음)은 마감기록에도 반영 (writeRecord 와 같은 규칙) */
+      if (live && !archived && next.date !== todayStr()) {
+        const key = K.daylogPrefix + next.date;
+        const rec = dayRecs[next.date] || getDaylog(next.date) || { date: next.date, sales: [], memos: {} };
+        dayRecs[next.date] = rec; idDay[next.id] = next.date;
+        rec.sales = (rec.sales || []).filter(row => row.id !== next.id).concat(clone(next));
+        rec.savedAt = next.editedAt;
+        writes.set(key, JSON.stringify(rec));
+        if (!dayIdx.includes(next.date)) {
+          dayIdx.push(next.date); dayIdx.sort().reverse();
+          writes.set(K.daylogIdx, JSON.stringify(dayIdx));
+        }
+      }
+      /* 📦 keep 장부 — writeRecord 와 같은 규칙: 옛 줄을 빼고 새 셀러로 다시 넣는다 */
+      let hadKeep = false;
+      Object.keys(keep).forEach(key => {
+        const group = keep[key];
+        if (!group || !Array.isArray(group.items)) return;
+        if (group.items.some(item => item && item.saleId === next.id)) hadKeep = true;
+        group.items = group.items.filter(item => !item || item.saleId !== next.id);
+        if (!group.items.length) delete keep[key];
+      });
+      const keepOnly = hadKeep && !live && !archived;
+      if (keepOnly || ((live || hadKeep) && !next.canceled && !next.packed && (next.amount === 0 || saleValue(next) > 0))) {
+        const key = fbKeyOf(next);
+        const group = keep[key] || { tt: next.tt || '', fb: next.fb || '', items: [] };
+        group.items.push(keepItemOf(next)); group.updatedAt = next.editedAt; keep[key] = group;
+      }
+      if (hadKeep || live) keepChanged = true;
+    });
+    if (keepChanged) writes.set(K.keep, JSON.stringify(keep));
+
+    /* 분류표 저장본 중 이 줄들을 담은 회차는 합계·상태를 다시 계산 (셀러는 분류표에 안 들어감) */
+    const updated = index(false);
+    plans.forEach(({ next }) => updated.set(next.id, next));
+    clsIdx().forEach(token => {
+      const parsed = clsTokParse(token);
+      if (!parsed) return;
+      const rec = getClsRound(parsed.date, parsed.round);
+      if (!rec || !(rec.ids || []).some(id => seen.has(id))) return;
+      const source = (rec.ids || []).map(id => updated.get(id)).filter(row => row && !row.canceled && row.date === rec.date);
+      rec.customers = clsRowsFromSales(source);
+      rec.totals = clsTotals(rec.customers);
+      rec.editedAt = new Date().toISOString();
+      writes.set(K.clsDayPrefix + rec.date + '_r' + rec.round, JSON.stringify(rec));
+    });
+
+    writeBatch(writes);
+    revCache = null;
+    if (archiveRec) archiveRec = getDaylog(archiveRec.date) || archiveRec;
+    return plans.filter(p => (p.prev.seller || 's1') !== (p.next.seller || 's1')).length;
   }
 
   function saveRecord(id, patch, options) {
@@ -582,7 +700,7 @@
     button.hidden = currentTab !== 'rev' || !owner(); updateUndo();
   }
   window.DreamSalesTools = {
-    saveRecord, openBoard, openCustomer, renderRevenue, isEditing, undo, paintFooter: footer,
+    saveRecord, changeSellers, openBoard, openCustomer, renderRevenue, isEditing, undo, paintFooter: footer,
     cancel(id) { const row = index(true).get(id); if (row && saveRecord(id, { canceled: !row.canceled })) repaint(); },
     refresh: repaint
   };
