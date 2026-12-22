@@ -18,7 +18,7 @@
     v2_lock: ['🔒 잠금', '🔒 ล็อก', '🔒 Lock'],
     v2_owner_btn: ['🔑 사장님', '🔑 เจ้าของ', '🔑 Owner'],
     v2_mode_owner: ['🔓 <b>사장님 모드</b> — 매출 · 셀러 실적까지 보여요', '🔓 <b>โหมดเจ้าของ</b> — เห็นยอดขายและยอดผู้ขาย', '🔓 <b>Owner mode</b> — sales & seller totals shown'],
-    v2_mode_staff: ['🔒 <b>직원 모드</b> — 오늘 매출만 보여요 <br>셀러 정산 · 과거 매출은 사장님만', '🔒 <b>โหมดพนักงาน</b> — เห็นยอดขายวันนี้ <br>ผู้ขาย · ยอดย้อนหลัง เจ้าของเท่านั้น', '🔒 <b>Staff mode</b> — today sales shown <br>Seller totals · past sales owner only'],
+    v2_mode_staff: ['🔒 <b>직원 모드</b> — 고객표 · 최근 내역은 모든 날짜를 볼 수 있어요 <br>매출 요약란 · 셀러 정산 · 매출 탭은 사장님만', '🔒 <b>โหมดพนักงาน</b> — ดูตารางลูกค้า · รายการล่าสุดได้ทุกวัน <br>สรุปยอดขาย · ผู้ขาย · แท็บยอดขาย เจ้าของเท่านั้น', '🔒 <b>Staff mode</b> — customer list & recent entries for every day <br>Sales summary · seller totals · Sales tab owner only'],
     v2_title_owner: ['드림 정산', 'สรุปยอด DREAM', 'Dream Sales'],
     v2_title_staff: ['드림 정산', 'สรุปยอด DREAM', 'DREAM Summary'],
     v2_tab_live_o: ['📊 실시간', '📊 ใบสรุปยอดสด', '📊 Live'],
@@ -27,6 +27,19 @@
     v2_tab_live_s: ['📊 요약', '📊 ใบสรุปยอดสด', '📊 Live'],
     v2_tab_cust_s: ['📋 고객표', '📋 ตารางลูกค้า', '📋 Customers'],
     v2_today: ['오늘 매출', 'ยอดขายวันนี้', "Today's sales"],
+    /* ── v39: 상단 날짜 달력 · 날짜별 보기 ── */
+    v2_day_sales_fmt: ['{d} 매출', 'ยอดขาย {d}', '{d} sales'],
+    v2_datebar_aria: ['날짜 바꾸기', 'เปลี่ยนวันที่', 'Change date'],
+    v2_cal_title: ['날짜 선택', 'เลือกวันที่', 'Pick a date'],
+    v2_cal_prev: ['이전 달', 'เดือนก่อน', 'Previous month'],
+    v2_cal_next: ['다음 달', 'เดือนถัดไป', 'Next month'],
+    v2_cal_close: ['닫기', 'ปิด', 'Close'],
+    v2_cal_today: ['오늘', 'วันนี้', 'Today'],
+    v2_cal_yday: ['어제', 'เมื่อวาน', 'Yesterday'],
+    v2_cal_other: ['다른 날짜', 'วันที่อื่น', 'Other date'],
+    v2_cal_go: ['이동', 'ไป', 'Go'],
+    v2_cal_n: ['{n}건', '{n} รายการ', '{n} items'],
+    v2_entry_date: ['입력일', 'วันที่บันทึก', 'Entry date'],
     v2_only_owner: ['사장님만', 'เจ้าของเท่านั้น', 'Owner only'],
     v2_paid: ['✅ 입금완료', '✅ โอนแล้ว', '✅ Paid'],
     v2_unpaid: ['⏳ 미입금', '⏳ ยังไม่โอน', '⏳ Unpaid'],
@@ -287,6 +300,65 @@
   }
   function byId(id) { return document.getElementById(id); }
 
+  /* ── v39: 보는 날짜(VD) — 상단 달력 · 날짜 바가 함께 쓴다 ──────────────
+     보는 날짜는 archiveRec.date(지난 날 마감본 · 마감 기록 없는 날의 실시간 판매 보기)
+     또는 오늘이면 오늘로 정해진다. */
+  var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var WD_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+  var WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MON_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var VCAL = { month: '' };
+
+  function vdPad(n) { return (n < 10 ? '0' : '') + n; }
+  function vdValid(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')); }
+  function vdToday() { return todayStr(); }
+  function vdCur() {
+    try { if (typeof archiveRec !== 'undefined' && archiveRec && archiveRec.date) return archiveRec.date; } catch (e) {}
+    return todayStr();
+  }
+  function vdShift(d, n) {
+    var p = String(d || todayStr()).split('-').map(Number);
+    var dt = new Date(p[0], p[1] - 1, p[2] + n);
+    return dt.getFullYear() + '-' + vdPad(dt.getMonth() + 1) + '-' + vdPad(dt.getDate());
+  }
+  function vdAddMonth(ym, delta) {
+    var p = String(ym || vdCur().slice(0, 7)).split('-').map(Number);
+    var dt = new Date(p[0], p[1] - 1 + delta, 1);
+    return dt.getFullYear() + '-' + vdPad(dt.getMonth() + 1);
+  }
+  function vdLabel(d) {
+    if (!vdValid(d)) return '';
+    var p = String(d).split('-').map(Number);
+    var wd = new Date(p[0], p[1] - 1, p[2]).getDay();
+    if (LANG === 'th') return p[2] + ' ' + MON_TH[p[1] - 1] + ' (' + WD_TH[wd] + ')';
+    if (LANG === 'en') return MON_EN[p[1] - 1] + ' ' + p[2] + ' (' + WD_EN[wd] + ')';
+    return p[1] + '/' + p[2] + ' (' + WD_KO[wd] + ')';
+  }
+  /* 날짜별 판매 건수 — 마감 기록(sb_daylog_*) + 실시간 판매표(sb_sale_*) 합집합(같은 id 한 번) */
+  function vdCounts() {
+    var by = {};
+    function add(x, d) {
+      if (!x || !x.id || !vdValid(d) || x.canceled) return;
+      if (typeof saleIsActive === 'function' && !saleIsActive(x)) return;
+      if (!by[d]) by[d] = {};
+      by[d][x.id] = 1;
+    }
+    try {
+      (typeof getDaylogIndex === 'function' ? getDaylogIndex() : []).forEach(function (d) {
+        var rec = getDaylog(d);
+        if (rec && rec.sales) rec.sales.forEach(function (x) { add(x, d); });
+      });
+    } catch (e) {}
+    try {
+      var td = todayStr();
+      getSales(true).forEach(function (x) { add(x, x.date || td); });
+    } catch (e) {}
+    var out = {};
+    Object.keys(by).forEach(function (d) { out[d] = Object.keys(by[d]).length; });
+    return out;
+  }
+
   /* 셀러 이름 표시 — 설정에 dream/may/eye 로 돼 있으면 시안처럼 드림/메이/아이도 같이 */
   var SELLER_KR = { dream: '드림', may: '메이', eye: '아이', min: '밍', mint: '민트' };
   function sellerLabel(name) {
@@ -505,8 +577,12 @@
     var hs = el('div', 'v2hd-s');
     var chip = el('span', 'v2role', '');
     chip.id = 'v2RoleChip';
-    var dt = el('span', '', '');
+    /* v39 — 상단 날짜는 누르면 달력이 열리는 버튼 (📅 12/22 (화) ▾) */
+    var dt = el('button', 'v2datebtn v2datehd', '');
+    dt.type = 'button';
     dt.id = 'v2Date';
+    dt.setAttribute('aria-haspopup', 'dialog');
+    dt.addEventListener('click', openDatePicker);
     hs.appendChild(chip); hs.appendChild(dt);    ht.appendChild(h1); ht.appendChild(hs);
     hd.appendChild(ht);
 
@@ -567,6 +643,7 @@
 
     /* ── 실시간 판에 붙는 새 카드 ── */
     var secLive = byId('secLive');
+    buildDatePicker();
 
     var kpi = el('section', 'v2card v2owner');
     kpi.id = 'v2Kpi';
@@ -584,7 +661,8 @@
       '<div class="v2bar-l"><span id="v2KpiBarL"></span><span id="v2KpiBarR"></span></div>' +
       '</div>';
 
-    var cnt = el('section', 'v2card v2staff');
+    /* v39 — 매출 요약란(오늘 매출 · 판매수량 · 손님)은 사장님 전용 (직원에게는 숨김) */
+    var cnt = el('section', 'v2card v2hid');
     cnt.id = 'v2Counts';
     cnt.innerHTML =
       '<div class="v2ch"><span id="v2CntTitle"></span><span class="x" id="v2CntBadge" hidden></span></div>' +
@@ -609,7 +687,7 @@
       '</div>' +
       '<div class="v2q-fbhit" id="v2FbHit"></div>' +
       '<button type="button" class="v2q-add" id="v2AddBtn"></button>' +
-      '<div class="v2q-mini"><label><input type="checkbox" id="v2AutoNo" checked /> <span id="v2LbAutoNo"></span></label><span id="v2DateWrap"></span><button type="button" class="v2q-xls" id="v2QuickXls"></button></div>' +
+      '<div class="v2q-mini"><label><input type="checkbox" id="v2AutoNo" checked /> <span id="v2LbAutoNo"></span></label><span class="v2q-dl" id="v2LbEntryDate"></span><span id="v2DateWrap"></span><button type="button" class="v2q-xls" id="v2QuickXls"></button></div>' +
       '</div>';
 
     /* 최근 내역 — 엑셀형: 표 머리 + 전체 스크롤 + 칸 눌러 바로 수정 (#18833) */
@@ -630,6 +708,8 @@
     secLive.insertBefore(quick, cnt.nextSibling);
     secLive.insertBefore(rec, quick.nextSibling);
     secLive.insertBefore(sl, rec.nextSibling);
+    /* v39 — 요약 탭 맨 위 날짜 바 (📅 날짜 ▾ · 어제 · 오늘) */
+    secLive.insertBefore(mkDateBar('v2DateBarLive'), secLive.firstChild);
 
     /* ── 접힌 도구 (사장님) ── */
     var tools = el('details', 'v2fold v2owner');
@@ -779,6 +859,8 @@
       '<div class="v2hits" id="v2Hits" hidden></div>' +
       '</div>';
     secCust.insertBefore(tc, cc);
+    /* v39 — 고객표 탭 맨 위 날짜 바 (📅 날짜 ▾ · 어제 · 오늘) */
+    secCust.insertBefore(mkDateBar('v2DateBarCust'), tc);
     wireMsg();
 
     /* 기존 분류표 카드(표 · 1명씩 검수 · A4 · 초기화)는 접힌 도구로 */
@@ -921,6 +1003,160 @@
     }
 
     wire();
+  }
+
+  /* ── v39: 상단 날짜 달력 (팝업) ─────────────────────────────── */
+  function mkDateBar(id) {
+    var bar = el('div', 'v2datebar');
+    bar.id = id;
+    var cur = el('button', 'v2datebtn v2datecur', '');
+    cur.type = 'button';
+    cur.setAttribute('aria-haspopup', 'dialog');
+    cur.addEventListener('click', openDatePicker);
+    var y = el('button', 'v2dateq v2d-yday', '');
+    y.type = 'button';
+    y.addEventListener('click', function () { pickViewDate(vdShift(vdCur(), -1)); });
+    var o = el('button', 'v2dateq v2d-oday', '');
+    o.type = 'button';
+    o.addEventListener('click', function () { pickViewDate(vdToday()); });
+    bar.appendChild(cur); bar.appendChild(y); bar.appendChild(o);
+    return bar;
+  }
+
+  function buildDatePicker() {
+    if (byId('v2DateBox')) return;
+    var box = el('div', 'v2datebox');
+    box.id = 'v2DateBox';
+    box.hidden = true;
+    box.innerHTML =
+      '<div class="v2date-card" role="dialog" aria-modal="true" aria-labelledby="v2DateTtl">' +
+      '<div class="v2date-hd">' +
+      '<button type="button" class="v2d-nav" id="v2DatePrev">◀</button>' +
+      '<span class="v2d-ttl" id="v2DateTtl"></span>' +
+      '<button type="button" class="v2d-nav" id="v2DateNext">▶</button>' +
+      '<button type="button" class="v2d-x" id="v2DateClose">✕</button>' +
+      '</div>' +
+      '<div class="v2d-wd" id="v2DateWd"></div>' +
+      '<div class="v2d-grid" id="v2DateGrid"></div>' +
+      '<div class="v2date-foot">' +
+      '<button type="button" class="v2d-q today" id="v2DateToday"></button>' +
+      '<button type="button" class="v2d-q" id="v2DateYday"></button>' +
+      '<span class="v2d-pick"><span class="v2d-olb" id="v2DateOther"></span>' +
+      '<input type="date" id="v2DateNative" /><button type="button" class="v2d-go" id="v2DateGo"></button></span>' +
+      '</div>' +
+      '</div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function (e) { if (e.target === box) closeDatePicker(); });
+    var pv = byId('v2DatePrev'); if (pv) pv.addEventListener('click', function () { VCAL.month = vdAddMonth(VCAL.month || vdCur().slice(0, 7), -1); paintDatePicker(); });
+    var nx = byId('v2DateNext'); if (nx) nx.addEventListener('click', function () { VCAL.month = vdAddMonth(VCAL.month || vdCur().slice(0, 7), 1); paintDatePicker(); });
+    var cl = byId('v2DateClose'); if (cl) cl.addEventListener('click', closeDatePicker);
+    var td = byId('v2DateToday'); if (td) td.addEventListener('click', function () { pickViewDate(vdToday()); });
+    var yd = byId('v2DateYday'); if (yd) yd.addEventListener('click', function () { pickViewDate(vdShift(vdToday(), -1)); });
+    var go = byId('v2DateGo'); if (go) go.addEventListener('click', vdGoNative);
+    var nat = byId('v2DateNative'); if (nat) nat.addEventListener('change', vdGoNative);
+    document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; var b = byId('v2DateBox'); if (b && !b.hidden) closeDatePicker(); });
+  }
+
+  function vdGoNative() {
+    var n = byId('v2DateNative');
+    var v = n ? String(n.value || '') : '';
+    if (vdValid(v)) pickViewDate(v);
+  }
+
+  function paintDatePicker() {
+    var box = byId('v2DateBox');
+    if (!box) return;
+    var cur = vdCur(), today = vdToday();
+    var ym = VCAL.month || cur.slice(0, 7);
+    var p = ym.split('-').map(Number);
+    var ttl = byId('v2DateTtl');
+    if (ttl) ttl.textContent = (typeof rvYearMonthLabel === 'function') ? rvYearMonthLabel(ym) : ym;
+    var pv = byId('v2DatePrev'); if (pv) pv.setAttribute('aria-label', t('v2_cal_prev'));
+    var nx = byId('v2DateNext'); if (nx) nx.setAttribute('aria-label', t('v2_cal_next'));
+    var cl = byId('v2DateClose'); if (cl) cl.setAttribute('aria-label', t('v2_cal_close'));
+    var wd = byId('v2DateWd');
+    if (wd) {
+      wd.innerHTML = '';
+      var names = LANG === 'th' ? WD_TH : (LANG === 'en' ? WD_EN : WD_KO);
+      names.forEach(function (n) { wd.appendChild(el('span', '', n)); });
+    }
+    var grid = byId('v2DateGrid');
+    if (grid) {
+      grid.innerHTML = '';
+      var counts = vdCounts();
+      var first = new Date(p[0], p[1] - 1, 1).getDay();
+      var days = new Date(p[0], p[1], 0).getDate();
+      for (var i = 0; i < first; i++) grid.appendChild(el('span', 'v2d-cell blank', ''));
+      for (var dn = 1; dn <= days; dn++) {
+        (function (dn) {
+          var ds = p[0] + '-' + vdPad(p[1]) + '-' + vdPad(dn);
+          var n = counts[ds] || 0;
+          var b = el('button', 'v2d-cell' + (n ? ' has' : '') + (ds === today ? ' today' : '') + (ds === cur ? ' sel' : ''));
+          b.type = 'button';
+          b.setAttribute('data-date', ds);
+          b.appendChild(el('span', 'v2d-n', String(dn)));
+          if (n) b.appendChild(el('span', 'v2d-c', String(n)));
+          var lab = vdLabel(ds) + (n ? ' · ' + t('v2_cal_n').replace('{n}', String(n)) : '');
+          b.setAttribute('aria-label', lab);
+          if (n) b.title = lab;
+          b.addEventListener('click', function () { pickViewDate(ds); });
+          grid.appendChild(b);
+        })(dn);
+      }
+    }
+    var tb = byId('v2DateToday'); if (tb) tb.textContent = t('v2_cal_today');
+    var yb = byId('v2DateYday'); if (yb) yb.textContent = t('v2_cal_yday');
+    var go = byId('v2DateGo'); if (go) go.textContent = t('v2_cal_go');
+    var ol = byId('v2DateOther'); if (ol) ol.textContent = t('v2_cal_other');
+    var nat = byId('v2DateNative');
+    if (nat) { nat.setAttribute('aria-label', t('v2_cal_other')); if (nat.value !== cur) nat.value = cur; }
+    box.setAttribute('aria-label', t('v2_cal_title'));
+  }
+
+  function openDatePicker() {
+    var box = byId('v2DateBox');
+    if (!box) return;
+    VCAL.month = vdCur().slice(0, 7);
+    paintDatePicker();
+    box.hidden = false;
+  }
+  function closeDatePicker() {
+    var box = byId('v2DateBox');
+    if (box) box.hidden = true;
+  }
+
+  /* 날짜 하나를 골라 그날 고객표 · 최근 내역(사장님은 요약란까지)을 바로 본다 */
+  function pickViewDate(ds) {
+    if (!vdValid(ds)) return;
+    closeDatePicker();
+    try {
+      if (typeof viewSalesDate === 'function') viewSalesDate(ds);
+      else if (typeof enterArchive === 'function' && ds !== todayStr()) {
+        if (typeof getDaylog === 'function' && getDaylog(ds)) enterArchive(ds);
+        else if (archiveRec) exitArchive();
+      } else if (typeof renderAll === 'function') renderAll();
+    } catch (e) { console.warn('[v2] viewDate', e); }
+    try { paint(); } catch (e2) {}
+  }
+
+  function paintDateBars() {
+    var d = vdCur(), today = vdToday(), yday = vdShift(today, -1);
+    var aria = t('v2_datebar_aria') + ' · ' + vdLabel(d);
+    ['v2DateBarLive', 'v2DateBarCust'].forEach(function (id) {
+      var bar = byId(id);
+      if (!bar) return;
+      var cur = bar.querySelector('.v2datecur');
+      if (cur) { cur.textContent = '📅 ' + vdLabel(d) + ' ▾'; cur.setAttribute('aria-label', aria); cur.title = aria; }
+      var y = bar.querySelector('.v2d-yday');
+      if (y) { y.textContent = t('v2_cal_yday'); y.classList.toggle('on', d === yday); }
+      var o = bar.querySelector('.v2d-oday');
+      if (o) { o.textContent = t('v2_cal_today'); o.classList.toggle('on', d === today); }
+    });
+    if (UI.date) {
+      UI.date.textContent = '📅 ' + vdLabel(d) + ' ▾';
+      UI.date.setAttribute('aria-label', aria);
+      UI.date.title = aria;
+    }
   }
 
   /* ── 5. 연결 ───────────────────────────────────────────────── */
@@ -1242,14 +1478,7 @@
     var owner = ROLE === 'owner';
     if (UI.title) UI.title.textContent = t(owner ? 'v2_title_owner' : 'v2_title_staff');
     if (UI.chip) UI.chip.textContent = t(owner ? 'v2_owner' : 'v2_staff');
-    if (UI.date) {
-      var d = new Date();
-      var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
-      var wdt = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][d.getDay()];
-      UI.date.textContent = LANG === 'th'
-        ? (d.getDate() + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][d.getMonth()] + ' · ' + wdt)
-        : ((d.getMonth() + 1) + '/' + d.getDate() + ' (' + wd + ')');
-    }
+    paintDateBars();
     if (UI.roleTxt) {
       /* 문구 안에 <b> 가 있어 innerHTML — 우리가 만든 고정 문자열만 들어간다 */
       UI.roleTxt.innerHTML = t(owner ? 'v2_mode_owner' : 'v2_mode_staff');
@@ -1317,11 +1546,14 @@
     });
     var custN = Object.keys(keys).length;
     var perKey = period === 'week' ? 'v2_lb_week' : (period === 'month' ? 'v2_lb_month' : (period === 'all' ? 'v2_lb_all' : ''));
+    var vd = vdCur();
+    var pastDay = vd !== todayStr();
 
     /* ── 사장님 KPI ── */
-    var kb = byId('v2KpiLb'); if (kb) kb.textContent = perKey ? t(perKey) : t('v2_today');
+    var kb = byId('v2KpiLb');
+    if (kb) kb.textContent = perKey ? t(perKey) : (pastDay ? t('v2_day_sales_fmt').replace('{d}', vdLabel(vd)) : t('v2_today'));
     var kbadge = byId('v2KpiBadge'); if (kbadge) kbadge.textContent = t('v2_only_owner');
-    var kdate = byId('v2KpiDate'); if (kdate) kdate.textContent = perKey ? '' : mmdd(refToday());
+    var kdate = byId('v2KpiDate'); if (kdate) kdate.textContent = (perKey || pastDay) ? '' : mmdd(refToday());
     var kAmt = byId('v2KpiAmt');
     if (kAmt) {
       kAmt.textContent = num(pr.agg.sum);
@@ -1379,6 +1611,7 @@
     var q6 = byId('v2LbSeller'); if (q6) q6.textContent = t('v2_seller');
     var q7 = byId('v2AddBtn'); if (q7) q7.textContent = t('v2_add');
     var q8 = byId('v2LbAutoNo'); if (q8) q8.textContent = t('auto_no');
+    var q8b = byId('v2LbEntryDate'); if (q8b) q8b.textContent = t('v2_entry_date');
     var noEl = byId('v2No'), amtEl = byId('v2Amt'), ttEl = byId('v2Tt'), fbEl = byId('v2Fb');
     if (noEl) noEl.setAttribute('placeholder', LANG === 'th' ? 'เช่น 45' : '80');
     if (amtEl) amtEl.setAttribute('placeholder', LANG === 'th' ? '24000' : '8=8,000');
@@ -1678,6 +1911,8 @@
     }
     var b = w.firstChild;
     b.textContent = '📅 ' + (d.value || todayStr()).slice(5).replace('-', '/');
+    b.title = t('v2_entry_date') + ' · ' + t('v2_quick');
+    b.setAttribute('aria-label', t('v2_entry_date') + ' ' + (d.value || todayStr()));
   }
 
   /* 틱톡 ↔ 페북 짝 찾기 (기존 고객 DB 재사용) — 정확히 같은 이름만 연결 */
@@ -3372,7 +3607,11 @@
     aiReset: function () { AIQ.items = {}; aiSaveLocal(); try { paint(); } catch (err) {} },
     aiSig: groupSig, aiDocId: aiDocIdOf, fbMsg: fbSettleMsg, shipOf: shipOf, totalOf: totalOf,
     held: function (key) { return key ? isHeld(key) : holdAll(); },
-    sel: function () { return Object.keys(Q.sel); }
+    sel: function () { return Object.keys(Q.sel); },
+    /* v39 검사용 손잡이 — 보는 날짜 · 달력 열기 · 날짜 고르기 */
+    vd: function () { return vdCur(); },
+    openDate: openDatePicker,
+    pick: pickViewDate
   };
 
   /* v36: 화면 복귀·재연결 때 AI 발송 큐 구독도 다시 붙인다 */

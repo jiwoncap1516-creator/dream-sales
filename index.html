@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- 2026-12-22 · v38: 실사용 QA 수정 — 빠른 입력 초안(#v2No·#v2Tt·#v2Fb·#v2Amt·saleDate·셀러) 유지 · 옛 하단 푸터 겹침 제거(도구·빠른입력·헤더 ☁️) · 새 기기 PIN 게이트 한국어 기본 + 게이트 안 한국어/ไทย/EN · AI 어드민 돌아가기 안내 · 달력 안내 문구 · 터치 높이
+<!-- 2026-12-22 · v39: 상단 날짜 달력(누르면 날짜 선택) · 날짜 바(요약/고객표 맨 위 📅 날짜 ▾ · 어제 · 오늘) — 고르는 날짜의 고객표 · 최근 내역(사장님은 요약란까지)을 바로 보고, 직원 모드에서도 모든 날짜의 고객 정보를 본다 · 매출 요약란(오늘 매출·판매수량·손님)은 사장님 전용
+     2026-12-22 · v38: 실사용 QA 수정 — 빠른 입력 초안(#v2No·#v2Tt·#v2Fb·#v2Amt·saleDate·셀러) 유지 · 옛 하단 푸터 겹침 제거(도구·빠른입력·헤더 ☁️) · 새 기기 PIN 게이트 한국어 기본 + 게이트 안 한국어/ไทย/EN · AI 어드민 돌아가기 안내 · 달력 안내 문구 · 터치 높이
      2026-12-21 · v37: 🔒 전앱 화면·입력·사진 유지 — 보던 탭(localStorage ds_ui_v1.tab) · 탭별 스크롤 · 판매 입력·검색·설정 칸 입력 즉시 초안 저장·복원 · PIN 세션(ds_pin_ok)·사진 유지
      2026-12-20 · v36: 폰 저장공간(localStorage 5MB · 도메인 공유) 자동 정리 —
      QuotaExceededError·용량 높음일 때 서버(Firestore kv)에 이미 있는 3일 이전 사본
@@ -38,7 +39,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v38" />
+  <meta name="app-version" content="v39" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -6030,6 +6031,11 @@
     function saveArchive() {
       if (!archiveRec) return false;
       archiveRec.savedAt = new Date().toISOString();
+      /* v39 — 마감 기록이 없는 날을 실시간 판매표에서 보는 중이면 그 판매 줄에 그대로 저장 */
+      if (archiveRec.__live) {
+        try { (archiveRec.sales || []).forEach(x => { if (x && x.id) setJSON(K.salePrefix + x.id, x); }); } catch (e) {}
+        return true;
+      }
       setJSON(K.daylogPrefix + archiveRec.date, archiveRec);
       return true;
     }
@@ -9828,6 +9834,41 @@
       renderAll();
     }
 
+    /* v39 — 상단 달력 · 날짜 바: 날짜 하나를 골라 그날 고객표 · 최근 내역(사장님은 요약란까지)을 본다
+       · 오늘 → 진행 중인 실시간 표
+       · 지난 날 마감 기록이 있으면 그 기록(sb_daylog_YYYY-MM-DD)
+       · 마감 기록은 없지만 그 날짜로 저장된 실시간 판매가 있으면 그 줄들로 본다(__live) */
+    function viewSalesDate(d, silent) {
+      d = String(d || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+      const today = todayStr();
+      oneIdx = 0;
+      clearPending = false;
+      clsView = null;
+      if (d === today) {
+        archiveRec = null;
+        viewDate = null;
+        savedPeriod = null;
+        period = 'day';
+        document.getElementById('periodSel').value = 'day';
+        renderAll();
+        return true;
+      }
+      const rec = getDaylog(d);
+      if (!archiveRec) savedPeriod = period;
+      if (rec) {
+        archiveRec = rec;
+      } else {
+        archiveRec = { date: d, savedAt: '', sales: getSales(true).filter(x => (x.date || today) === d), memos: {}, __live: true };
+      }
+      viewDate = d;
+      period = 'day';
+      document.getElementById('periodSel').value = 'day';
+      renderAll();
+      if (!silent) flashMsg(t('dl_viewing').replace('{d}', d));
+      return true;
+    }
+
     function renderDaylog() {
       const chips = document.getElementById('dlChips');
       chips.innerHTML = '';
@@ -9901,6 +9942,8 @@
         ban.appendChild(row);
 
         /* 이 날짜 지우기는 2단계 확인 · 지운 날짜는 복구 버튼으로만 되살아남 */
+        /* v39 — 마감 기록이 없는 날(실시간 판매를 날짜로 보는 중)은 지울 기록이 없으니 삭제 줄을 숨긴다 */
+        if (!archiveRec.__live) {
         const drow = document.createElement('div');
         drow.className = 'dl-brow';
         if (dayDelPending) {
@@ -9935,6 +9978,7 @@
           drow.appendChild(del);
         }
         ban.appendChild(drow);
+        }
         document.getElementById('dlPick').hidden = true;
       } else {
         dayDelPending = false;
