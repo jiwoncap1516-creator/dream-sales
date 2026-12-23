@@ -286,7 +286,28 @@
     v2sl_deleted: ['‘{name}’ 셀러를 삭제했어요', 'ลบผู้ขาย ‘{name}’ แล้ว', 'Deleted seller “{name}”'],
     v2sl_bulk_toast: ['이 날짜 {n}건 → {name}{ro} 바꿨어요', 'เปลี่ยนทั้งหมดของวันนี้ {n} รายการเป็น {name} แล้ว', 'Changed all {n} items this date to {name}'],
     v2sl_no_seller: ['셀러를 먼저 추가해 주세요', 'เพิ่มผู้ขายก่อนนะ', 'Add a seller first'],
-    v2sl_qty: ['{n}건 · {p}%', '{n} รายการ · {p}%', '{n} items · {p}%']
+    v2sl_qty: ['{n}건 · {p}%', '{n} รายการ · {p}%', '{n} items · {p}%'],
+
+    /* ── v42: 큰 상품갯수 · 큰 #상품번호 · AI 상태 배지 · 확인 필요 체크 ── */
+    v2_cnt_pre: ['총', 'ทั้งหมด ', ''],
+    v2_cnt_unit: ['개', ' ชิ้น', ' items'],
+    v2_ai_paid: ['🤖 AI 입금완료', '🤖 AI โอนแล้ว', '🤖 AI Paid'],
+    v2_ai_check: ['⚠️ AI 입금확인필요', '⚠️ AI ต้องตรวจการโอน', '⚠️ AI Check deposit'],
+    v2_ai_deli: ['📦 택배요청', '📦 ขอจัดส่ง', '📦 Ship request'],
+    v2_ai_none: ['🤖 AI 입금없음', '🤖 AI ไม่พบการโอน', '🤖 AI No deposit'],
+    v2_need_h: ['확인 필요', 'ต้องตรวจสอบ', 'Needs check'],
+    v2_need_all: ['확인 완료', 'ตรวจสอบแล้ว', 'Checked'],
+    v2_need_unit: ['건', ' รายการ', ''],
+    v2_need_sub: ['아래에서 체크', 'ติ๊กด้านล่าง', 'Tick below'],
+    v2_need_sub_n: ['✓ {n}건 확인함', '✓ ตรวจแล้ว {n}', '✓ {n} checked'],
+    v2_need_sub_all: ['모두 체크했어요', 'ตรวจครบแล้ว', 'All checked'],
+    v2_need_tag_dep: ['입금', 'โอน', 'Deposit'],
+    v2_need_zero: ['0원 상품 — 가격 확인', 'สินค้า 0 วอน — ตรวจราคา', '0 won item — check price'],
+    v2_need_flag: ['확인 필요 표시', 'มีเครื่องหมายต้องตรวจ', 'Flagged for check'],
+    v2_need_ai_check: ['AI 입금확인필요 — {note}', 'AI ต้องตรวจการโอน — {note}', 'AI deposit check — {note}'],
+    v2_need_ai_check_basic: ['AI 입금확인필요 — 완료화면·거래번호 확인', 'AI ต้องตรวจการโอน — ตรวจภาพยืนยัน/เลขรายการ', 'AI deposit check — verify slip/transaction no.'],
+    v2_need_ai_none: ['미입금 — AI가 입금 못 찾음', 'ยังไม่โอน — AI ไม่พบการโอน', 'Unpaid — AI found no deposit'],
+    v2_need_aria: ['확인 필요 항목 체크', 'ติ๊กที่ต้องตรวจสอบ', 'Check to confirm']
   };
   var LANGS = ['ko', 'th', 'en'];
   Object.keys(T2).forEach(function (k) {
@@ -2589,6 +2610,148 @@
     try { setJSON(HOLD_KEY, d); } catch (e) {}
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🔎 v42 — AI 상태 태그 · ⚠️ 확인 필요 체크
+     · AI 상태 태그: Firestore kv `sb_ai_tags` (아침 8시 AI 체크가 기록한
+       값을 kv 로 자동 동기화) 또는 판매 줄의 aiTag / aiStatus 필드.
+       맵 모양: { "fb:이름": { "tag": "paid|check|none|delivery", "delivery": true, "note": "..." } }
+       (키는 고객 분류표 key 'fb:…' / 'tt:…' 또는 페북 이름 그대로도 된다)
+     · ⚠️ 확인 필요: 0원 상품 · needCheck 필요 표시 · AI 상태 태그(check/none)를
+       카드 맨 아래 체크박스로 모아 보여 주고, 체크한 값은 sb_need_check_by_fb 에 남긴다.
+     ══════════════════════════════════════════════════════════════════ */
+  var AI_TAG_KEY = 'sb_ai_tags';
+  var NEED_KEY = 'sb_need_check_by_fb';
+
+  function needMapAll() {
+    try { var d = getJSON(NEED_KEY, {}); return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {}; } catch (e) { return {}; }
+  }
+  function isNeedChecked(key, id) { var m = needMapAll(); return !!(m[key] && m[key][id]); }
+  function setNeedChecked(key, id, on) {
+    var m = needMapAll(); m[key] = m[key] || {};
+    if (on) m[key][id] = Date.now(); else delete m[key][id];
+    if (!Object.keys(m[key]).length) delete m[key];
+    try { setJSON(NEED_KEY, m); } catch (e) {}
+  }
+
+  function aiNormTag(v) {
+    var s = String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, '');
+    if (!s) return '';
+    if (s === 'paid' || s === '입금완료' || s === 'deposit_ok' || s === 'deposit' || s === 'ok' || s === '🤖ai입금완료') return 'paid';
+    if (s === 'check' || s === 'confirm' || s === 'need_check' || s === '입금확인필요' || s === '확인필요' || s === 'warn' || s === '⚠️ai입금확인필요') return 'check';
+    if (s === 'delivery' || s === 'ship' || s === '택배요청' || s === '배송요청' || s === '📦택배요청') return 'delivery';
+    if (s === 'none' || s === 'unpaid' || s === '미입금' || s === 'no_deposit' || s === 'nodep' || s === '🤖ai입금없음') return 'none';
+    return '';
+  }
+
+  function aiTagOf(g, key) {
+    var out = { tag: '', delivery: false, note: '' };
+    var m = {};
+    try { m = getJSON(AI_TAG_KEY, {}); } catch (e) { m = {}; }
+    var e = null;
+    if (m && typeof m === 'object' && !Array.isArray(m)) {
+      var fb = String((g && g.fb) || '').trim(), tt = String((g && g.tt) || '').trim();
+      var cands = [key];
+      if (fb && fb !== '-') { cands.push(fb); cands.push(fb.toLowerCase()); cands.push('fb:' + fb.toLowerCase()); }
+      if (tt && tt !== '-') { cands.push(tt); cands.push(tt.toLowerCase()); cands.push('tt:' + tt.toLowerCase()); }
+      for (var i = 0; i < cands.length && !e; i++) { var hit = m[cands[i]]; if (hit) e = hit; }
+    }
+    if (e) {
+      var raw = (typeof e === 'string') ? e : (e.tag != null ? e.tag : (e.status != null ? e.status : (e.aiTag != null ? e.aiTag : e.aiStatus)));
+      out.tag = aiNormTag(raw);
+      out.delivery = !!(e.delivery === true || e.delivery === 'true' || aiNormTag(e.delivery) === 'delivery' || out.tag === 'delivery');
+      if (out.tag === 'delivery') out.tag = '';
+      var nt = (e.note != null) ? e.note : ((e.text != null) ? e.text : ((e.memo != null) ? e.memo : ''));
+      out.note = String(nt == null ? '' : nt).trim();
+    } else {
+      (g && g.items || []).forEach(function (x) {
+        if (!x) return;
+        var r = x.aiTag != null ? x.aiTag : (x.aiStatus != null ? x.aiStatus : x.aiCheck);
+        var tg = aiNormTag(r);
+        if (tg === 'delivery' || x.aiDelivery || x.deliveryRequest) out.delivery = true;
+        else if (tg && !out.tag) out.tag = tg;
+        var n2 = x.aiNote != null ? x.aiNote : x.aiText;
+        if (n2 && !out.note) out.note = String(n2).trim();
+      });
+    }
+    return out;
+  }
+
+  function needFlagOf(x) {
+    if (!x) return null;
+    var v = x.needCheck != null ? x.needCheck : (x.need != null ? x.need : x.check);
+    if (v == null || v === false || v === '' || v === 0 || v === '0' || v === 'false') return null;
+    if (v === true) return String(x.needNote || x.checkNote || x.aiNote || '').trim();
+    return String(v).trim();
+  }
+
+  /* 카드 맨 아래 ⚠️ 확인 필요 항목 — 0원 상품 · 필요 표시 · AI 상태 태그 */
+  function needRowsOf(g, key) {
+    var rows = [];
+    if (!g) return rows;
+    (g.items || []).forEach(function (x, i) {
+      var amt = amtOf(x);
+      var refunded = Number(x.refundAmount || 0) > 0;
+      var fl = needFlagOf(x);
+      if (fl != null || (amt === 0 && !refunded)) {
+        rows.push({
+          id: 'it:' + (x.id || ('r' + i)), kind: 'item',
+          tag: '#' + (x.no || '-'),
+          text: fl ? (fl || t('v2_need_flag')) : (String(x.aiNote || x.needNote || '').trim() || t('v2_need_zero'))
+        });
+      }
+    });
+    var ai = aiTagOf(g, key);
+    if (ai.tag === 'check') {
+      rows.push({ id: 'ai:check', kind: 'ai', tag: t('v2_need_tag_dep'),
+        text: ai.note ? t('v2_need_ai_check').replace('{note}', ai.note) : t('v2_need_ai_check_basic') });
+    }
+    if (ai.tag === 'none') {
+      rows.push({ id: 'ai:none', kind: 'ai', tag: t('v2_need_tag_dep'), text: t('v2_need_ai_none') });
+    }
+    return rows;
+  }
+
+  function paintNeedHead(panel) {
+    var head = panel.querySelector('.v2c-need-h');
+    if (!head) return;
+    var total = panel.querySelectorAll('.v2c-need-i').length;
+    var done = panel.querySelectorAll('.v2c-need-i input:checked').length;
+    var all = total > 0 && done === total;
+    panel.classList.toggle('all', all);
+    head.innerHTML = '';
+    head.appendChild(document.createTextNode(all ? '✅ ' : '⚠️ '));
+    head.appendChild(el('span', 'nt', all ? t('v2_need_all') : t('v2_need_h')));
+    head.appendChild(document.createTextNode(' '));
+    head.appendChild(el('b', '', String(total)));
+    head.appendChild(document.createTextNode(t('v2_need_unit')));
+    head.appendChild(el('span', 'sub', all ? t('v2_need_sub_all') : (done ? t('v2_need_sub_n').replace('{n}', String(done)) : t('v2_need_sub'))));
+  }
+
+  function needPanelOf(key, rows) {
+    var panel = el('div', 'v2c-need');
+    panel.setAttribute('data-need', key);
+    panel.appendChild(el('div', 'v2c-need-h'));
+    rows.forEach(function (r) {
+      var lb = el('label', 'v2c-need-i');
+      var inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.checked = isNeedChecked(key, r.id);
+      inp.setAttribute('aria-label', t('v2_need_aria') + ' ' + r.text);
+      if (inp.checked) lb.classList.add('on');
+      lb.appendChild(inp);
+      lb.appendChild(el('span', 'v2c-need-tag' + (r.kind === 'item' ? '' : ' warn'), r.tag));
+      lb.appendChild(el('span', 'v2c-need-tx', r.text));
+      inp.addEventListener('change', function () {
+        setNeedChecked(key, r.id, inp.checked);
+        lb.classList.toggle('on', inp.checked);
+        paintNeedHead(panel);
+      });
+      panel.appendChild(lb);
+    });
+    paintNeedHead(panel);
+    return panel;
+  }
+
   function shipOf(g) { return Number((g && g.sum) || 0) >= 100000 ? 0 : 5000; }
   function totalOf(g) { return Number((g && g.sum) || 0) + shipOf(g); }
   /* v34.1 환불 반영 금액 (취소 0원 · max(0, amount - refundAmount)) */
@@ -3192,8 +3355,13 @@
     idl.appendChild(el('b', 'v2cid-v v2cid-fb', (g.fb && g.fb !== '-') ? g.fb : '-'));
     art.appendChild(idl);
 
-    /* ── 상태 배지 ── */
+    /* ── 상태 배지 — 맨 앞에 큰 🛍 총 N개 배지 (v42) ── */
     var bd = el('div', 'v2c-bd');
+    var cnt = el('span', 'v2c-cnt');
+    var cntPre = t('v2_cnt_pre');
+    if (cntPre) cnt.appendChild(el('small', '', cntPre));
+    cnt.appendChild(document.createTextNode(String((g.items || []).length) + t('v2_cnt_unit')));
+    bd.appendChild(cnt);
     if (canceled) {
       bd.appendChild(el('span', 'v2bd cancel', t('ai_bd_cancel')));
     } else {
@@ -3213,13 +3381,39 @@
     }
     art.appendChild(bd);
 
-    /* ── 🧾 2열 영수증 보드: (1) 8,000원 · (10) 9,000원 / 택배비 · 총합 ── */
+    /* ── 🤖 v42 AI 상태 배지 (아침 8시 체크: 입금완료 · 입금확인필요 · 택배요청) ── */
+    var ait = canceled ? { tag: '', delivery: false, note: '' } : aiTagOf(g, key);
+    if (ait.tag || ait.delivery) {
+      var airow = el('div', 'v2c-airow');
+      if (ait.tag === 'paid') airow.appendChild(el('span', 'v2c-aib ai-paid', t('v2_ai_paid')));
+      else if (ait.tag === 'none') airow.appendChild(el('span', 'v2c-aib ai-none', t('v2_ai_none')));
+      else if (ait.tag === 'check') {
+        var wb = el('button', 'v2c-aib ai-warn', t('v2_ai_check'));
+        wb.type = 'button';
+        wb.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var panel = art.querySelector('.v2c-need');
+          if (!panel) return;
+          try { panel.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e0) { try { panel.scrollIntoView(); } catch (e1) {} }
+          panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash');
+          var cb0 = panel.querySelector('input[type="checkbox"]');
+          if (cb0) { try { cb0.focus(); } catch (e2) {} }
+        });
+        airow.appendChild(wb);
+      }
+      if (ait.delivery) airow.appendChild(el('span', 'v2c-aib ai-deli', t('v2_ai_deli')));
+      art.appendChild(airow);
+    }
+
+    /* ── 🧾 영수증 보드 (v42: 1열 · 큰 #번호 배지 + 금액) / 택배비 · 총합 ── */
     var rc = el('div', 'v2c-receipt');
     var grid = el('div', 'v2c-grid');
     (g.items || []).forEach(function (x) {
-      var it = el('div', 'v2c-it' + (x.paid === 'paid' ? ' pay' : ''));
-      it.appendChild(el('i', 'v2ci-no', '(' + (x.no || '-') + ')'));
-      it.appendChild(el('b', 'v2ci-amt', num(amtOf(x)) + t('won')));
+      var amtX = amtOf(x);
+      var needX = needFlagOf(x) != null || (amtX === 0 && !(Number(x.refundAmount || 0) > 0));
+      var it = el('div', 'v2c-it' + (x.paid === 'paid' ? ' pay' : '') + (needX ? ' need' : ''));
+      it.appendChild(el('i', 'v2ci-no', '#' + (x.no || '-')));
+      it.appendChild(el('b', 'v2ci-amt', num(amtX) + t('won')));
       grid.appendChild(it);
     });
     rc.appendChild(grid);
@@ -3291,6 +3485,12 @@
       acts.appendChild(row2);
     }
     art.appendChild(acts);
+
+    /* ── ⚠️ 확인 필요 — 카드 맨 아래 체크 영역 (v42) ── */
+    if (!canceled) {
+      var nrows = needRowsOf(g, key);
+      if (nrows.length) art.appendChild(needPanelOf(key, nrows));
+    }
     return art;
   }
 
@@ -4152,6 +4352,7 @@
     },
     aiReset: function () { AIQ.items = {}; aiSaveLocal(); try { paint(); } catch (err) {} },
     aiSig: groupSig, aiDocId: aiDocIdOf, fbMsg: fbSettleMsg, shipOf: shipOf, totalOf: totalOf,
+    aiTagOf: aiTagOf, needRowsOf: needRowsOf,   /* v42 검사용 */
     held: function (key) { return key ? isHeld(key) : holdAll(); },
     sel: function () { return Object.keys(Q.sel); },
     /* v39 검사용 손잡이 — 보는 날짜 · 달력 열기 · 날짜 고르기 */
