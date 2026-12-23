@@ -1515,3 +1515,85 @@ html[lang="th"] .v2c-aib, html[lang="th"] .v2c-cnt, html[lang="th"] .v2c-need-h,
   .v2c-sub, .v2c-ai { height: 34px; font-size: 12px; }
   .v2c-need-tx { font-size: 12px; }
 }
+
+/* ══════════════════ v43 — CS/AI 영역 정리 · 📋 페북발송복사 · 🤖 AI 대행발송 (초간단) ══════════════════
+   12-23 지원님: "페북발송복사로 상품분류표시를 바꾸고 밑에 .ai 는 뭐야? 어짜피 cs는 드림택배에서 할건데"
+   시안 work/_dream_sales_v43_preview_r2 그대로. 데이터(sb_ai_tags · sb_need_check_by_fb)는 그대로 보존. */
+
+/* ① 상단 선택 일괄 AI 대행발송 — 0명일 땐 흐린 대기, 1명+ 진한 초록 활성 */
+.v2tool-bulk {
+  height: 34px; padding: 0 8px; border-radius: 10px; font-size: 12px; letter-spacing: -.2px;
+  color: #A08A60; background: #F8F2E3; border: 1px solid rgba(168, 123, 34, .22);
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.v2tool-bulk b {
+  color: #A08A60; background: #fff; border: 1px solid rgba(168, 123, 34, .24);
+  border-radius: 999px; padding: 0 6px; font-size: 11px; line-height: 17px; min-width: 20px; text-align: center;
+}
+.v2tool-bulk:disabled { opacity: 1; cursor: default; }
+.v2tool-bulk:not(.on) { pointer-events: none; }
+.v2tool-bulk.on:not(:disabled) {
+  cursor: pointer; color: #fff; border-color: transparent;
+  background: linear-gradient(160deg, #13945D 0%, #0A5B38 100%);
+  box-shadow: 0 8px 14px -10px rgba(10, 91, 56, .95), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.v2tool-bulk.on b { color: var(--v2-green-d); background: #fff; border-color: #fff; }
+.v2tool-bulk.on:active { transform: translateY(1px); }
+
+/* ② 영수증 — 0원 상품만 노란 점선 + ⚠️ 가격 확인 알약 · 택배비만 (총합 줄 제거) */
+.v2c-it.need { justify-content: flex-start; }
+.v2c-it.need .v2ci-warn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+  border-radius: 999px; background: #FBF0D6; border: 1px solid rgba(168, 123, 34, .55);
+  color: #8A5A0B; font-size: 12px; font-weight: 900; letter-spacing: -.15px; line-height: 1; white-space: nowrap;
+}
+html[lang="th"] .v2c-it.need .v2ci-warn { font-family: var(--v2-thai); }
+.v2c-it.need .v2ci-amt { margin-left: auto; }
+.v2c-sum { justify-content: flex-start; }
+
+/* ③ 버튼 3개 — 📋 페북발송복사(초록 테두리) | 🤖 AI 대행발송(금색 강조) / 📦 보류(전체폭 슬림) */
+.v2c-a1, .v2c-a2 { gap: 7px; }
+.v2c-pack {
+  flex: 1 1 0; min-width: 0; height: 42px; padding: 0 6px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 900; letter-spacing: -.2px;
+  color: var(--v2-green-d); border: 1.5px solid rgba(14, 123, 76, .42); background: var(--accent-soft);
+  box-shadow: none;
+}
+.v2c-pack:active { background: #D5EADD; }
+.v2c-pack.done { color: #fff; background: var(--accent); border-color: var(--accent); }
+.v2c-ai {
+  flex: 1.16 1 0; min-width: 0; height: 42px; padding: 0 6px; border-radius: 12px;
+  font-size: 14px; font-weight: 900; letter-spacing: -.3px;
+  color: #fff; border: 1px solid rgba(111, 78, 16, .95);
+  background: linear-gradient(160deg, #B5822A 0%, #8A6214 55%, #6F4E10 100%);
+  box-shadow: 0 8px 14px -10px rgba(111, 78, 16, .95), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+.v2c-ai.queued { box-shadow: none; }
+.v2c-ai.sent { box-shadow: 0 8px 14px -10px rgba(10, 91, 56, .95), inset 0 1px 0 rgba(255, 255, 255, .22); }
+.v2c-ai.failed { box-shadow: none; }
+.v2c-sub {
+  flex: 1 1 auto; width: 100%; height: 34px; padding: 0 8px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.1px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 1px solid rgba(31, 86, 168, .22); background: var(--blue-soft); color: var(--blue);
+}
+.v2c-sub.cancel { color: var(--red); border-color: rgba(169, 59, 41, .3); background: var(--red-soft); }
+.v2c-sub.restore { color: var(--v2-green-d); border-color: rgba(14, 123, 76, .35); background: var(--accent-soft); }
+.v2c-pack:active, .v2c-sub:active { transform: translateY(1px); }
+
+/* 320px 좁은 폰 */
+@media (max-width: 356px) {
+  .v2tool-bulk { font-size: 11px; padding: 0 6px; }
+  .v2tool-bulk b { font-size: 10px; padding: 0 5px; line-height: 16px; }
+  .v2c-pack, .v2c-ai { height: 38px; border-radius: 11px; }
+  .v2c-pack { font-size: 12px; }
+  .v2c-ai { font-size: 12.5px; }
+  .v2c-sub { height: 32px; font-size: 11.5px; }
+  .v2c-it.need .v2ci-warn { font-size: 11px; padding: 0 7px; }
+}
+
+/* v43 · 선택된 카드 — 초록 테두리 (모두선택 · 일괄 AI 대행발송용, 시안 r2 그대로) */
+.v2cust.sel {
+  border-color: var(--accent); background: #F6FBF8;
+  box-shadow: 0 0 0 2px rgba(14, 123, 76, .14), 0 8px 16px -14px rgba(60, 45, 20, .55);
+}

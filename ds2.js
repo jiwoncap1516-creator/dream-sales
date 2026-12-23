@@ -209,18 +209,18 @@
     v2_search_board: ['이름 · 틱톡 · 페이스북 · 번호 검색', 'ค้นหาชื่อ · TikTok · Facebook · รหัสสินค้า', 'Name · TikTok · Facebook · item no.'],
     id_tt: ['틱톡', 'ติ๊กต็อก', 'TikTok'],
     id_fb: ['페이스북', 'เฟซบุ๊ก', 'Facebook'],
-    fb_copy: ['📋 페북 복사', '📋 คัดลอกลง FB', '📋 Copy for FB'],
+    fb_copy: ['📋 페북발송복사', '📋 คัดลอกส่ง FB', '📋 Copy FB message'],
     fbmsg_head: ['드림스튜디오 정산서', 'สรุปยอด DREAM STUDIO', 'DREAM STUDIO summary'],
     fbmsg_tt: ['틱톡', 'TikTok', 'TikTok'],
     fbmsg_fb: ['페이스북', 'Facebook', 'Facebook'],
     fbmsg_ship: ['택배비', 'ค่าจัดส่ง', 'Shipping'],
     fbmsg_total: ['총합', 'ยอดรวม', 'Total'],
-    fbmsg_copied: ['✓ 복사됨', '✓ คัดลอกแล้ว', '✓ Copied'],
+    fbmsg_copied: ['✅ 복사됨', '✅ คัดลอกแล้ว', '✅ Copied'],
     fbmsg_copied_msg: ['📋 페북 복사 완료 — 메신저에 붙여넣기 하세요', '📋 คัดลอกสำหรับ Facebook แล้ว — วางใน Messenger ได้เลย', '📋 Copied for Facebook — paste in Messenger'],
     fbmsg_copy_fail: ['복사하지 못했어요 · 다시 눌러 주세요', 'คัดลอกไม่สำเร็จ · ลองอีกครั้ง', 'Copy failed · try again'],
     ai_restore_b: ['↩️ 복구', '↩️ กู้คืน', '↩️ Restore'],
     ai_bd_cancel: ['🚫 취소', '🚫 ยกเลิก', '🚫 Cancelled'],
-    ai_btn: ['🤖 AI정산서 보내기', '🤖 ส่งใบสรุปด้วย AI', '🤖 AI send'],
+    ai_btn: ['🤖 AI 대행발송', '🤖 ส่งด้วย AI', '🤖 AI send'],
     ai_btn_queued: ['⏳ 발송대기', '⏳ รอส่ง', '⏳ Queued'],
     ai_btn_sent: ['✅ 발송완료', '✅ ส่งแล้ว', '✅ Sent'],
     ai_btn_failed: ['⚠️ 재발송', '⚠️ ส่งอีกครั้ง', '⚠️ Resend'],
@@ -233,10 +233,10 @@
     ai_f_queued: ['⏳ 발송대기', '⏳ รอส่ง', '⏳ Queued'],
     ai_sel_all: ['모두선택', 'เลือกทั้งหมด', 'Select all'],
     ai_sel_aria: ['선택', 'เลือก', 'Select'],
-    ai_bulk: ['🤖 선택 일괄 AI정산서 보내기', '🤖 ส่งใบสรุปด้วย AI แบบเลือกหลายคน', '🤖 AI send selected'],
+    ai_bulk: ['🤖 선택 일괄 AI 대행발송', '🤖 เลือกแล้วส่งด้วย AI ทั้งหมด', '🤖 Send selected via AI'],
     ai_bulk_s: ['🤖 일괄 AI정산서 보내기', '🤖 ส่งด้วย AI หลายคน', '🤖 AI send'],
-    ai_queued_msg: ['⏳ AI정산서 발송 대기열에 넣었어요', '⏳ ใส่คิวส่งใบสรุปด้วย AI แล้ว', '⏳ Added to the AI send queue'],
-    ai_bulk_done: ['⏳ {n}명 AI정산서 발송 대기열에 넣었어요', '⏳ ใส่คิวส่งด้วย AI {n} คนแล้ว', '⏳ Added {n} to the AI send queue'],
+    ai_queued_msg: ['⏳ AI 대행발송 대기열에 넣었어요', '⏳ ใส่คิวส่งด้วย AI แล้ว', '⏳ Added to the AI send queue'],
+    ai_bulk_done: ['⏳ {n}명 AI 대행발송 대기열에 넣었어요', '⏳ ใส่คิวส่งด้วย AI {n} คนแล้ว', '⏳ Added {n} to the AI send queue'],
     ai_already_queued: ['⏳ 이미 발송 대기 중이에요', '⏳ อยู่ในคิวส่งแล้ว', '⏳ Already queued'],
     ai_already_sent: ['✅ 이미 발송완료된 정산서예요', '✅ ส่งใบสรุปนี้แล้ว', '✅ Already sent'],
     ai_fail_req: ['⚠️ 요청을 보내지 못했어요 · 연결을 확인해 주세요', '⚠️ ส่งคำขอไม่สำเร็จ · ตรวจการเชื่อมต่อ', '⚠️ Could not send the request · check connection'],
@@ -307,7 +307,13 @@
     v2_need_ai_check: ['AI 입금확인필요 — {note}', 'AI ต้องตรวจการโอน — {note}', 'AI deposit check — {note}'],
     v2_need_ai_check_basic: ['AI 입금확인필요 — 완료화면·거래번호 확인', 'AI ต้องตรวจการโอน — ตรวจภาพยืนยัน/เลขรายการ', 'AI deposit check — verify slip/transaction no.'],
     v2_need_ai_none: ['미입금 — AI가 입금 못 찾음', 'ยังไม่โอน — AI ไม่พบการโอน', 'Unpaid — AI found no deposit'],
-    v2_need_aria: ['확인 필요 항목 체크', 'ติ๊กที่ต้องตรวจสอบ', 'Check to confirm']
+    v2_need_aria: ['확인 필요 항목 체크', 'ติ๊กที่ต้องตรวจสอบ', 'Check to confirm'],
+
+    /* ── v43: CS/AI 배지 제거 · 0원 가격 확인 알약 · 선택 N명 일괄 AI 대행발송 ── */
+    v2_zero_warn: ['⚠️ 가격 확인', '⚠️ ตรวจราคา', '⚠️ Check price'],
+    v2_bulk_pre: ['🤖 선택 ', '🤖 เลือก ', '🤖 Send '],
+    v2_bulk_unit: ['명', ' คน', ''],
+    v2_bulk_post: [' 일괄 AI 대행발송', ' ส่งด้วย AI ทั้งหมด', ' selected via AI']
   };
   var LANGS = ['ko', 'th', 'en'];
   Object.keys(T2).forEach(function (k) {
@@ -913,7 +919,7 @@
     var cc = el('section', 'v2card');
     cc.id = 'v2CustCard';
     cc.innerHTML =
-      '<div class="v2ch"><span id="v2CustTitle"></span><span style="color:var(--sub);font-weight:800" id="v2CustN"></span><span class="x" id="v2CustBadge"></span></div>' +
+      '<div class="v2ch"><span id="v2CustTitle"></span><span style="color:var(--sub);font-weight:800" id="v2CustN"></span></div>' +
       '<div class="v2find">' +
       /* ✏️ 고정멘트(계좌·안내 문구) — 검색창 바로 아래에서 보고 고친다 */
       '<div class="v2msg">' +
@@ -945,7 +951,7 @@
       '<div class="v2tool" id="v2Tool">' +
       '<div class="v2tool-r1">' +
       '<label class="v2tool-all"><input type="checkbox" id="v2SelAll" /><span id="v2SelAllLb"></span></label>' +
-      '<button type="button" class="v2tool-bulk" id="v2BulkAi"><span class="lg" id="v2BulkLg"></span><span class="sm" id="v2BulkSm"></span><b id="v2BulkN">0</b></button>' +
+      '<button type="button" class="v2tool-bulk" id="v2BulkAi" aria-disabled="true"><span id="v2BulkPre"></span><b id="v2BulkN">0</b><span id="v2BulkPost"></span></button>' +
       '</div>' +
       '<div class="v2find-in"><em>🔍</em><input id="v2q" type="search" autocomplete="off" /></div>' +
       '<div class="v2hits" id="v2Hits" hidden></div>' +
@@ -3120,8 +3126,6 @@
     if (title) title.textContent = t('tab_cust');
     var cn = byId('v2CustN');
     if (cn) cn.textContent = all.length + (LANG === 'th' ? ' คน' : '명');
-    var cbadge = byId('v2CustBadge');
-    if (cbadge) cbadge.textContent = t(ROLE === 'owner' ? 'v2_cust_badge_o' : 'v2_cust_badge_s');
 
     var input = byId('v2q');
     if (input) {
@@ -3204,15 +3208,17 @@
       sa.disabled = selable.length === 0;
     }
     var salb = byId('v2SelAllLb');
-    if (salb) salb.textContent = t('ai_sel_all') + (selN ? ' (' + selN + ')' : '');
+    if (salb) salb.textContent = t('ai_sel_all');
     var bulk = byId('v2BulkAi');
     if (bulk) {
       bulk.disabled = selN === 0;
+      bulk.classList.toggle('on', selN > 0);
+      bulk.setAttribute('aria-disabled', selN > 0 ? 'false' : 'true');
       bulk.setAttribute('aria-label', t('ai_bulk'));
     }
-    var blg = byId('v2BulkLg'); if (blg) blg.textContent = t('ai_bulk');
-    var bsm = byId('v2BulkSm'); if (bsm) bsm.textContent = t('ai_bulk_s');
-    var bn = byId('v2BulkN'); if (bn) bn.textContent = String(selN);
+    var bpre = byId('v2BulkPre'); if (bpre) bpre.textContent = t('v2_bulk_pre');
+    var bn = byId('v2BulkN'); if (bn) bn.textContent = selN + t('v2_bulk_unit');
+    var bpost = byId('v2BulkPost'); if (bpost) bpost.textContent = t('v2_bulk_post');
 
     paintHits(shown);
 
@@ -3299,7 +3305,7 @@
   function custRow(o) {
     var g = o.g, key = o.key, canceled = !!o.canceled;
     var st = canceled ? '' : aiStatusOf(g);
-    var art = el('article', 'v2cust' + (canceled ? ' ai-cancel' : (st ? ' ai-' + st : '')));
+    var art = el('article', 'v2cust' + (canceled ? ' ai-cancel' : (st ? ' ai-' + st : '')) + ((!canceled && Q.sel[key]) ? ' sel' : ''));
     art.setAttribute('data-key', key);
     art.setAttribute('data-ai', canceled ? 'cancel' : st);
 
@@ -3347,12 +3353,17 @@
     art.appendChild(top);
 
     /* ── 틱톡 xxxx · 페이스북 xxxx 나란히 ── */
+    /* ── 틱톡 xxxx · 헤더와 같은 페이스북은 숨김 (v43) ── */
     var idl = el('div', 'v2c-id');
+    var ttVal = (g.tt && g.tt !== '-') ? g.tt : '';
+    var fbVal = (g.fb && g.fb !== '-') ? g.fb : '';
     idl.appendChild(el('span', 'v2cid-l', t('id_tt')));
-    idl.appendChild(el('b', 'v2cid-v v2cid-tt', (g.tt && g.tt !== '-') ? g.tt : '-'));
-    idl.appendChild(el('span', 'v2cid-dot', '·'));
-    idl.appendChild(el('span', 'v2cid-l', t('id_fb')));
-    idl.appendChild(el('b', 'v2cid-v v2cid-fb', (g.fb && g.fb !== '-') ? g.fb : '-'));
+    idl.appendChild(el('b', 'v2cid-v v2cid-tt', ttVal || '-'));
+    if (fbVal && fbVal.trim() !== String(nm).trim()) {
+      idl.appendChild(el('span', 'v2cid-dot', '·'));
+      idl.appendChild(el('span', 'v2cid-l', t('id_fb')));
+      idl.appendChild(el('b', 'v2cid-v v2cid-fb', fbVal));
+    }
     art.appendChild(idl);
 
     /* ── 상태 배지 — 맨 앞에 큰 🛍 총 N개 배지 (v42) ── */
@@ -3381,73 +3392,57 @@
     }
     art.appendChild(bd);
 
-    /* ── 🤖 v42 AI 상태 배지 (아침 8시 체크: 입금완료 · 입금확인필요 · 택배요청) ── */
-    var ait = canceled ? { tag: '', delivery: false, note: '' } : aiTagOf(g, key);
-    if (ait.tag || ait.delivery) {
-      var airow = el('div', 'v2c-airow');
-      if (ait.tag === 'paid') airow.appendChild(el('span', 'v2c-aib ai-paid', t('v2_ai_paid')));
-      else if (ait.tag === 'none') airow.appendChild(el('span', 'v2c-aib ai-none', t('v2_ai_none')));
-      else if (ait.tag === 'check') {
-        var wb = el('button', 'v2c-aib ai-warn', t('v2_ai_check'));
-        wb.type = 'button';
-        wb.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          var panel = art.querySelector('.v2c-need');
-          if (!panel) return;
-          try { panel.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e0) { try { panel.scrollIntoView(); } catch (e1) {} }
-          panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash');
-          var cb0 = panel.querySelector('input[type="checkbox"]');
-          if (cb0) { try { cb0.focus(); } catch (e2) {} }
-        });
-        airow.appendChild(wb);
-      }
-      if (ait.delivery) airow.appendChild(el('span', 'v2c-aib ai-deli', t('v2_ai_deli')));
-      art.appendChild(airow);
-    }
+    /* v43: 🤖 AI 상태 배지 줄(입금없음·입금확인필요·택배요청) 제거 — CS·입금확인은 드림택배 전담.
+       데이터(kv sb_ai_tags · 판매 줄 aiTag)는 그대로 보존하고 화면 표기만 안 한다. */
 
-    /* ── 🧾 영수증 보드 (v42: 1열 · 큰 #번호 배지 + 금액) / 택배비 · 총합 ── */
+    /* ── 🧾 영수증 보드 (v42: 1열 · 큰 #번호 배지 + 금액 · v43: 0원만 ⚠️ 가격 확인 알약) / 택배비 ── */
     var rc = el('div', 'v2c-receipt');
     var grid = el('div', 'v2c-grid');
     (g.items || []).forEach(function (x) {
       var amtX = amtOf(x);
-      var needX = needFlagOf(x) != null || (amtX === 0 && !(Number(x.refundAmount || 0) > 0));
-      var it = el('div', 'v2c-it' + (x.paid === 'paid' ? ' pay' : '') + (needX ? ' need' : ''));
+      var zeroX = amtX === 0 && !(Number(x.refundAmount || 0) > 0);
+      var it = el('div', 'v2c-it' + (x.paid === 'paid' ? ' pay' : '') + (zeroX ? ' need' : ''));
       it.appendChild(el('i', 'v2ci-no', '#' + (x.no || '-')));
+      if (zeroX) it.appendChild(el('span', 'v2ci-warn', t('v2_zero_warn')));
       it.appendChild(el('b', 'v2ci-amt', num(amtX) + t('won')));
       grid.appendChild(it);
     });
     rc.appendChild(grid);
-    var ship = shipOf(g), total = totalOf(g);
+    var ship = shipOf(g);
     var sr = el('div', 'v2c-sum');
     var sh = el('div', 'v2c-ship');
     sh.appendChild(el('span', '', t('fbmsg_ship')));
     sh.appendChild(el('b', '', num(ship) + t('won')));
-    var tt = el('div', 'v2c-tot');
-    tt.appendChild(el('span', '', t('fbmsg_total')));
-    tt.appendChild(el('b', '', num(total) + t('won')));
-    sr.appendChild(sh); sr.appendChild(tt);
+    sr.appendChild(sh);
     rc.appendChild(sr);
     art.appendChild(rc);
 
-    /* ── 버튼 — 윗줄: ✅ 상품분류완료 + 📋 페북 복사 / 아랫줄: [보류→취소→복구] + 🤖 AI정산서 보내기 ── */
+    /* ── v43 버튼 3개 — 윗줄: 📋 페북발송복사 | 🤖 AI 대행발송 / 아랫줄: [📦 보류→🚫 취소→↩️ 복구] ── */
     var acts = el('div', 'v2c-acts2');
     var row1 = el('div', 'v2c-a1');
-    var done = !canceled && groupDone(g);
-    var pack = el('button', 'v2c-pack' + (done ? ' on' : ''), done ? t('v2x_pack_on') : t('v2x_pack'));
-    pack.type = 'button';
-    pack.disabled = canceled;
-    pack.setAttribute('aria-pressed', done ? 'true' : 'false');
-    pack.addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      if (canceled) return;
-      togglePack(key);
-    });
-    row1.appendChild(pack);
-
-    var cp = el('button', 'v2c-copy2', t('fb_copy'));
+    var cp = el('button', 'v2c-pack', t('fb_copy'));
     cp.type = 'button';
     cp.addEventListener('click', function (ev) { ev.stopPropagation(); copyFb(fbSettleMsg(g), cp); });
     row1.appendChild(cp);
+
+    if (!archiveRec) {
+      var ab = el('button', 'v2c-ai' + (canceled ? '' : (st ? ' ' + st : '')));
+      if (canceled) ab.textContent = t('ai_btn');
+      else if (st === 'queued') ab.textContent = t('ai_btn_queued');
+      else if (st === 'sent') ab.textContent = t('ai_btn_sent');
+      else if (st === 'failed') ab.textContent = t('ai_btn_failed');
+      else ab.textContent = t('ai_btn');
+      ab.type = 'button';
+      ab.disabled = canceled;
+      ab.setAttribute('data-ai-act', canceled ? 'off' : (st || 'idle'));
+      ab.title = t('ai_btn');
+      ab.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (canceled) return;
+        aiRequest(g);
+      });
+      row1.appendChild(ab);
+    }
     acts.appendChild(row1);
 
     if (!archiveRec) {
@@ -3465,32 +3460,12 @@
         else cycleHold(key);
       });
       row2.appendChild(lb);
-
-      var ab = el('button', 'v2c-ai' + (canceled ? '' : (st ? ' ' + st : '')));
-      if (canceled) ab.textContent = t('ai_btn');
-      else if (st === 'queued') ab.textContent = t('ai_btn_queued');
-      else if (st === 'sent') ab.textContent = t('ai_btn_sent');
-      else if (st === 'failed') ab.textContent = t('ai_btn_failed');
-      else ab.textContent = t('ai_btn');
-      ab.type = 'button';
-      ab.disabled = canceled;
-      ab.setAttribute('data-ai-act', canceled ? 'off' : (st || 'idle'));
-      ab.title = t('ai_btn');
-      ab.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        if (canceled) return;
-        aiRequest(g);
-      });
-      row2.appendChild(ab);
       acts.appendChild(row2);
     }
     art.appendChild(acts);
 
-    /* ── ⚠️ 확인 필요 — 카드 맨 아래 체크 영역 (v42) ── */
-    if (!canceled) {
-      var nrows = needRowsOf(g, key);
-      if (nrows.length) art.appendChild(needPanelOf(key, nrows));
-    }
+    /* v43: ⚠️ 확인 필요 체크 박스 제거 — 0원 상품은 영수증 안 노란 점선 + ⚠️ 가격 확인 알약으로만 표시.
+       체크 기록(sb_need_check_by_fb)은 지우지 않고 그대로 둔다. */
     return art;
   }
 
