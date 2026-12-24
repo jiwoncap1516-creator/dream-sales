@@ -209,6 +209,9 @@
     v2_search_board: ['이름 · 틱톡 · 페이스북 · 번호 검색', 'ค้นหาชื่อ · TikTok · Facebook · รหัสสินค้า', 'Name · TikTok · Facebook · item no.'],
     id_tt: ['틱톡', 'ติ๊กต็อก', 'TikTok'],
     id_fb: ['페이스북', 'เฟซบุ๊ก', 'Facebook'],
+    id_fb_copy: ['📋 복사', '📋 คัดลอก', '📋 Copy'],
+    id_fb_copy_aria: ['페이스북 아이디 복사: {id}', 'คัดลอกชื่อ Facebook: {id}', 'Copy Facebook name: {id}'],
+    id_fb_copied_msg: ['📋 페이스북 아이디 복사됨', '📋 คัดลอกชื่อ Facebook แล้ว', '📋 Facebook name copied'],
     fb_copy: ['📋 페북발송복사', '📋 คัดลอกส่ง FB', '📋 Copy FB message'],
     fbmsg_head: ['드림스튜디오 정산서', 'สรุปยอด DREAM STUDIO', 'DREAM STUDIO summary'],
     fbmsg_tt: ['틱톡', 'TikTok', 'TikTok'],
@@ -2856,6 +2859,52 @@
     return ok;
   }
 
+  /* ── v47: 📋 복사 — 페이스북 아이디만 복사 (navigator.clipboard 먼저 → 실패하면 execCommand('copy') 폴백) ── */
+  function copyIdText(txt, done) {
+    var called = false;
+    function fin(ok) { if (called) return; called = true; done(ok); }
+    function legacy() {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+        document.body.appendChild(ta);
+        try { ta.focus(); ta.select(); } catch (e0) {}
+        try { ta.setSelectionRange(0, String(txt).length); } catch (e1) {}
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      fin(ok);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var p = navigator.clipboard.writeText(txt);
+        if (p && typeof p.then === 'function') { p.then(function () { fin(true); }, legacy); return; }
+        fin(true); return;
+      }
+    } catch (e) {}
+    legacy();
+  }
+
+  function copyFbId(txt, btn) {
+    var v = String(txt == null ? '' : txt).trim();
+    if (!v || !btn) return;
+    var lb = btn.getAttribute('data-lb') || btn.textContent;
+    btn.setAttribute('data-lb', lb);
+    copyIdText(v, function (ok) {
+      if (ok) {
+        btn.textContent = t('fbmsg_copied');
+        btn.classList.add('done');
+      }
+      flashMsg(ok ? t('id_fb_copied_msg') : t('fbmsg_copy_fail'));
+      setTimeout(function () {
+        try { btn.textContent = btn.getAttribute('data-lb') || lb; btn.classList.remove('done'); } catch (e) {}
+      }, 1500);
+    });
+  }
+
   /* ── 🤖 AI정산서 발송 큐 ── */
   var AIQ = { items: {}, ready: false, watching: false, un: null, fails: 0, dead: false };
 
@@ -3583,7 +3632,7 @@
     art.setAttribute('data-key', key);
     art.setAttribute('data-ai', canceled ? 'cancel' : st);
 
-    /* ── 헤더: 체크박스 · 이름(24px) · 한국어 알약 · [오른쪽] 금액 + 발송 상태 글씨 ── */
+    /* ── v47: 헤더 1줄 = 체크박스 · 틱톡 칩 + 틱톡 아이디(26px·800) · 한국어 알약 · [오른쪽] 금액 + 발송 상태(그대로) ── */
     var top = el('div', 'v2c-top');
     var cb = document.createElement('input');
     cb.type = 'checkbox';
@@ -3598,10 +3647,12 @@
     });
     top.appendChild(cb);
 
+    var ttVal = (g.tt && g.tt !== '-') ? String(g.tt).trim() : '';
+    var fbVal = (g.fb && g.fb !== '-') ? String(g.fb).trim() : '';
     var who = el('div', 'v2c-who');
-    var nm = (g.fb && g.fb !== '-') ? g.fb : (g.tt || '-');
-    var nmEl = el('span', 'v2c-th', nm);
-    nmEl.title = nm;
+    who.appendChild(el('span', 'v2cid-l v2c-idchip', t('id_tt')));
+    var nmEl = el('span', 'v2c-th v2c-th-tt v2cid-v v2cid-tt', ttVal || '-');
+    nmEl.title = ttVal || '-';
     who.appendChild(nmEl);
     if (ROLE === 'owner') {
       var kr = krNameOf(g);
@@ -3626,17 +3677,22 @@
     top.appendChild(side);
     art.appendChild(top);
 
-    /* ── 틱톡 xxxx · 페이스북 xxxx 나란히 ── */
-    /* ── 틱톡 xxxx · 헤더와 같은 페이스북은 숨김 (v43) ── */
-    var idl = el('div', 'v2c-id');
-    var ttVal = (g.tt && g.tt !== '-') ? g.tt : '';
-    var fbVal = (g.fb && g.fb !== '-') ? g.fb : '';
-    idl.appendChild(el('span', 'v2cid-l', t('id_tt')));
-    idl.appendChild(el('b', 'v2cid-v v2cid-tt', ttVal || '-'));
-    if (fbVal && fbVal.trim() !== String(nm).trim()) {
-      idl.appendChild(el('span', 'v2cid-dot', '·'));
-      idl.appendChild(el('span', 'v2cid-l', t('id_fb')));
-      idl.appendChild(el('b', 'v2cid-v v2cid-fb', fbVal));
+    /* ── v47: 2줄 = 페이스북 칩 + 페이스북 아이디(26px·800, 틱톡과 동일) + 📋 복사 (아이디가 없으면 복사 버튼 숨김) ── */
+    var idl = el('div', 'v2c-id v2c-id2');
+    idl.appendChild(el('span', 'v2cid-l v2c-idchip', t('id_fb')));
+    var fbEl = el('span', 'v2c-th v2c-th-fb v2cid-v v2cid-fb', fbVal || '-');
+    fbEl.title = fbVal || '-';
+    idl.appendChild(fbEl);
+    if (fbVal) {
+      var fbc = el('button', 'v2c-fbcopy', t('id_fb_copy'));
+      fbc.type = 'button';
+      fbc.setAttribute('aria-label', t('id_fb_copy_aria').replace('{id}', fbVal));
+      fbc.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        copyFbId(fbVal, fbc);
+      });
+      idl.appendChild(fbc);
     }
     art.appendChild(idl);
 

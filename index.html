@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- 2026-12-24 · v47: 고객 카드 아이디 두 줄 — 1줄 틱톡(칩+아이디 26px·800) · 2줄 페이스북(칩+아이디 26px·800 + 📋 복사).
+     승인 시안 work/ds_tiktok_first_mockup/mockup_tiktok_first.png + 지원님 "페이스북 옆에 복사카드".
+     · 오른쪽 금액·발송 배지 · 페북발송복사 · AI 대행발송 · 보류 · 영수증 · fbSettleMsg(태국어 고정) · 데이터/Firestore 무변경. -->
 <!-- 2026-12-24 · v46: 페북 정산서(fbSettleMsg) 본문을 화면 언어(한국어/ไทย/EN)와 상관없이 항상 태국어(th) 양식 고정 —
      📢 สรุปยอด DREAM STUDIO · TikTok: · Facebook: · (번호) 금액 วอน · ค่าจัดส่ง: · ยอดรวม: (N รายการ).
      지원님 지시 "페북은 다 태국어야" · 버튼·화면 언어·안내문구(sb_notice_tpl)·입금 안내·다른 기능 무변경. -->
@@ -54,10 +57,10 @@
      ⑥ 고객 분류표에 ⚠️ 닉네임 확인 배지 — 같은 페북에 틱톡ID가 여러 개거나
         다른 고객과 틱톡닉이 비슷하면 표시만 해 주고, 사람이 한 번 더 눈으로 체크.
      기존 저장 데이터(sb_sale_*, sb_keep_by_fb, sb_daylog_*, sb_cls_day_*)는 읽거나 그대로 보존합니다. -->
-<html lang="ko" data-wide data-app-version="v46">
+<html lang="ko" data-wide data-app-version="v47">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v46" />
+  <meta name="app-version" content="v47" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
