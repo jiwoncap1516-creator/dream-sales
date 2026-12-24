@@ -313,7 +313,39 @@
     v2_zero_warn: ['⚠️ 가격 확인', '⚠️ ตรวจราคา', '⚠️ Check price'],
     v2_bulk_pre: ['🤖 선택 ', '🤖 เลือก ', '🤖 Send '],
     v2_bulk_unit: ['명', ' คน', ''],
-    v2_bulk_post: [' 일괄 AI 대행발송', ' ส่งด้วย AI ทั้งหมด', ' selected via AI']
+    v2_bulk_post: [' 일괄 AI 대행발송', ' ส่งด้วย AI ทั้งหมด', ' selected via AI'],
+
+    /* ── v45: AI 대행발송 결과 — 미전송(실패·후보 선택) 맨 위 정렬 · 요약 바 · 후보 선택 ── */
+    v45_sum_aria: ['AI 발송 결과 요약', 'สรุปผลการส่งด้วย AI', 'AI send result summary'],
+    v45_unsent_n: ['⚠️ 미전송 {n}명', '⚠️ ยังไม่ส่ง {n} คน', '⚠️ Not sent {n}'],
+    v45_unsent_sub: ['맨 위에 모아 둠', 'รวมไว้ด้านบน', 'Moved to top'],
+    v45_sent_n: ['✅ 발송 완료 {n}명', '✅ ส่งแล้ว {n} คน', '✅ Sent {n}'],
+    v45_sent_sub: ['접어 둠', 'พับเก็บไว้', 'Collapsed'],
+    v45_sent_bar: ['✅ 발송 완료 ({n}명)', '✅ ส่งแล้ว ({n} คน)', '✅ Sent ({n})'],
+    v45_open: ['펼치기 ▾', 'กางออก ▾', 'Expand ▾'],
+    v45_close: ['접기 ▴', 'พับเก็บ ▴', 'Collapse ▴'],
+    v45_badge_fail: ['발송 실패', 'ส่งไม่สำเร็จ', 'Send failed'],
+    v45_badge_cand: ['후보 선택 필요', 'ต้องเลือกห้องแชท', 'Pick a chat'],
+    v45_r_noroom: ['방 못 찾음', 'ไม่พบห้องแชท', 'Chat not found'],
+    v45_r_noroom_desc: ['페북 채널에서 방을 찾지 못했어요', 'ไม่พบห้องแชทในช่อง Facebook', 'Could not find the chat in Facebook'],
+    v45_r_limit: ['24시간 제한', 'จำกัด 24 ชั่วโมง', '24h limit'],
+    v45_r_limit_desc: ['페북 메시지 제한에 걸려 있어요', 'ติดข้อจำกัดการส่งข้อความของ Facebook', 'Facebook message limit is active'],
+    v45_r_left: ['방 나감', 'ออกจากห้องแล้ว', 'Left the chat'],
+    v45_r_left_desc: ['손님이 채팅방을 나갔어요', 'ลูกค้าออกจากห้องแชทแล้ว', 'The customer left the chat'],
+    v45_r_cand_n: ['동명이인 {n}명', 'ชื่อซ้ำ {n} คน', 'Same name {n}'],
+    v45_r_cand_desc: ['같은 이름 방 {n}개 중에서 골라 주세요', 'เลือกจากห้องที่ชื่อเหมือนกัน {n} ห้อง', 'Pick one of the {n} same-name chats'],
+    v45_r_fail: ['발송 실패', 'ส่งไม่สำเร็จ', 'Send failed'],
+    v45_r_fail_desc: ['AI가 정산서를 보내지 못했어요', 'AI ส่งใบสรุปไม่สำเร็จ', 'AI could not send the summary'],
+    v45_resend: ['🔄 다시 보내기', '🔄 ส่งอีกครั้ง', '🔄 Send again'],
+    v45_pick: ['후보 선택', 'เลือกห้อง', 'Pick chat'],
+    v45_copy: ['📋 페북복사', '📋 คัดลอกส่ง FB', '📋 Copy FB'],
+    v45_hint: ['위 {u}명만 먼저 처리하면 나머지 {s}명은 이미 발송 완료예요', 'จัดการ {u} คนด้านบนก่อน อีก {s} คนส่งแล้ว', 'Handle the top {u} first — the other {s} are already sent'],
+    v45_hint_only: ['위 {u}명만 먼저 처리하면 돼요', 'จัดการ {u} คนด้านบนก่อนก็พอ', 'Just handle the top {u} first'],
+    v45_pick_toast: ['⏳ {room} 방으로 다시 보내요', '⏳ ส่งอีกครั้งเข้าห้อง {room}', '⏳ Sending again to {room}'],
+    v45_pick_ttl: ['어느 방으로 보낼까요?', 'จะส่งเข้าห้องไหน?', 'Which chat should we send to?'],
+    v45_pick_sub: ['{name} · 같은 이름 방 {n}개', '{name} · ห้องชื่อซ้ำ {n} ห้อง', '{name} · {n} same-name chats'],
+    v45_pick_aria: ['{room} 방으로 보내기', 'ส่งเข้าห้อง {room}', 'Send to {room}'],
+    v45_pick_cancel: ['닫기', 'ปิด', 'Close']
   };
   var LANGS = ['ko', 'th', 'en'];
   Object.keys(T2).forEach(function (k) {
@@ -331,7 +363,7 @@
     if (_r === 'owner') ROLE = 'owner';
     else if (!_r && TEST) ROLE = 'owner';
   } catch (e) {}
-  var Q = { q: '', filter: 'all', open: {}, sel: {}, ai: 'all', pos: {}, posNext: 0 };
+  var Q = { q: '', filter: 'all', open: {}, sel: {}, ai: 'all', pos: {}, posNext: 0, v45Open: false, v45Date: '' };
   var lastMainTab = 'live';   /* v38 — AI 어드민에서 돌아갈 때 위 3탭 중 어디를 활성으로 보여 줄지 */
   var OWNER_DEFAULT_PIN = '3535';
 
@@ -1318,14 +1350,14 @@
     if (sa) sa.addEventListener('change', function () {
       var f = filteredGroups();
       var sel = {};
-      if (sa.checked) f.shown.forEach(function (o) { if (!o.canceled) sel[o.key] = true; });
+      if (sa.checked) v45Selable(f.shown).forEach(function (o) { sel[o.key] = true; });
       Q.sel = sel;
       paintCust();
     });
     var bk = byId('v2BulkAi');
     if (bk) bk.addEventListener('click', function () {
       var f = filteredGroups();
-      var targets = f.shown.filter(function (o) { return !o.canceled && Q.sel[o.key]; });
+      var targets = v45Selable(f.shown).filter(function (o) { return Q.sel[o.key]; });
       if (!targets.length) { flashMsg(t('ai_no_sel')); return; }
       var n = 0;
       targets.forEach(function (o) {
@@ -2873,7 +2905,7 @@
   }
   function aiStatusOf(g, key) { var e = aiEntryOf(g, key); return e ? aiNormStatus(e.status) : ''; }
 
-  function aiPayloadOf(g, prev) {
+  function aiPayloadOf(g, prev, pick) {
     var ship = shipOf(g), subtotal = Number(g.sum || 0), total = subtotal + ship;
     var nm = (g.fb && g.fb !== '-') ? g.fb : (g.tt || '');
     var kr = null;
@@ -2887,6 +2919,8 @@
       subtotal: subtotal, shipFee: ship, total: total,
       text: fbSettleMsg(g), sig: groupSig(g),
       status: 'queued',
+      /* v45: 다시 보낼 때는 지난 실패 사유·후보를 비우고, 후보 선택이면 고른 방 이름을 담는다 */
+      pick: pick ? String(pick) : '', failReason: '', cand: [],
       attempts: ((prev && prev.attempts) || 0) + 1,
       requestedAt: Date.now(), updatedAt: Date.now(),
       lang: LANG, by: (typeof CL !== 'undefined' && CL && CL.dev) || ''
@@ -2902,13 +2936,13 @@
     var sameSig = !!(ex && ex.sig && ex.sig === groupSig(g));
     if (ex && sameSig && exSt === 'queued') { if (!opts.quiet) flashMsg(t('ai_already_queued')); return 'queued'; }
     if (ex && sameSig && exSt === 'sent') { if (!opts.quiet) flashMsg(t('ai_already_sent')); return 'sent'; }
-    var payload = aiPayloadOf(g, sameSig ? ex : null);
+    var payload = aiPayloadOf(g, sameSig ? ex : null, opts.pick);
     var cloud = aiCloudOn();
     if (!cloud) payload._pending = true;
     AIQ.items[id] = payload;
     aiSaveLocal();
     try { paint(); } catch (e0) {}
-    if (!opts.quiet) flashMsg(t('ai_queued_msg'));
+    if (!opts.quiet) flashMsg(opts.pick ? t('v45_pick_toast').replace('{room}', String(opts.pick)) : t('ai_queued_msg'));
     if (cloud) {
       try {
         var w = Object.assign({}, payload); delete w._pending;
@@ -3110,6 +3144,218 @@
     if (ta) ta.setAttribute('aria-label', t('v2x_msg_t'));
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🧹 v45 — AI 대행발송 결과: 미전송(실패·후보 선택) 맨 위 정렬 + 요약 바
+     · AI 대행발송 결과(status 'failed')가 하나도 없으면 기존 화면 그대로.
+     · failed 가 1명 이상이면:
+         ① 상단 반반 요약 바  ⚠️ 미전송 N명 / ✅ 발송 완료 M명
+         ② 맨 위 강조 카드 — 발송 실패(연빨강) · 후보 선택 필요(연앰버)
+         ③ 아래 ✅ 발송 완료 (M명) 접힘 바 (기본 접힘 → 누르면 기존 카드 펼침)
+     · 다시 보내기 = 기존 aiRequest 그대로 · 후보 선택 = 고른 방 이름을 pick 에 넣어 재요청
+     ══════════════════════════════════════════════════════════════════ */
+  function v45CandsOf(e) {
+    var out = [];
+    function add(c) {
+      if (c == null) return;
+      if (typeof c === 'object') c = c.name || c.room || c.title || c.id || '';
+      c = String(c).trim(); if (c && out.indexOf(c) === -1) out.push(c);
+    }
+    if (e) {
+      if (Object.prototype.toString.call(e.cand) === '[object Array]') e.cand.forEach(add);
+      if (!out.length && Object.prototype.toString.call(e.candidates) === '[object Array]') e.candidates.forEach(add);
+      if (!out.length) {
+        /* 후보 배열이 없는 예전 문서 — failReason 괄호 안 후보 (seori v26 과 같은 규칙) */
+        var fr = String(e.failReason || '').split(/\s+—\s+/)[0];
+        var a = fr.match(/후보[^()]*방\s*\(/) ? fr.indexOf('(') : -1, b = fr.lastIndexOf(')');
+        if (a >= 0 && b > a) fr.slice(a + 1, b).split(/[·,、\/]/).forEach(function (s) { add(String(s || '').replace(/\s*등\s*$/, '')); });
+      }
+    }
+    return out;
+  }
+
+  function v45Entry(o) {
+    if (!o || o.canceled) return null;
+    var e = aiEntryOf(o.g, o.key);
+    if (!e) return null;
+    var st = aiNormStatus(e.status);
+    if (st === 'sent' || st === 'queued') return { kind: st, e: e };
+    if (st !== 'failed') return null;
+    var cand = v45CandsOf(e);
+    return { kind: cand.length ? 'cand' : 'fail', e: e, cand: cand, reason: String(e.failReason || '').trim() };
+  }
+
+  function v45Plan(shown) {
+    var out = { active: false, unsent: [], sent: [], rest: [], kind: {}, info: {} };
+    var d = vdCur();
+    if (Q.v45Date !== d) { Q.v45Date = d; Q.v45Open = false; }
+    var archive = false;
+    try { archive = !!archiveRec; } catch (e0) { archive = false; }
+    (shown || []).forEach(function (o) {
+      var v = archive ? null : v45Entry(o);
+      if (v && (v.kind === 'fail' || v.kind === 'cand')) { out.unsent.push(o); out.kind[o.key] = 'unsent'; out.info[o.key] = v; }
+      else if (v && v.kind === 'sent') { out.sent.push(o); out.kind[o.key] = 'sent'; }
+      else { out.rest.push(o); out.kind[o.key] = o.canceled ? 'cancel' : (v && v.kind === 'queued' ? 'queued' : 'none'); }
+    });
+    out.active = out.unsent.length > 0;
+    if (!out.active) Q.v45Open = false;
+    return out;
+  }
+
+  /* 모두선택·일괄발송 대상 — v45 강조 카드(체크박스 없음)와 접어 둔 발송 완료 카드는 뺀다 */
+  function v45Selable(shown) {
+    var p = v45Plan(shown);
+    return shown.filter(function (o) {
+      if (o.canceled) return false;
+      if (p.active) {
+        if (p.kind[o.key] === 'unsent') return false;
+        if (p.kind[o.key] === 'sent' && !Q.v45Open) return false;
+      }
+      return true;
+    });
+  }
+
+  function v45Summary(p) {
+    var bar = el('div', 'v45-sum');
+    bar.id = 'v45Sum';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', t('v45_sum_aria'));
+    var l = el('div', 'v45-seg unsent');
+    l.appendChild(el('b', '', t('v45_unsent_n').replace('{n}', String(p.unsent.length))));
+    l.appendChild(el('small', '', t('v45_unsent_sub')));
+    var r = el('div', 'v45-seg sent');
+    r.appendChild(el('b', '', t('v45_sent_n').replace('{n}', String(p.sent.length))));
+    r.appendChild(el('small', '', t('v45_sent_sub')));
+    bar.appendChild(l); bar.appendChild(r);
+    return bar;
+  }
+
+  function v45ReasonOf(v) {
+    if (v.kind === 'cand') {
+      var n = String(v.cand.length);
+      return { chip: t('v45_r_cand_n').replace('{n}', n), desc: t('v45_r_cand_desc').replace('{n}', n) };
+    }
+    var fr = v.reason || '';
+    if (/24\s*시간|24\s*h|24\s*hour|limit|제한|차단|blocked|rate/i.test(fr)) return { chip: t('v45_r_limit'), desc: t('v45_r_limit_desc') };
+    if (/나감|나갔|left/i.test(fr)) return { chip: t('v45_r_left'), desc: t('v45_r_left_desc') };
+    if (/방|대화방|채널|room|chat/i.test(fr) && /없|못|찾|not|no\s/i.test(fr)) return { chip: t('v45_r_noroom'), desc: t('v45_r_noroom_desc') };
+    if (fr) return { chip: fr.length > 14 ? fr.slice(0, 13) + '…' : fr, desc: fr };
+    return { chip: t('v45_r_fail'), desc: t('v45_r_fail_desc') };
+  }
+
+  function v45Card(o, v) {
+    var g = o.g, key = o.key, kind = v.kind;
+    var art = el('article', 'v45-card ' + kind);
+    art.setAttribute('data-key', key);
+    art.setAttribute('data-v45', kind);
+    var top = el('div', 'v45-top');
+    var nm = (g.fb && g.fb !== '-') ? g.fb : (g.tt || '-');
+    var nmEl = el('span', 'v45-name', nm); nmEl.title = nm;
+    top.appendChild(nmEl);
+    top.appendChild(el('span', 'v45-badge', kind === 'cand' ? t('v45_badge_cand') : t('v45_badge_fail')));
+    var amt = el('span', 'v45-amt', num(totalOf(g)));
+    amt.appendChild(el('small', '', t('won')));
+    top.appendChild(amt);
+    art.appendChild(top);
+
+    var rs = v45ReasonOf(v);
+    var rr = el('div', 'v45-reason');
+    rr.appendChild(el('span', 'v45-chip', rs.chip));
+    var desc = el('span', 'v45-desc', rs.desc); desc.title = rs.desc;
+    rr.appendChild(desc);
+    art.appendChild(rr);
+
+    var acts = el('div', 'v45-acts');
+    var pri = el('button', 'v45-btn primary', kind === 'cand' ? t('v45_pick') : t('v45_resend'));
+    pri.type = 'button';
+    pri.setAttribute('data-v45-act', kind === 'cand' ? 'pick' : 'retry');
+    pri.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (kind === 'cand') openV45Pick(key, v.cand);
+      else aiRequest(g);
+    });
+    acts.appendChild(pri);
+    var cp = el('button', 'v45-btn copy', t('v45_copy'));
+    cp.type = 'button';
+    cp.setAttribute('data-v45-act', 'copy');
+    cp.addEventListener('click', function (ev) { ev.stopPropagation(); copyFb(fbSettleMsg(g), cp); });
+    acts.appendChild(cp);
+    art.appendChild(acts);
+    return art;
+  }
+
+  function v45SentBar(p) {
+    var b = el('button', 'v45-sentbar');
+    b.type = 'button';
+    b.id = 'v45SentBar';
+    b.setAttribute('aria-expanded', Q.v45Open ? 'true' : 'false');
+    b.appendChild(el('span', 'v45-sb-t', t('v45_sent_bar').replace('{n}', String(p.sent.length))));
+    b.appendChild(el('span', 'v45-sb-open', Q.v45Open ? t('v45_close') : t('v45_open')));
+    b.addEventListener('click', function () { Q.v45Open = !Q.v45Open; paintCust(); });
+    return b;
+  }
+
+  /* ── 후보 선택 바텀시트 ── */
+  var V45PICK = { key: '', cand: [] };
+  function buildV45Pick() {
+    if (byId('v45Pick')) return;
+    var w = el('div', 'v2sl-sheetw');
+    w.id = 'v45Pick'; w.hidden = true;
+    w.innerHTML =
+      '<div class="v2sl-bg" data-v45-pickclose="1"></div>' +
+      '<div class="v2sl-sheet v45-picksheet" role="dialog" aria-modal="true" aria-labelledby="v45PickTtl">' +
+        '<div class="v2sl-sh"><h2 id="v45PickTtl"></h2><button type="button" class="v2sl-x" data-v45-pickclose="1">✕</button></div>' +
+        '<p class="v45-pick-sub" id="v45PickSub"></p>' +
+        '<div class="v45-pick-list" id="v45PickList"></div>' +
+        '<button type="button" class="v45-pick-cancel" id="v45PickCancel" data-v45-pickclose="1"></button>' +
+      '</div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function (ev) {
+      var c = ev.target.closest ? ev.target.closest('[data-v45-pickclose]') : null;
+      if (c) closeV45Pick();
+    });
+    byId('v45PickList').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-v45-room]') : null;
+      if (!b) return;
+      var room = V45PICK.cand[Number(b.getAttribute('data-v45-room'))];
+      if (room == null) return;
+      var key = V45PICK.key; V45PICK.key = ''; V45PICK.cand = [];
+      var box = byId('v45Pick'); if (box) box.hidden = true;
+      v45DoPick(key, room);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && V45PICK.key) closeV45Pick();
+    });
+  }
+  function openV45Pick(key, cand) {
+    buildV45Pick();
+    V45PICK.key = key; V45PICK.cand = (cand || []).slice();
+    var o = findUni(key); var nm = '-';
+    if (o) nm = (o.g.fb && o.g.fb !== '-') ? o.g.fb : (o.g.tt || '-');
+    var ttl = byId('v45PickTtl'); if (ttl) ttl.textContent = t('v45_pick_ttl');
+    var sub = byId('v45PickSub'); if (sub) sub.textContent = t('v45_pick_sub').replace('{name}', nm).replace('{n}', String(V45PICK.cand.length));
+    var list = byId('v45PickList'); list.innerHTML = '';
+    V45PICK.cand.forEach(function (room, i) {
+      var b = el('button', 'v45-pick-room');
+      b.type = 'button';
+      b.setAttribute('data-v45-room', String(i));
+      b.setAttribute('aria-label', t('v45_pick_aria').replace('{room}', room));
+      b.appendChild(el('span', 'v45-pick-n', room));
+      b.appendChild(el('span', 'v45-pick-go', '›'));
+      list.appendChild(b);
+    });
+    var cc = byId('v45PickCancel'); if (cc) cc.textContent = t('v45_pick_cancel');
+    var box = byId('v45Pick'); if (box) box.hidden = false;
+  }
+  function closeV45Pick() {
+    V45PICK.key = ''; V45PICK.cand = [];
+    var box = byId('v45Pick'); if (box) box.hidden = true;
+  }
+  function v45DoPick(key, room) {
+    var o = findUni(key);
+    if (!o || o.canceled) return;
+    aiRequest(o.g, { pick: room });
+  }
+
   function paintCust() {
     var box = byId('v2CustList');
     if (!box) return;
@@ -3198,8 +3444,18 @@
       }
     }
 
-    /* 상단 고정 툴바 — 모두선택 · 선택 일괄 AI정산서 보내기 */
-    var selable = shown.filter(function (o) { return !o.canceled; });
+    /* v45 — AI 대행발송 결과가 있으면 미전송(실패·후보 선택)을 맨 위로 (없으면 기존 화면 그대로) */
+    var vp = v45Plan(shown);
+
+    /* 상단 고정 툴바 — 모두선택 · 선택 일괄 AI정산서 보내기 (v45 강조 카드·접힌 완료 카드는 제외) */
+    var selable = shown.filter(function (o) {
+      if (o.canceled) return false;
+      if (vp.active) {
+        if (vp.kind[o.key] === 'unsent') return false;
+        if (vp.kind[o.key] === 'sent' && !Q.v45Open) return false;
+      }
+      return true;
+    });
     var selN = selable.filter(function (o) { return !!Q.sel[o.key]; }).length;
     var sa = byId('v2SelAll');
     if (sa) {
@@ -3226,7 +3482,18 @@
     if (!shown.length) {
       box.appendChild(el('div', 'v2c-empty', all.length ? t('v2_shown').replace('{n}', '0') : t('v2_empty')));
     }
-    shown.forEach(function (o) { box.appendChild(custRow(o)); });
+    if (vp.active) {
+      /* ① 상단 요약 바 → ② 맨 위 미전송 카드 → ③ 발송 완료 접힘 바(+펼치면 기존 카드) → 나머지 카드 */
+      box.appendChild(v45Summary(vp));
+      vp.unsent.forEach(function (o) { box.appendChild(v45Card(o, vp.info[o.key])); });
+      if (vp.sent.length) box.appendChild(v45SentBar(vp));
+      if (vp.sent.length && Q.v45Open) vp.sent.forEach(function (o) { box.appendChild(custRow(o)); });
+      vp.rest.forEach(function (o) { box.appendChild(custRow(o)); });
+      if (vp.sent.length) box.appendChild(el('div', 'v45-hint', t('v45_hint').replace('{u}', String(vp.unsent.length)).replace('{s}', String(vp.sent.length))));
+      else box.appendChild(el('div', 'v45-hint', t('v45_hint_only').replace('{u}', String(vp.unsent.length))));
+    } else {
+      shown.forEach(function (o) { box.appendChild(custRow(o)); });
+    }
 
     var foot = byId('v2CustFoot');
     if (foot) {
