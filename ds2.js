@@ -2804,20 +2804,27 @@
     }).join('|');
   }
 
-  /* 📋 페북 복사 — 페이스북 메신저에 붙여넣기 좋은 정산서 (현재 언어: 한/태/영) */
+  /* 🌐 v46 — 페북 정산서 본문은 화면 언어(한국어/ไทย/EN)와 상관없이 항상 태국어(th) 양식 고정 (지원님: "페북은 다 태국어야") */
+  function fbTh(k) {
+    try { if (I18N && I18N.th && I18N.th[k] !== undefined) return I18N.th[k]; } catch (e) {}
+    try { if (T2 && T2[k] && T2[k][1] !== undefined) return T2[k][1]; } catch (e2) {}
+    return t(k);
+  }
+
+  /* 📋 페북 복사 — 페이스북 메신저에 붙여넣기 좋은 정산서 (본문은 항상 태국어 고정 · v46) */
   function fbSettleMsg(g) {
     var ship = shipOf(g), total = totalOf(g);
     var lines = [];
-    lines.push('📢 ' + t('fbmsg_head'));
-    lines.push(t('fbmsg_tt') + ': ' + ((g.tt && g.tt !== '-') ? g.tt : '-'));
-    lines.push(t('fbmsg_fb') + ': ' + ((g.fb && g.fb !== '-') ? g.fb : '-'));
+    lines.push('📢 ' + fbTh('fbmsg_head'));
+    lines.push(fbTh('fbmsg_tt') + ': ' + ((g.tt && g.tt !== '-') ? g.tt : '-'));
+    lines.push(fbTh('fbmsg_fb') + ': ' + ((g.fb && g.fb !== '-') ? g.fb : '-'));
     lines.push('');
     (g.items || []).forEach(function (x) {
-      lines.push('(' + (x.no || '-') + ') ' + num(amtOf(x)) + t('won'));
+      lines.push('(' + (x.no || '-') + ') ' + num(amtOf(x)) + fbTh('won'));
     });
     lines.push('');
-    lines.push(t('fbmsg_ship') + ': ' + num(ship) + t('won'));
-    lines.push(t('fbmsg_total') + ': ' + num(total) + t('won') + ' (' + (g.items || []).length + t('unit_row') + ')');
+    lines.push(fbTh('fbmsg_ship') + ': ' + num(ship) + fbTh('won'));
+    lines.push(fbTh('fbmsg_total') + ': ' + num(total) + fbTh('won') + ' (' + (g.items || []).length + fbTh('unit_row') + ')');
     var note = '';
     try { note = getNotice() || ''; } catch (e) { note = ''; }
     if (note) { lines.push(''); lines.push(note); }

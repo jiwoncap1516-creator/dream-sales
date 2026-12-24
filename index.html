@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- 2026-12-24 · v46: 페북 정산서(fbSettleMsg) 본문을 화면 언어(한국어/ไทย/EN)와 상관없이 항상 태국어(th) 양식 고정 —
+     📢 สรุปยอด DREAM STUDIO · TikTok: · Facebook: · (번호) 금액 วอน · ค่าจัดส่ง: · ยอดรวม: (N รายการ).
+     지원님 지시 "페북은 다 태국어야" · 버튼·화면 언어·안내문구(sb_notice_tpl)·입금 안내·다른 기능 무변경. -->
 <!-- 2026-12-24 · v45: AI 대행발송 결과 — 미전송(발송 실패·후보 선택 필요) 고객만 맨 위로 자동 정렬 + 색깔 강조(승인 시안 work/ds_unsent_top_mockup).
      · AI 결과에 실패가 있을 때만 상단 반반 요약 바(⚠️ 미전송 N명 / ✅ 발송 완료 M명) · 맨 위 강조 카드 · ✅ 발송 완료 접힘 바.
      · 실패가 없으면(발송 전·전부 완료) 기존 화면·카드 모양·헤더·탭·고정멘트·직원 화면 그대로. 기존 데이터·Firestore 경로 무변경. -->
@@ -51,10 +54,10 @@
      ⑥ 고객 분류표에 ⚠️ 닉네임 확인 배지 — 같은 페북에 틱톡ID가 여러 개거나
         다른 고객과 틱톡닉이 비슷하면 표시만 해 주고, 사람이 한 번 더 눈으로 체크.
      기존 저장 데이터(sb_sale_*, sb_keep_by_fb, sb_daylog_*, sb_cls_day_*)는 읽거나 그대로 보존합니다. -->
-<html lang="ko" data-wide data-app-version="v45">
+<html lang="ko" data-wide data-app-version="v46">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v45" />
+  <meta name="app-version" content="v46" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
