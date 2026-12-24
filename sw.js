@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    데이터는 기기(localStorage)에 먼저 저장되고, 공용 저장소(Firebase Firestore) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-sales-v45';   /* v45: AI 대행발송 결과 미전송(실패·후보 선택) 맨 위 정렬 + 요약 바 */
+const CACHE = 'dream-sales-v45-icon';   /* v45-icon: 홈 화면 아이콘 교체(딥그린 영수증+골드 코인) — v45: AI 대행발송 결과 미전송(실패·후보 선택) 맨 위 정렬 + 요약 바 */
 /* v43: CS/AI 배지 제거 · 0원 가격 확인 알약 · 📋 페북발송복사 / 🤖 AI 대행발송 / 📦 보류 · 선택 N명 일괄 AI 대행발송 */
 const ASSETS = [
   './',
@@ -14,6 +14,9 @@ const ASSETS = [
   './sales-tools.css',
   './sales-tools.js',
   './manifest.webmanifest',
+  './icon-192.png?v=icon1',
+  './icon-512.png?v=icon1',
+  './icon-180.png?v=icon1',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
