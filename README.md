@@ -30,6 +30,8 @@
   - G. 320×700 — 두 줄 22px·800 · 넘침 0 · 복사 버튼 접근 가능. H. 직원 모드 동일(발음 알약 없음) · 운영 Firestore 쓰기 0.
   - 회귀: `_tests/v46/test_v46.py` **11/12**(1건 `app-version v46` 마커) · `_tests/v45/test_v45.py` **37/39**(`v45` 마커 1 · v46 태국어 양식으로 바뀐 fbMsg 1) · `_tests/v43/test_v43.py` **45/49**(`v43` 마커 1 · v43 '헤더와 같은 페북 숨김' 1 — v47에서 두 줄로 바뀐 부분 · v46 태국어 fbMsg 2).
   - 스크린샷: `_tests/v47/shots/v47_ko_normal_390.png` · `v47_ko_copied_390.png` · `v47_th_390.png` · `v47_en_390.png` · `v47_320_long.png` · `v47_staff_390.png`
+  - 라이브 읽기 전용 `_tests/v47/live_v47.py` **12/12 PASS** (`https://jiwoncap1516-creator.github.io/dream-sales/?v=47` · 390×844 @2x · md5 4파일 일치): 실데이터 손님 카드 47장 전부 26px·800 두 줄 · 틱톡 위/페이스북 아래 · 📋 복사 페북 옆 · 넘침·겹침 0 · ▶ 첫 카드(Na Eun) 📋 복사 → 클립보드 `Na Eun` · ✅ 복사됨+토스트 · 선택/펼침 0 · 1.5초 복원 · 긴 이름 `Nam Fon Lattnan` 줄바꿈·겹침 0 · 📋 복사 → `Nam Fon Lattnan` · 기존 버튼/영수증 그대로 · 콘솔 오류 0 · 운영 Firestore 쓰기 시도 0.
+  - 라이브 스크린샷: `work/ds_v47_shots/live_v47_normal_card.png` · `live_v47_long_name.png` · `live_v47_copied.png`
 
 ## 🇹🇭 페북 정산서 본문 항상 태국어 고정 — 화면 언어와 무관 (2026-12-24 · v46 · sw v46-thmsg)
 
