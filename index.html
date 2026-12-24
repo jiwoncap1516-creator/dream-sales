@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- 2026-12-24 · v44: 기본 입금 안내 문구(DEFAULT_NOTICE) 3번째 줄 교체 — 이체확인증(สลิป) + 입금자명(영문) + 주소·전화 또는 "ฝากไว้" 안내.
+     (기기에 예전 기본 문구가 그대로 저장된 경우에도 새 기본 문구로 보임 · 직접 수정한 문구는 그대로) UI·기능·데이터 변경 없음 -->
 <!-- 2026-12-23 · v43: CS/입금확인/AI 영역 싹 제거 — 카드 안 AI 배지 줄·헤더 알약·⚠️ 확인 필요 박스 없음 · 0원 상품만 노란 점선 + ⚠️ 가격 확인 ·
      버튼 ✅ 상품분류완료 → 📋 페북발송복사 / 🤖 AI 대행발송(금색 강조) / 📦 보류(슬림) · 상단 ☑ 모두선택 + 🤖 선택 N명 일괄 AI 대행발송(진한 초록) ·
      총액은 상단 1곳만 · 헤더와 같은 페이스북 배지 숨김 · 기존 데이터(sb_ai_tags · sb_need_check_by_fb)는 그대로 보존
@@ -49,7 +51,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v43" />
+  <meta name="app-version" content="v44" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -8353,13 +8355,21 @@
     const DEFAULT_NOTICE = [
       '🏦 KAKAOBANK 3333287949518',
       '예금주: 박지원(DREAM STUDIO VINTAGE)',
+      'โอนแล้วส่งสลิป + ชื่อผู้โอน(อังกฤษ) / ที่อยู่-เบอร์ หรือ "ฝากไว้"'
+    ].join('\n');
+    /* v44: 예전 기본 문구(수정하지 않은 기기 저장값)는 새 기본 문구로 보여 준다 */
+    const OLD_DEFAULT_NOTICE = [
+      '🏦 KAKAOBANK 3333287949518',
+      '예금주: 박지원(DREAM STUDIO VINTAGE)',
       'โอนแล้วแจ้งสลิปด้วยนะคะ / ชื่อ-ที่อยู่-เบอร์โทร'
     ].join('\n');
 
     function getNotice() {
       try {
         const v = localStorage.getItem(K.noticeTpl);
-        return v == null ? DEFAULT_NOTICE : v;
+        if (v == null) return DEFAULT_NOTICE;
+        if (String(v).replace(/\r\n/g, '\n').trim() === OLD_DEFAULT_NOTICE) return DEFAULT_NOTICE;
+        return v;
       } catch (e) {
         return DEFAULT_NOTICE;
       }
