@@ -77,7 +77,7 @@
       const rec = getDaylog(day);
       (rec && rec.sales || []).forEach(row => { if (row && row.id) result.set(row.id, Object.assign({}, row, { date: row.date || day })); });
     });
-    getSales(true).forEach(row => result.set(row.id, Object.assign({}, row, { date: row.date || todayStr() })));
+    getSales(true, true).forEach(row => result.set(row.id, Object.assign({}, row, { date: row.date || todayStr() })));   /* v48 — 매출 보드는 전체 날짜 */
     if (includeKeep) Object.values(getKeep()).forEach(group => (group.items || []).forEach(item => {
       if (item && item.saleId && !result.has(item.saleId)) result.set(item.saleId, Object.assign({}, item, { id: item.saleId }));
     }));

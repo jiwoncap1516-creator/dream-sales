@@ -467,7 +467,7 @@
     } catch (e) {}
     try {
       var td = todayStr();
-      getSales(true).forEach(function (x) { add(x, x.date || td); });
+      getSales(true, true).forEach(function (x) { add(x, x.date || td); });   /* v48 — 달력 날짜별 건수는 전체 날짜 필요 */
     } catch (e) {}
     var out = {};
     Object.keys(by).forEach(function (d) { out[d] = Object.keys(by[d]).length; });
@@ -2528,7 +2528,7 @@
     if (hits.length > 1) {
       var used = {};
       try {
-        getSales().forEach(function (x) {
+        getSales(false, true).forEach(function (x) {
           if (x.tt && x.fb && String(x.fb).trim().toLowerCase() === lv) used[x.tt] = (used[x.tt] || 0) + 1;
         });
       } catch (e) {}
