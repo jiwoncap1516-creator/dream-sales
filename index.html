@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- 2026-12-29 · v49: QA 1년 전수 테스트 치명 버그 4개 + 가격 입력 검증 수정.
+     · B1 수정 다이얼로그(.se-dialog-body 클래스 보존 · 손님 전환 시 상태 초기화) · B2 지난 날짜 보기 = daylog + 실시간 판매표 병합(부분 daylog 가 실판매를 가리지 않음) ·
+       B3 지난 날짜 1건 수정 시 1건짜리 daylog 생성 금지 · B4 자정 넘긴 판매가 오늘 날짜로 저장되도록 입력일 자동 롤오버 · 가격 음수 차단·쉼표(12,000→12000) 해석. -->
 <!-- 2026-12-29 · v48: 기본(오늘) 화면 날짜 필터 — 오늘(`date === todayStr()`) 건만 표시(이월 0).
      · getSales(includeCanceled, allDates) 기본값을 오늘 날짜로 거르고, 전체 데이터가 필요한 곳(달력 건수·지난 날짜 보기·
        마감·기간 합계·백업/삭제·고객 이력 등)만 allDates=true 로 부른다. 고객 분류표(buildGroups)의 지난 날 carry/킵 이월도
@@ -61,10 +64,10 @@
      ⑥ 고객 분류표에 ⚠️ 닉네임 확인 배지 — 같은 페북에 틱톡ID가 여러 개거나
         다른 고객과 틱톡닉이 비슷하면 표시만 해 주고, 사람이 한 번 더 눈으로 체크.
      기존 저장 데이터(sb_sale_*, sb_keep_by_fb, sb_daylog_*, sb_cls_day_*)는 읽거나 그대로 보존합니다. -->
-<html lang="ko" data-wide data-app-version="v48">
+<html lang="ko" data-wide data-app-version="v49">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="v48" />
+  <meta name="app-version" content="v49" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dream Sales · สรุปยอด (Thai)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -4964,6 +4967,7 @@
         msg_deleted: '삭제했어요 · 복구할 수 있어요',
         msg_need: '금액이나 틱톡ID를 넣어 주세요',
         msg_saved: '{amt}원 저장했어요',
+        msg_price_bad: '가격을 다시 확인해 주세요 · 0원 이상 숫자로 (예: 12,000 또는 12)',
         paid_done: '입금완료',
         paid_unpaid: '미입금',
         settle_copy: '복사',
@@ -5401,6 +5405,7 @@
         msg_deleted: 'ลบแล้ว · กู้คืนได้',
         msg_need: 'ใส่ราคาหรือไอดี TikTok ก่อน',
         msg_saved: 'บันทึกแล้ว {amt} วอน',
+        msg_price_bad: 'ตรวจราคาอีกครั้ง · ใส่จำนวนตั้งแต่ 0 วอนขึ้นไป (เช่น 12,000 หรือ 12)',
         paid_done: 'ชำระเงินแล้ว',
         paid_unpaid: 'ยังไม่ชำระ',
         settle_copy: 'คัดลอก',
@@ -5844,6 +5849,7 @@
         msg_deleted: "Deleted · you can restore it",
         msg_need: "Please enter an amount or a TikTok ID",
         msg_saved: "Saved {amt} KRW",
+        msg_price_bad: "Check the price · enter 0 or more (e.g. 12,000 or 12)",
         paid_done: "Paid",
         paid_unpaid: "Unpaid",
         settle_copy: "Copy",
@@ -6056,12 +6062,25 @@
     function saveArchive() {
       if (!archiveRec) return false;
       archiveRec.savedAt = new Date().toISOString();
-      /* v39 — 마감 기록이 없는 날을 실시간 판매표에서 보는 중이면 그 판매 줄에 그대로 저장 */
-      if (archiveRec.__live) {
-        try { (archiveRec.sales || []).forEach(x => { if (x && x.id) setJSON(K.salePrefix + x.id, x); }); } catch (e) {}
-        return true;
+      const d = archiveRec.date;
+      /* v49 — 합쳐서 보는 지난 날짜 기록을 원래 자리로 나눠 저장한다.
+         · 실시간 판매표(sb_sale_*)에 있는 줄 → 그 판매 레코드에 저장
+         · 마감기록에만 있는 줄(닫은 날) → sb_daylog_YYYY-MM-DD 그 행을 패치
+         · 마감기록이 없던 날(__live)은 daylog 를 새로 만들지 않는다(1건짜리 부분 마감기록 방지) */
+      let prev = null; let prevIds = {};
+      try { prev = getDaylog(d); } catch (e) { prev = null; }
+      if (prev) (prev.sales || []).forEach(x => { if (x && x.id) prevIds[x.id] = 1; });
+      const dlRows = [];
+      (archiveRec.sales || []).forEach(x => {
+        if (!x || !x.id) return;
+        let isLive = false;
+        try { isLive = !!getJSON(K.salePrefix + x.id, null); } catch (e2) { isLive = false; }
+        if (isLive) { try { setJSON(K.salePrefix + x.id, x); } catch (e3) {} }
+        if (prevIds[x.id] || !isLive) dlRows.push(x);
+      });
+      if (prev) {
+        setJSON(K.daylogPrefix + d, { date: d, savedAt: archiveRec.savedAt, sales: dlRows, memos: archiveRec.memos || {} });
       }
-      setJSON(K.daylogPrefix + archiveRec.date, archiveRec);
       return true;
     }
 
@@ -6076,6 +6095,42 @@
     function getDaylog(d) {
       const r = getJSON(K.daylogPrefix + d, null);
       return (r && r.date && Array.isArray(r.sales)) ? r : null;
+    }
+    /* v49 — 지난 날짜 보기 기록: 마감기록(daylog)과 실시간 판매표(sb_sale_*)를 id 기준으로 합친다.
+       · 같은 id는 지금 판매표(실시간) 값이 우선 (마감기록은 그때 스냅샷)
+       · 부분 daylog(1건 등)가 있어도 실제 판매 줄이 가려지지 않는다
+       · 실시간 판매가 없는 순수 과거 백업 날짜만 daylog 단독 사용 */
+    function liveSalesOfDate(d) {
+      const today = todayStr();
+      return getSales(true, true).filter(x => (x.date || today) === d);
+    }
+    function buildArchiveRec(d) {
+      const dl = getDaylog(d);
+      const liveRows = liveSalesOfDate(d);
+      if (!dl && !liveRows.length) return null;
+      const byId = {}; const order = [];
+      const put = (x, live) => {
+        if (!x || !x.id) return;
+        if (!(x.id in byId)) order.push(x.id);
+        else if (!live) return;
+        byId[x.id] = Object.assign({}, x, { date: x.date || d });
+      };
+      if (dl) (dl.sales || []).forEach(x => put(x, false));
+      liveRows.forEach(x => put(x, true));
+      return {
+        date: d, savedAt: dl ? dl.savedAt : '', sales: order.map(id => byId[id]),
+        memos: dl ? Object.assign({}, dl.memos || {}) : {}, __live: !dl, __merged: !!(dl && liveRows.length)
+      };
+    }
+    /* 수정·환불·셀러 변경 뒤 보던 지난 날짜 기록을 지금 값으로 다시 만든다 */
+    function refreshArchiveView() {
+      if (!archiveRec || !archiveRec.date) return;
+      const d = archiveRec.date;
+      const memos = Object.assign({}, archiveRec.memos || {});
+      const rec = buildArchiveRec(d);
+      if (!rec) { archiveRec = { date: d, savedAt: '', sales: [], memos: memos, __live: true }; return; }
+      rec.memos = Object.assign(memos, rec.memos);
+      archiveRec = rec;
     }
     /* v48 — 오늘(기간 'day') 화면은 오늘 건만. 사장님이 기간(이번 주·이번 달·전체)을 고른 때만 전체 날짜를 본다 */
     function activeSales() { return archiveRec ? (archiveRec.sales || []).filter(saleIsActive) : getSales(false, period !== 'day'); }
@@ -6483,6 +6538,8 @@
         if (id === 'saleDate' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
         el.value = v;
       });
+      /* v49 — 자동 저장됐던 입력일(어제 날짜)은 되살리지 않고 오늘로 — 자정 넘긴 판매가 어제로 저장되지 않게 */
+      try { if (typeof syncSaleDate === 'function') syncSaleDate(); } catch (e) {}
     }
     function dsUiCancelRestore() {
       if (!dsUiRestoring) return;
@@ -7309,9 +7366,17 @@
     }
 
     function normalizePrice(v) {
-      const n = Number(v || 0);
-      if (n > 0 && n < 1000) return n * 1000;
-      return n;
+      /* v49 — 가격 입력 검증: 쉼표·공백·'원'은 숫자만 남겨 읽는다(12,000 → 12000).
+         음수(-5)·글자·범위 밖은 NaN → 저장을 막고 안내한다. 축약(8=8,000 · 13.9=13,900 · 0=0) 은 그대로 */
+      const text = String(v == null ? '' : v).trim();
+      if (!text) return 0;
+      const cleaned = text.replace(/[\s,]/g, '').replace(/원$/, '');
+      if (!/^\d+(\.\d+)?$/.test(cleaned)) return NaN;
+      const n = Number(cleaned);
+      if (!isFinite(n)) return NaN;
+      if (n > 0 && n < 1000) return Math.round(n * 1000);
+      if (!Number.isSafeInteger(Math.round(n)) || n > 999999999) return NaN;
+      return Math.round(n);
     }
 
     function inPeriodKey(x, pk, refArg) {
@@ -8223,8 +8288,15 @@
       const tt = ttInput.value.trim();
       const fb = fbInput.value.trim();
       const amount = normalizePrice(amountInput.value);
+      /* v49 — 음수·잘못된 가격은 저장하지 않고 명확히 안내 (쉼표 가격은 normalizePrice 가 숫자로 읽는다) */
+      if (Number.isNaN(amount)) {
+        flashMsg(t('msg_price_bad'));
+        try { amountInput.focus(); } catch (e) {}
+        return;
+      }
+      try { if (typeof syncSaleDate === 'function') syncSaleDate(); } catch (e) {}
       const dateEl = document.getElementById('saleDate');
-      const date = dateEl.value || todayStr();
+      const date = (dateEl && dateEl.value) || todayStr();
       /* 번호만 남은 빈 Enter로 0원 줄이 쌓이지 않게: 금액이나 틱톡ID가 있어야 저장 */
       if (!amount && !tt) { flashMsg(t('msg_need')); return; }
       dsCommitSale({ no, tt, fb, amount, date });
@@ -9863,7 +9935,8 @@
     }
 
     function enterArchive(d) {
-      const rec = getDaylog(d);
+      /* v49 — 마감기록 칩으로 열 때도 daylog + 실시간 판매표를 합쳐서 본다 */
+      const rec = buildArchiveRec(d);
       if (!rec) { flashMsg(t('dl_none')); return; }
       if (!archiveRec) savedPeriod = period;
       archiveRec = rec;
@@ -9906,13 +9979,10 @@
         renderAll();
         return true;
       }
-      const rec = getDaylog(d);
+      /* v49 — 부분 마감기록이 실판매를 가리지 않도록 항상 daylog + 실시간 판매표를 합쳐서 본다 */
+      const rec = buildArchiveRec(d);
       if (!archiveRec) savedPeriod = period;
-      if (rec) {
-        archiveRec = rec;
-      } else {
-        archiveRec = { date: d, savedAt: '', sales: getSales(true, true).filter(x => (x.date || today) === d), memos: {}, __live: true };
-      }
+      archiveRec = rec || { date: d, savedAt: '', sales: [], memos: {}, __live: true };
       viewDate = d;
       period = 'day';
       document.getElementById('periodSel').value = 'day';
@@ -16314,6 +16384,45 @@
     });
 
     document.getElementById('saleDate').value = todayStr();
+
+    /* v49 — 입력일 #saleDate 자동 롤오버 (B4)
+       · 기본은 오늘(KST) — 판매 저장 시점·자정이 지나면 오늘 날짜로 자동 갱신
+       · 사용자가 달력에서 오늘이 아닌 날짜를 직접 고른 경우에만 그 날짜를 유지한다 */
+    const SALE_DATE_MANUAL_KEY = (TEST ? 'ds_test_' : 'ds_') + 'sale_date_manual';
+    let saleDateManual = '';
+    try { saleDateManual = localStorage.getItem(SALE_DATE_MANUAL_KEY) || ''; } catch (e) {}
+    function setSaleDateManual(v) {
+      const s = String(v || '');
+      const today = todayStr();
+      saleDateManual = (/^\d{4}-\d{2}-\d{2}$/.test(s) && s !== today) ? s : '';
+      try { if (saleDateManual) localStorage.setItem(SALE_DATE_MANUAL_KEY, saleDateManual); else localStorage.removeItem(SALE_DATE_MANUAL_KEY); } catch (e) {}
+      return saleDateManual;
+    }
+    function syncSaleDate(nowDate) {
+      const el = document.getElementById('saleDate');
+      const today = nowDate || todayStr();
+      if (!el) return today;
+      if (saleDateManual && /^\d{4}-\d{2}-\d{2}$/.test(saleDateManual)) {
+        if (el.value !== saleDateManual) el.value = saleDateManual;
+        return saleDateManual;
+      }
+      if (el.value !== today) el.value = today;
+      return el.value || today;
+    }
+    try { syncSaleDate(); } catch (e) {}
+    (function () {
+      let seenDay = todayStr();
+      setInterval(function () {
+        try {
+          const now = todayStr();
+          if (now === seenDay) return;
+          seenDay = now;
+          syncSaleDate(now);
+          if (!archiveRec) renderAll();   /* 오늘 화면이면 새 날짜 화면으로 자동 전환 */
+          try { if (typeof dsUiSaveNow === 'function') dsUiSaveNow(true); } catch (e2) {}
+        } catch (e) {}
+      }, 15000);
+    })();
     fillNotice();
 
     /* ── 🔀 큰 모드 탭 2개 (화면 맨 위 · Dream Delivery 와 통일 · #14011) ── */

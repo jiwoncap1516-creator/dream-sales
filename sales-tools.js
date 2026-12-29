@@ -135,13 +135,9 @@
       rec.savedAt = next.editedAt;
       writes.set(K.daylogPrefix + day, JSON.stringify(rec));
     });
-    if (live && !archived && next.date !== todayStr()) {
-      const rec = getDaylog(next.date) || { date: next.date, sales: [], memos: {} };
-      rec.sales = rec.sales.filter(row => row.id !== next.id).concat(clone(next));
-      rec.savedAt = next.editedAt;
-      writes.set(K.daylogPrefix + next.date, JSON.stringify(rec));
-      if (!days.includes(next.date)) writes.set(K.daylogIdx, JSON.stringify(days.concat(next.date).sort().reverse()));
-    }
+    /* v49 — 지난 날짜의 실시간 판매(sb_sale_*) 1건을 고칠 때는 그 판매 레코드만 갱신한다.
+     * 예전에는 이 줄 하나만 담은 1건짜리 마감기록(sb_daylog_*)을 새로 만들어서, 그날 화면이
+     * 1건으로 붕괴(B2·B3)했다. 마감기록에 이미 들어 있는 줄(archived)만 위에서 그 행을 패치한다. */
     if (archived && next.date !== previous.date) {
       const key = K.daylogPrefix + next.date;
       const rec = writes.has(key) ? JSON.parse(writes.get(key)) : (getDaylog(next.date) || { date: next.date, sales: [], memos: {} });
@@ -186,7 +182,7 @@
     });
     writeBatch(writes);
     revCache = null;
-    if (archiveRec) archiveRec = getDaylog(archiveRec.date) || archiveRec;
+    if (archiveRec) { if (typeof refreshArchiveView === 'function') refreshArchiveView(); else archiveRec = getDaylog(archiveRec.date) || archiveRec; }
   }
 
   /* v41 — 여러 판매 줄의 셀러를 한 번에 바꾼다 (행 시트의 #N번부터 끝까지 · 이 1줄만 · 시트의 이 날짜 전체 · ↩️ 복구).
@@ -237,19 +233,7 @@
         rec.savedAt = next.editedAt;
         writes.set(K.daylogPrefix + day, JSON.stringify(rec));
       }
-      /* 지난 날짜의 진행 중 판매 줄(live, 마감기록 없음)은 마감기록에도 반영 (writeRecord 와 같은 규칙) */
-      if (live && !archived && next.date !== todayStr()) {
-        const key = K.daylogPrefix + next.date;
-        const rec = dayRecs[next.date] || getDaylog(next.date) || { date: next.date, sales: [], memos: {} };
-        dayRecs[next.date] = rec; idDay[next.id] = next.date;
-        rec.sales = (rec.sales || []).filter(row => row.id !== next.id).concat(clone(next));
-        rec.savedAt = next.editedAt;
-        writes.set(key, JSON.stringify(rec));
-        if (!dayIdx.includes(next.date)) {
-          dayIdx.push(next.date); dayIdx.sort().reverse();
-          writes.set(K.daylogIdx, JSON.stringify(dayIdx));
-        }
-      }
+      /* v49 — 지난 날짜의 실시간 판매 줄은 그 판매 레코드(sb_sale_*)만 갱신한다(1건짜리 마감기록 생성 금지, writeRecord 와 같은 규칙) */
       /* 📦 keep 장부 — writeRecord 와 같은 규칙: 옛 줄을 빼고 새 셀러로 다시 넣는다 */
       let hadKeep = false;
       Object.keys(keep).forEach(key => {
@@ -286,7 +270,7 @@
 
     writeBatch(writes);
     revCache = null;
-    if (archiveRec) archiveRec = getDaylog(archiveRec.date) || archiveRec;
+    if (archiveRec) { if (typeof refreshArchiveView === 'function') refreshArchiveView(); else archiveRec = getDaylog(archiveRec.date) || archiveRec; }
     return plans.filter(p => (p.prev.seller || 's1') !== (p.next.seller || 's1')).length;
   }
 
@@ -394,7 +378,8 @@
     const signature = JSON.stringify([context.from, context.to, context.seller, context.ids]);
     if (editor.context !== signature) { editor.context = signature; editor.query = ''; editor.selected = ''; editor.refund = false; editor.limit = 60; }
     const rows = editorRows(context);
-    host.className = 'se-editor';
+    if (editor.selected && !rows.some(row => row.id === editor.selected)) { editor.selected = ''; editor.refund = false; }
+    host.classList.add('se-editor');   /* v49 — 다이얼로그 본체(.se-dialog-body) 클래스 보존 */
     host.innerHTML = '<div class="se-search"><span aria-hidden="true">⌕</span><input type="search" data-se-search placeholder="' + tx('search') + '" aria-label="' + tx('search') + '" value="' + html(editor.query) + '" autocomplete="off"><button type="button" data-se-clear aria-label="' + tx('close') + '"' + (editor.query ? '' : ' hidden') + '>×</button></div>' +
       '<div class="se-caption"><span>' + rows.length + ' ' + html(t('unit_row')) + '</span><span>' + tx('editHint') + '</span></div>' +
       '<table class="se-table"><colgroup><col class="se-col-no"><col><col class="se-col-money"></colgroup><thead><tr><th>' + tx('no') + '</th><th>' + tx('customer') + '</th><th>' + tx('amount') + '</th></tr></thead><tbody>' + rows.slice(0, editor.limit).map(rowMarkup).join('') + (rows.length ? '' : '<tr><td colspan="3" class="se-empty">' + tx('empty') + '</td></tr>') + '</tbody></table>' +
@@ -488,7 +473,12 @@
   function makeDialog(id, title) {
     const overlay = document.createElement('div'); overlay.id = id; overlay.className = 'se-overlay'; overlay.hidden = true;
     overlay.innerHTML = '<section class="se-dialog" role="dialog" aria-modal="true" aria-label="' + html(title) + '"><header><strong>' + html(title) + '</strong><button type="button" data-se-dialog-close>' + tx('close') + '</button></header><div class="se-dialog-body"></div></section>';
-    const close = () => { overlay.hidden = true; if (id === 'seBoardDialog') boardState = null; };
+    const close = () => {
+      overlay.hidden = true;
+      if (id === 'seBoardDialog') boardState = null;
+      /* v49 — 수정 다이얼로그를 닫으면 선택 줄·검색어를 비워 다음 손님에 남지 않게 */
+      if (id === 'seCustomerDialog') { editor.fixedIds = null; editor.context = ''; editor.query = ''; editor.selected = ''; editor.refund = false; editor.limit = 60; }
+    };
     overlay.querySelector('[data-se-dialog-close]').addEventListener('click', close);
     overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
     overlay.addEventListener('keydown', event => {
@@ -504,7 +494,9 @@
   }
   function openCustomer(ids) {
     if (!customerDialog) customerDialog = makeDialog('seCustomerDialog', tx('edit'));
-    editor.fixedIds = ids.slice(); editor.context = ''; customerDialog.hidden = false; renderCustomer();
+    /* v49 — 다른 손님으로 열 때 이전 손님의 검색어·선택 줄·환불 입력 상태를 깨끗이 초기화 */
+    editor.fixedIds = ids.slice(); editor.context = ''; editor.query = ''; editor.selected = ''; editor.refund = false; editor.limit = 60;
+    customerDialog.hidden = false; renderCustomer();
     customerDialog.querySelector('[data-se-dialog-close]').focus();
   }
   function renderCustomer() { renderEditor(customerDialog.querySelector('.se-dialog-body'), { ids: editor.fixedIds }); }

@@ -406,6 +406,8 @@
     var sd = byId('saleDate'); if (sd && /^\d{4}-\d{2}-\d{2}$/.test(String(d.saleDate || ''))) sd.value = String(d.saleDate);
     var sv = d.saleSeller || d.v2Seller || '';
     if (sv) { var ss = byId('saleSeller'); if (ss) ss.value = sv; SEL_SELLER = sv; }
+    /* v49 — 자동 저장됐던 입력일(어제 날짜)은 오늘로 되돌린다 (사용자가 직접 고른 날짜만 유지) */
+    try { if (typeof window.syncSaleDate === 'function') window.syncSaleDate(); } catch (e) {}
   }
 
   function el(tag, cls, txt) {    var e = document.createElement(tag);
@@ -2494,7 +2496,11 @@
         try { d.showPicker ? d.showPicker() : d.focus(); } catch (e) { try { d.focus(); } catch (e2) {} }
       });
       w.appendChild(btn);
-      d.addEventListener('change', function () { try { renderAll(); } catch (e) {} qdSave(); });
+      d.addEventListener('change', function () {
+        /* v49 — 달력에서 오늘이 아닌 날짜를 직접 고른 경우만 수동 날짜로 기억, 오늘을 고르면 자동으로 되돌림 */
+        try { if (typeof window.setSaleDateManual === 'function') window.setSaleDateManual(d.value); } catch (e) {}
+        try { renderAll(); } catch (e) {} qdSave();
+      });
     }
     var b = w.firstChild;
     b.textContent = '📅 ' + (d.value || todayStr()).slice(5).replace('-', '/');
@@ -2576,6 +2582,8 @@
     if (archiveRec) { flashMsg(t('dl_arch_note') || ''); return; }
     var no = (byId('v2No').value || '').trim();
     var amt = normalizePrice(byId('v2Amt').value || '');
+    /* v49 — 음수·잘못된 가격은 저장 차단 + 안내 (쉼표 '12,000' 은 12000 으로 읽힌다) */
+    if (Number.isNaN(amt)) { flashMsg(t('msg_price_bad')); try { byId('v2Amt').focus(); } catch (e) {} return; }
     var tt = (byId('v2Tt').value || '').trim();
     var fb = (byId('v2Fb').value || '').trim();
     if (!amt && !tt && !fb) { flashMsg(t('msg_need')); return; }
@@ -2594,6 +2602,7 @@
       }
     } catch (e) {}
     if (!amt && !tt) { flashMsg(t('msg_need')); return; }
+    try { if (typeof window.syncSaleDate === 'function') window.syncSaleDate(); } catch (e) {}
     var date = (byId('saleDate') && byId('saleDate').value) || todayStr();
     dsCommitSale({ no: no, tt: tt, fb: fb, amount: amt, date: date, seller: SEL_SELLER || null });
     byId('v2Amt').value = '';
