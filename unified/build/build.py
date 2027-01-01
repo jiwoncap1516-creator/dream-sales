@@ -4,7 +4,7 @@
 import re,sys,os
 H=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(H+'/../..')
 _a=[x for x in sys.argv[1:] if x[:2]!='--']; DEL=_a[0] if _a else '/home/claude/jiwoncap1516-creator/dream-delivery'
-import hashlib; VER=hashlib.md5(open(H+'/../engine.js','rb').read()).hexdigest()[:8]
+import hashlib; VER=hashlib.md5(open(H+'/../engine-next.js','rb').read()).hexdigest()[:8]
 S=open(R+'/claude-test/index.html',encoding='utf-8').read(); DS=open(R+'/ds2.js',encoding='utf-8').read(); DD=open(DEL+'/index.html',encoding='utf-8').read()
 def rep(a,b,n=1,mn=1):
     global S
@@ -18,7 +18,10 @@ def cut(src,a,b):
 i=DS.index('function krDraft'); k0=max(DS.rfind('/* ──',0,DS.index('function thaiRoman')),0)
 KR=DS[k0:DS.index('/* ── 3. 한국어 발음 사전',i)]
 PA=cut(DD,'function ddPhoneOf','/* 올린 글에서 주소가 시작하는 자리'); PH=re.search(r'DEF_PHONE = "([^"]+)"',DD).group(1)
-HELP='<script>\n(function(){\n'+KR+'\n'+PA+'\nwindow.UNI_HELP={kr:krDraft,parse:parseRawAddress,phone:"'+PH+'"};\n})();\n</script>'
+SYS=re.search(r"var OA_SYS = (.*?);\n",DD,re.S).group(1)   # 주소 읽는 물음은 드림 택배 것을 그대로
+CJ=cut(DD,'  var CRC_T = null;','  function saveXlsx(')+cut(DD,'  function stampYmd() {','  /* 송장 출력 = 그 송장은 나간 것.')+cut(DD,'  var XLSX_MIME =','  function exportCj(')
+CJ='(function(){\nfunction pad2(n){return (n<10?"0":"")+n;}\n'+CJ+'\nwindow.UNI_HELP.cj={build:cjBuildFiles,share:cjShareFiles,down:cjDownloadAll,rows:cjRowsFrom};\n})();\n'
+HELP='<script>\n(function(){\n'+KR+'\n'+PA+'\nwindow.UNI_HELP={kr:krDraft,parse:parseRawAddress,phone:"'+PH+'",sys:'+SYS+'};\n})();\n'+CJ+'</script>'
 # ── 머리 ──
 rx(r'<script src="\./core/shim\.js[^>]*></script>',HELP+'\n<script src="./engine.js?v='+VER+'"></script>\n<script>UNI.krDraft=UNI_HELP.kr;UNI.PHONE=UNI_HELP.phone;</script>')
 rx(r'<script>window\.TMIGRATE=.*?</script>\n?','')
@@ -62,7 +65,7 @@ a=S.index('  function resetSeed()'); b=S.index('  function openInfoSheet('); S=S
 rx(r"      case 'resetseed':.*?break;\n",'')
 rx(r"  function seedAiq\(\) \{.*?\n  \}\n",'')
 rep("(REAL ? '' : '<button class=\"obtn\" data-act=\"cxreal\">📥 실제 장부</button><button","('<button")
-rep("REAL ? '' : cx('left')","cx('left')"); rep("REAL ? '' : csN + t('itemsN')","csN + t('itemsN')")
+rep("REAL ? '' : csN + t('itemsN')","csN + t('itemsN')")
 # ── 금액 : 환불이 있는 줄은 환불액을 더해 원래 금액으로 저장 (그냥 눌렀다 나와도 금액이 안 바뀐다) ──
 rep("var a = (String(v).trim() === String(amtOf(s))) ? amtOf(s) : parsePrice(v); if (a === null) { toast('가격을 숫자로 입력해 주세요'); render(); return; } s.amount = a; }",
     "if (String(v).trim() === String(amtOf(s))) { state.edit = null; render(); return; } var a = parsePrice(v); if (a === null) { toast('가격을 숫자로 입력해 주세요'); render(); return; } s.amount = a + (Number(s.refundAmount) || 0); }")
@@ -95,11 +98,14 @@ rep("case 'sndbulk': sndBulk(); break;","case 'sndbulk': sndBulk(); break;\n    
 rep("    sndQueue(g);\n    toast(t('snd_q_toast'));","    if (sndQueue(g) === 'new') toast(t('snd_q_toast'));")
 rep("    sndQueue(g, room);\n    toast(t('snd_q_toast'));","    if (sndQueue(g, room) === 'new') toast(t('snd_q_toast'));")
 # ── 택배 입력 · CS ──
-a=S.index("    var lines = txt.split(/\\n+/)"); b=S.index("    state.t3 = { fb: '', text: '', cap: false };\n    toast('보드에 추가됨"); S=S[:a]+"    var it = UNI.parcel(fb, txt, UNI_HELP.parse);\n"+S[b:]
+a=S.index("    var lines = txt.split(/\\n+/)"); b=S.index("    state.t3 = { fb: '', text: '', cap: false };\n    toast('보드에 추가됨"); S=S[:a]+"    var it = T3.add(fb, txt); if (!it) return;\n"+S[b:]
 rep("toast('보드에 추가됨 · ' + it.fb);","toast('보드에 추가됨 · ' + (it.fb || it.name || it.phone));")
-rx(r"    html \+= '<button class=\"capbtn'[^\n]*\n","")
-rep("📷</div><div class=\"pt1\">주소 사진 · 글 붙여넣기</div><div class=\"pt2\">눌러서 사진 고르기 · 길게 눌러 붙여넣기</div>","📋</div><div class=\"pt1\">주소 글 붙여넣기</div><div class=\"pt2\">사진 · CJ 송장 엑셀은 아래 드림 택배에서 해요</div>")
-rx(r"<button class=\"bb-ghost\" data-act=\"excel\">[^<]*</button>","<a class=\"bb-ghost\" style=\"flex:1;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#0B6B5E;border:1.5px solid #0F9D8A;border-radius:14px;background:#fff;font-weight:900;font-size:14px;min-height:46px\" href=\"/dream-delivery/\">📷 드림 택배 열기</a>")
+a=S.index("    html += '<div class=\"pastebox\">"); b=S.index("    html += '<button class=\"bigbtn\" data-act=\"addparcel\">",a); S=S[:a]+"    html += T3.html();\n"+S[b:]   # 모양은 원래 그대로, 사진·캡처가 진짜로 들어간다
+rep("    if (!fb && !txt) { toast('페이스북 아이디나 주소 글을 넣어 주세요'); return; }","    if (T3.busy()) { toast('사진을 준비하고 있어요. 잠깐만요 · รอสักครู่'); return; }\n    if (!fb && !txt && !T3.count()) { toast('페이스북 아이디나 주소 글·사진을 넣어 주세요 · ใส่ชื่อหรือรูปก่อน'); return; }")
+rep("+ (it.zip ? ' (' + esc(it.zip) + ')' : '') + '</div></div>';","+ (it.zip ? ' (' + esc(it.zip) + ')' : '') + '</div>' + T3.pics(it) + '</div>';")
+rep("  function addParcel() {",open(H+'/t3photo.js',encoding='utf-8').read()+"\n  function addParcel() {")
+rep('</head>','<style>.t3pk{display:flex;flex-direction:column;gap:6px;align-items:center;position:relative;width:100%;cursor:pointer}.t3pk input,.capbtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}label.capbtn{display:inline-flex;align-items:center;position:relative;cursor:pointer}#t3Ph:empty{display:none}#t3Ph{width:100%;padding-top:6px}.t3zx{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;overflow:auto}.t3zx img{max-width:100%;max-height:100%}.t3zx b{position:fixed;right:14px;top:14px;background:#fff;color:#111;border-radius:12px;padding:12px 16px;font-size:15px}.t3pb{display:flex;gap:8px}.t3pb label{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:2px solid #0F9D8A;color:#0B6B5E;background:#fff;font-weight:900;font-size:15px;text-align:center;line-height:1.25;cursor:pointer;position:relative}.t3pb label.sl{border-style:dashed;border-width:1.5px;font-size:13.5px}.t3pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0}.t3ph{display:flex;flex-wrap:wrap;gap:8px}.t3ph span{position:relative;display:block}.t3ph img{width:74px;height:74px;object-fit:cover;border-radius:11px;border:1px solid #cfe6e1;display:block}.t3ph i{position:absolute;left:4px;bottom:4px;font:800 10.5px/1 system-ui,sans-serif;background:rgba(11,60,52,.85);color:#fff;border-radius:6px;padding:3px 5px}.t3ph button{position:absolute;right:-7px;top:-7px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#B42318;color:#fff;font-weight:900;font-size:13px}.t3tx{width:100%;min-height:96px;border:1.5px solid #cfe6e1;border-radius:13px;padding:11px 12px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff}.t3j{margin-top:12px}.t3j label{display:block;font-size:13px;font-weight:800;color:#3a5b55;margin-top:9px}.t3j input,.t3j textarea{width:100%;box-sizing:border-box;min-height:46px;margin-top:4px;border:1.5px solid #cfe6e1;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;font-family:inherit;background:#fff}.t3j input.no,.t3j textarea.no{border-color:#F04438;background:#FFF5F4}.t3st{padding:10px 12px;border-radius:12px;font-size:14px;font-weight:800;background:#E7F6F2;color:#0B5A4E}.t3st.w{background:#FFF4D6;color:#7A4B00}.t3big{display:block;width:100%;max-height:420px;object-fit:contain;background:#eef5f3;border-radius:13px;margin:10px 0}.t3raw{white-space:pre-wrap;font-size:15px;font-weight:700;background:#F2F7F6;border-radius:12px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}.t3lab{border:2.5px solid #0B3C34;border-radius:12px;padding:4px 12px;margin:10px 0}.t3lab div{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #dfeae7}.t3lab div:last-child{border:0}.t3lab small{flex:0 0 58px;font-size:12.5px;font-weight:800;color:#51706a;padding-top:3px}.t3lab b{flex:1;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.t3lab .no b{color:#B42318}.t3q{text-align:center;font-weight:900;font-size:16px;margin:12px 0 8px}.t3pb button{flex:1;min-height:62px;border-radius:14px;font-weight:900;font-size:16px;line-height:1.3}.t3ok{background:#0F8A5F;color:#fff;border:0}.t3no{background:#fff;color:#B42318;border:2.5px solid #F04438}.t3gr{background:#fff;color:#0B5A4E;border:1.5px solid #9CC9BF}.t3o .t3pb .t3ok{flex:2}.t3ln{display:block;width:100%;min-height:46px;margin-top:10px;border:0;background:none;color:#0B6B5E;font-weight:800;font-size:14px;text-decoration:underline}.t3bl{font-size:13px;font-weight:800;color:#3a5b55;margin:2px 0 -2px}.t3by{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.t3by button{flex:0 0 auto;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #9CC9BF;background:#fff;color:#0B3C34;font-weight:800;font-size:14.5px}.t3by button.on{background:#0B6B5E;color:#fff;border-color:#0B6B5E}.t3oh{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 10px;font-size:20px;font-weight:900}.t3oh span{font-size:14px;background:#FFE9B3;color:#6B4300;padding:6px 12px;border-radius:20px}.t3o{margin-bottom:14px}#t3Own details{margin-bottom:12px}#t3Own summary{font-weight:900;font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer}.t3sm{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #dfeae7;font-size:14px}.t3sm span{flex:1;min-width:0;overflow-wrap:anywhere}.t3sm button{min-height:44px;padding:0 13px;border-radius:12px;border:1.5px solid #9CC9BF;background:#fff;color:#0B5A4E;font-weight:800}.t3st.e{background:#FEECEA;color:#9B1C12}.bitem .t3ph{margin-top:8px}</style>\n</head>')
+rep("case 'excel': openExcelT3(); break;","case 'excel': T3.sheet(); break;")
 rep('<h1 class="brand">드림택배</h1>','<h1 class="brand">드림통합</h1>')
 rep("D.dkv.csdone[cid] = cur ? 0 : Date.now(); save('dkv');","UNI.csDone(cid, !cur);")
 # ── 사장님 비밀번호 ──
@@ -129,15 +135,16 @@ rep("  window.__DUT_READY__ = true;",'''  var lateT = 0, lastKey = 0, comp = fal
     if (comp || $('#modalRoot').innerHTML || state.edit || RV.editDay || (typing && (Date.now() - lastKey < 1500 || !/^(v2No|v2Tt|v2Fb|v2Amt|sndQ|csQ|t3Q|pkQ|t3fb|t3text)$/.test(a.id)))) { lateT = setTimeout(late, 700); return; }
     var p = typing && a.selectionStart; render(); var n = typing && document.getElementById(a.id); if (n && p != null) { try { n.setSelectionRange(p, p); } catch (e) {} }
   }
-  UNI.onChange(function () { PKC = null; RV.manual = D.manual; late(); });
+  UNI.onChange(function () { PKC = null; RV.manual = D.manual; T3.sync(); late(); });
   setInterval(function () { var n = seoulToday(); if (n !== TODAY && !UNI.waiting() && !state.form.tt && !state.form.fb) { if (state.date === TODAY) { try { sessionStorage.removeItem('dut_fake_d'); } catch (e) {} } location.reload(); } }, 30000);
   window.__DUT_READY__ = true;''')
 rep("'dut_fake_d'","UNI.zone + 'uni_d'",0)
 # next.html = 테스트판 (같은 실제 장부). 고칠 때는 next 만 만들고(기본), 확인받은 뒤 `--live` 로 정식까지 만든다
 T=S.replace('<title>드림통합</title>','<title>드림통합 · 테스트</title>',1).replace('<h1 class="brand">드림통합</h1>','<h1 class="brand">드림통합 <span style="font-size:12px;font-weight:800;background:#FFB400;color:#3A2600;border-radius:7px;padding:2px 7px;vertical-align:middle">🧪 테스트</span></h1>')
 T=re.sub(r'<link rel="manifest"[^>]*>','<meta name="robots" content="noindex">',T,count=1)
+T=T.replace('./engine.js?v=','./engine-next.js?v=',1)   # 테스트판은 자기 엔진 파일을 쓴다 → 정식판은 --live 전까지 안 바뀐다
 assert T.count('🧪 테스트</span>')>=1 and 'rel="manifest"' not in T
 open(R+'/unified/next.html','w',encoding='utf-8').write(T)
-if '--live' in sys.argv: open(R+'/unified/index.html','w',encoding='utf-8').write(S)
+if '--live' in sys.argv: import shutil; shutil.copy(H+'/../engine-next.js',H+'/../engine.js'); open(R+'/unified/index.html','w',encoding='utf-8').write(S)
 open(R+'/unified/manifest.webmanifest','w',encoding='utf-8').write('{"name":"드림통합","short_name":"드림통합","start_url":"./","scope":"./","display":"standalone","background_color":"#F3FBF9","theme_color":"#0F9D8A","icons":[{"src":"../live-icon-192.png","sizes":"192x192","type":"image/png"},{"src":"../live-icon-512.png","sizes":"512x512","type":"image/png"}]}')
 print(len(S))

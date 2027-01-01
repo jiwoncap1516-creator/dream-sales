@@ -1292,7 +1292,8 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
     catch (e) { var n = new Date(); return iso(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
   }
-  function isoDateOf(v) { return String(v || '').slice(0, 10); }
+  /* 저장된 시각(…Z)은 세계 표준시라 한국 날짜로 바꿔서 센다 (안 그러면 아침 9시 전 것이 어제로 들어간다) */
+  function isoDateOf(v) { v = String(v || ''); var n = /T\d\d:.*Z$/.test(v) ? Date.parse(v) : 0; return n ? new Date(n + 32400000).toISOString().slice(0, 10) : v.slice(0, 10); }
   function nowIso() { return new Date().toISOString(); }
 
   /* ── 1. 저장소 ────────────────────────────────────────────── */
@@ -1833,7 +1834,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var html = headerHTML() + calbarHTML();
     html += '<nav class="menu" aria-label="1~5 메뉴">';
     html += hubCard(1, ICONS[1], t('hub1'), tf('hub1s', st.n), st.n + t('itemsN'));
-    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', pkBoardRows(d).length), REAL ? '' : cx('left') + ' ' + cxPackLeft() + cx('ppl'));
+    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', pkBoardRows(d).length), pkBoardRows(d).length + t('pplN'));
     html += hubCard(3, ICONS[3], t('hub3'), t('hub3s'), '');
     html += hubCard(4, ICONS[4], t('hub4'), tf('hub4s', csN), REAL ? '' : csN + t('itemsN'));
     html += '<button class="mcard" data-act="go" data-v="tab5"><span class="mnum">5</span><span class="mtx"><span class="mt1"><span class="em">' + ICONS[5] + '</span><b>' + t('hub5') + '</b></span><span class="mt2">' + t('hub5s') + '</span></span>' + (SET.owner ? '<span class="mlock open">🔓 ' + t('owner') + '</span>' : '<span class="mlock">🔒 ' + t('owner') + '</span>') + '<span class="mgo">›</span></button>';
@@ -1855,7 +1856,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     if (SET.owner) {
       html += '<div class="modebar"><div class="mtxt">🔓 <b>사장님 모드</b> — 매출 · 셀러 실적까지 보여요</div><button class="obtn" data-act="lockbtn">🔒 잠금</button></div>';
     } else {
-      html += '<div class="modebar"><div class="mtxt">🔒 <b>' + cx('slim') + '</b></div>' + (REAL ? '' : '<button class="obtn" data-act="cxreal">📥 실제 장부</button><button class="obtn" data-act="pin" data-for="owner">🔑 사장님</button>') + '</div>';
+      html += '<div class="modebar"><div class="mtxt">🔒 <b>직원 모드</b> — 정산서 · 최근 내역 · 실시간 매출을 볼 수 있어요<small>셀러 정산 · 매출 탭은 사장님만</small></div>' + (REAL ? '' : '<button class="obtn" data-act="cxreal">📥 실제 장부</button><button class="obtn" data-act="pin" data-for="owner">🔑 사장님</button>') + '</div>';
     }
     html += '<div class="seg"><button class="segb' + (state.sub1 === 'summary' ? ' on' : '') + '" data-act="sub1" data-s="summary">📊 ' + esc(t('sum')) + '</button><button class="segb' + (state.sub1 === 'cust' ? ' on' : '') + '" data-act="sub1" data-s="cust">📋 ' + esc(t('cust')) + '</button></div>';
     html += calbarHTML();
@@ -1869,7 +1870,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var html = '<section class="v2card"><div class="kpi"><div class="kpi-l">' + t('kpiToday') + ' ' + mdLabel(st.d) + '</div><div class="kpi-v">' + money(st.total) + '<small>원</small></div><div class="kpi-s"><b>' + st.n + '건</b> · 손님 <b>' + st.cust + '명</b> · 평균 <b>' + money(avg) + '원</b></div></div>';
     html += '<div class="split"><div class="sp"><i>✔ ' + t('paidOk') + '</i><b class="g">' + st.paidN + '</b></div><div class="sp"><i>⏳ ' + t('unpaid') + '</i><b class="r">' + money(st.unpaidSum) + '</b></div><div class="sp"><i>📦 ' + t('packed') + '</i><b>' + st.packedN + ' / ' + st.n + '</b></div></div>';
     html += '<div class="pbar"><i style="width:' + pct + '%"></i></div><div class="pbar-l"><span>포장 ' + pct + '%</span><span>남은 ' + left + '건</span></div></section>';
-    html = quickCard() + html;
+    html += quickCard();
     html += recentCard(st);
     return html;
   }
@@ -1888,7 +1889,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       + '<div class="qf-f"><label>페북</label><input id="v2Fb" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(f.fb) + '" placeholder="페북ID"></div>'
       + '<div class="qf-f f-am"><label>가격</label><input id="v2Amt" inputmode="decimal" autocomplete="off" value="' + esc(f.amt) + '" placeholder="8=8,000"></div>'
       + '</div>';
-    html += '<div id="cxWarnBox">' + cxWarnHTML() + '</div>' + cxRecent();
+    html += '<div id="cxWarnBox">' + cxWarnHTML() + '</div>';
     html += '<button class="addbtn" data-act="addsale">' + esc(t('addSale')) + '</button>';
     html += '<div class="q-mini"><label><input type="checkbox" id="v2AutoNo"' + (f.autoNo ? ' checked' : '') + '> 번호 자동(+1)</label><span>입력일</span><button class="chipbtn" data-act="cal">📅 ' + mdShort(state.date) + '</button><button class="chipbtn" data-act="excelday" style="margin-left:auto">📄 오늘 엑셀 저장</button></div>';
     html += '</section>';
@@ -2468,7 +2469,6 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       + '<div class="pc-amt">' + money(g.total) + '<small>' + esc(pkUnit()) + '</small></div></div>'
       + '<div class="pc-badges"><span class="pc-cnt">' + pkS('cnt', { n: g.items.length }) + '</span>' + fbPill
       + '<span class="pc-acts">' + acts + '</span></div>'
-      + (g.items.length && g.items.every(function (x) { return x.ko; }) ? '<div class="cx-ko">' + cx('keepOnly') + '</div>' : '')
       + '<div class="pc-state-row">' + pay + '</div>'
       + '<div class="pc-items">' + itemsHtml + '</div>' + pkBarHTML(v42, false) + '</article>';
   }
@@ -2497,10 +2497,8 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     if (String(state.q || '').trim()) return pkResultsHTML();
     var rows = pkBoardRows(state.date);
     if (!rows.length) return '<div class="v35-packempty">' + esc(pkS('packEmpty', { d: pkDatePill(state.date) })) + '</div>';
-    var vis = rows.filter(function (r) { return CX.pf === 'all' || (CX.pf === 'done') === !!r.st.packed; });
-    return pkSumHTML(rows, state.date) + cxPackBar(rows) + '<div class="v35-packlist">'
-      + (vis.length ? '' : '<div class="v35-packempty">' + cx(CX.pf === 'left' ? 'allDone' : 'empty') + '</div>')
-      + vis.map(function (r) { return pkCard(r.g, r.st, r.v42); }).join('') + '</div>';
+    return pkSumHTML(rows, state.date) + '<div class="v35-packlist">'
+      + rows.map(function (r) { return pkCard(r.g, r.st, r.v42); }).join('') + '</div>';
   }
   function pkToggle(key) {
     var gs = pkGroups(state.date), g = null;
