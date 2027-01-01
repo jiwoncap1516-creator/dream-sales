@@ -1230,6 +1230,14 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
 .pk45 .pc-fbpill{order:-1;flex:1 1 100%;white-space:normal;overflow:visible;font-size:19px;line-height:1.2;padding:5px 9px}
 .pk45 .pc-fbpill b{white-space:normal;overflow:visible}
 
+.cx-w{margin:10px 0 4px;padding:10px;border-radius:16px;border:2px solid #E8A317;background:#FFF8E6;display:flex;flex-direction:column;gap:8px}
+.cx-wt{font-size:15px;font-weight:900;color:#7A4B00}
+.cx-wb{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 8px 6px 12px;border-radius:13px;border:1.5px solid #E6C678;background:#fff;text-align:left;color:var(--ink)}
+.cx-wb span{flex:1;min-width:0}.cx-wb b{display:block;font-size:16px;font-weight:900;overflow-wrap:anywhere}.cx-wb .f{color:#1D5FD1}
+.cx-wb em{flex:0 0 auto;font-style:normal;font-size:14px;font-weight:900;color:#fff;background:#0F9D8A;border-radius:10px;padding:10px 12px}
+.cx-wn{min-height:46px;border-radius:13px;border:1.5px solid #D9CDB0;background:#fff;color:var(--ink);font-size:14.5px;font-weight:900}
+.cx-ko{margin:6px 0 2px 29px;padding:7px 10px;border-radius:10px;background:#FFF3D6;color:#7A4B00;font-size:13px;font-weight:900}
+
 </style>
 </head>
 <body>
@@ -1635,7 +1643,11 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     left: ['남은 포장', 'ยังไม่แพ็ก', 'To pack'], done: ['포장완료', 'แพ็กแล้ว', 'Packed'], all: ['전체', 'ทั้งหมด', 'All'],
     undo: ['↩ 되돌리기', '↩ ย้อนกลับ', '↩ Undo'], justOn: ['방금 포장완료', 'เพิ่งแพ็กเสร็จ', 'Just packed'], justOff: ['포장 해제함', 'ยกเลิกแพ็กแล้ว', 'Unpacked'],
     empty: ['여기에는 손님이 없어요', 'ไม่มีลูกค้าในรายการนี้', 'No customers here'], allDone: ['🎉 포장을 모두 끝냈어요', '🎉 แพ็กครบทุกคนแล้ว', '🎉 All packed'],
-    ppl: ['명', ' คน', ''], slim: ['직원 모드', 'โหมดพนักงาน', 'Staff mode']
+    ppl: ['명', ' คน', ''], sim: ['⚠️ 비슷한 손님이 있어요', '⚠️ มีลูกค้าชื่อคล้ายกัน', '⚠️ Similar customer found'],
+    simHold: ['⚠️ 아직 등록 안 했어요 — 같은 손님인가요?', '⚠️ ยังไม่บันทึก — ลูกค้าคนเดียวกันไหม?', '⚠️ Not saved yet — same customer?'],
+    same: ['이 손님', 'คนนี้', 'This one'], isNew: ['아니요, 새 손님이에요', 'ไม่ใช่ เป็นลูกค้าใหม่', 'No, new customer'],
+    keepOnly: ['📁 보관함에만 있음 · 판매 장부에 없음', '📁 อยู่ในคลังเท่านั้น · ไม่มีในบันทึกขาย', '📁 In keep box only · not in sales log'],
+    slim: ['직원 모드', 'โหมดพนักงาน', 'Staff mode']
   };
   function cx(k) { return CXS[k][L === 'th' ? 1 : (L === 'en' ? 2 : 0)]; }
   function cxRecent() {
@@ -1654,6 +1666,75 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     for (var i = D.sales.length - 1; i >= 0; i--) if (normKey(D.sales[i].tt) === k && D.sales[i].fb) return D.sales[i].fb;
     return '';
   }
+  function cxSq(v) { v = String(v == null ? '' : v).toLowerCase(); if (v.normalize) v = v.normalize('NFC'); return v.replace(/[\s\-_.·,:;'"!?()[\]\/@]+/g, ''); }
+  function cxNear(a, b) {   /* 1 같음(띄어쓰기·기호) · 2 한 글자 차이 · 3 한쪽이 포함 · 0 다름 */
+    a = cxSq(a); b = cxSq(b); if (!a || !b) return 0; if (a === b) return 1;
+    if (a.length > b.length) { var z = a; a = b; b = z; }
+    if (a.length >= 5 && b.length - a.length <= 1) {
+      var i = 0; while (i < a.length && a[i] === b[i]) i++;
+      if (a.length === b.length ? (a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))) : a.slice(i) === b.slice(i + 1)) return 2;
+    }
+    return (a.length >= 4 && b.length - a.length <= 4 && b.indexOf(a) >= 0) ? 3 : 0;
+  }
+  function cxSim() {
+    var f = state.form, tt = normKey(f.tt), fb = normKey(f.fb), seen = {}, out = [];
+    if (!tt && !fb) return [];
+    if (CX.ok === tt + '|' + fb) return [];
+    var ppl = [];
+    D.sales.forEach(function (s) { var a = normKey(s.tt), b = normKey(s.fb), k = a + '|' + b; if (seen[k]) { seen[k].today = seen[k].today || s.date === state.date; return; } seen[k] = { tt: s.tt || '', fb: s.fb || '', a: a, b: b, today: s.date === state.date }; ppl.push(seen[k]); });
+    if (seen[tt + '|' + fb]) return [];
+    var ttKnown = tt && ppl.some(function (p) { return p.a === tt; }), fbKnown = fb && ppl.some(function (p) { return p.b === fb; });
+    if ((ttKnown && !fb) || (fbKnown && !tt)) return [];
+    ppl.forEach(function (p) {
+      var r = 0;
+      if (tt && p.a === tt) { if (fb && p.b) r = 1; }
+      else if (fb && p.b === fb) { if (tt && p.a) r = 1; }
+      else { var x = ttKnown ? 0 : cxNear(tt, p.a), y = fbKnown ? 0 : cxNear(fb, p.b); r = x && y ? Math.min(x, y) : (x || y); }
+      if (r) out.push({ p: p, r: r - (p.today ? .5 : 0) });
+    });
+    out.sort(function (x, y) { return x.r - y.r; });
+    return out.slice(0, 2).map(function (o) { return o.p; });
+  }
+  function cxWarnHTML() {
+    if (!CX.warn || !CX.warn.length) return '';
+    return '<div class="cx-w" role="alert"><div class="cx-wt">' + cx(CX.hold ? 'simHold' : 'sim') + '</div>' + CX.warn.map(function (p, i) {
+      return '<button type="button" class="cx-wb" data-act="cxsame" data-i="' + i + '"><span><b>' + esc(p.tt || '-') + '</b><b class="f">' + esc(p.fb || '-') + '</b></span><em>' + cx('same') + '</em></button>';
+    }).join('') + '<button type="button" class="cx-wn" data-act="cxnew">' + cx('isNew') + '</button></div>';
+  }
+  function cxWarnDraw() { var b = document.getElementById('cxWarnBox'); if (b) b.innerHTML = cxWarnHTML(); }
+  function cxWarnCheck() { CX.warn = cxSim(); CX.hold = false; cxWarnDraw(); }
+  var CXT = {"원": ["วอน", "KRW"], "≡ 메뉴": ["≡ เมนู", "≡ Menu"], "1. 드림정산": ["1. Dream สรุปยอด", "1. Dream Sales"], "🧪 테스트 사본": ["🧪 ทดสอบ", "🧪 Test copy"], "🔑 사장님": ["🔑 เจ้าของ", "🔑 Owner"], "🛒 판매 입력": ["🛒 กรอกขาย", "🛒 New sale"], "방송 중 바로": ["ระหว่างไลฟ์", "during live"], "셀러": ["ผู้ขาย", "Seller"], "셀러2": ["ผู้ขาย 2", "Seller 2"], "드림": ["Dream", "Dream"], "상품번호": ["เลขสินค้า", "Item no."], "번호": ["เลข", "No."], "틱톡": ["TikTok", "TikTok"], "페북": ["Facebook", "Facebook"], "페이스북": ["Facebook", "Facebook"], "가격": ["ราคา", "Price"], "금액": ["ยอดเงิน", "Amount"], "번호 자동(+1)": ["เลขอัตโนมัติ(+1)", "Auto no.(+1)"], "입력일": ["วันที่", "Date"], "📄 오늘 엑셀 저장": ["📄 บันทึก Excel", "📄 Save Excel"], "· 손님": ["· ลูกค้า", "· Customers"], "· 평균": ["· เฉลี่ย", "· Avg"], "🧾 최근 내역": ["🧾 รายการล่าสุด", "🧾 Recent sales"], "✏️ 칸을 누르면 바로 고쳐져요 · ✕ 두 번 누르면 삭제": ["✏️ แตะช่องเพื่อแก้ไข · กด ✕ สองครั้งเพื่อลบ", "✏️ Tap a cell to edit · tap ✕ twice to delete"], "이 날짜에는 판매가 없어요": ["วันนี้ไม่มีรายการขาย", "No sales on this date"], "틱톡ID": ["TikTok ID", "TikTok ID"], "페북ID": ["FB ID", "FB ID"], "📋 표 복사": ["📋 คัดลอกตาราง", "📋 Copy table"], "📅 날짜 선택": ["📅 เลือกวันที่", "📅 Pick a date"], "월": ["จ.", "Mon"], "화": ["อ.", "Tue"], "수": ["พ.", "Wed"], "목": ["พฤ.", "Thu"], "금": ["ศ.", "Fri"], "토": ["ส.", "Sat"], "일": ["อา.", "Sun"], "저장": ["บันทึก", "Save"], "확인": ["ตกลง", "OK"], "셀러 추가 · 삭제": ["เพิ่ม · ลบผู้ขาย", "Add · remove sellers"], "번호 · 금액 · 틱톡 이름을 고칠 수 있어요 (테스트 사본에만 저장)": ["แก้เลข · ราคา · ชื่อ TikTok ได้ (บันทึกเฉพาะชุดทดสอบ)", "Edit no. · amount · TikTok name (test copy only)"], "✍️ 택배 정보 붙이기": ["✍️ วางข้อมูลพัสดุ", "✍️ Paste parcel info"], "한 명씩": ["ทีละคน", "one at a time"], "페이스북 아이디": ["Facebook ID", "Facebook ID"], "주소 사진 · 글 붙여넣기": ["วางรูป · ข้อความที่อยู่", "Paste address photo · text"], "눌러서 사진 고르기 · 길게 눌러 붙여넣기": ["แตะเลือกรูป · กดค้างเพื่อวาง", "Tap to pick a photo · hold to paste"], "+ 입금 캡처 (선택)": ["+ สลิปโอนเงิน (ไม่บังคับ)", "+ Payment slip (optional)"], "보드에 추가": ["เพิ่มลงบอร์ด", "Add to board"], "✅ 오늘 송장 등록 완료": ["✅ ลงใบส่งของวันนี้แล้ว", "✅ Today's labels done"], "🤖 AI 엑셀 만들기": ["🤖 สร้าง AI Excel", "🤖 Make AI Excel"], "이름·페북·틱톡·전화·주소 검색": ["ค้นหาชื่อ·FB·TikTok·โทร·ที่อยู่", "Search name·FB·TikTok·phone·address"], "고객이 준 주소 글을 여기에 붙여넣기 (이름 · 전화 · 주소)": ["วางที่อยู่จากลูกค้าที่นี่ (ชื่อ · โทร · ที่อยู่)", "Paste the customer's address here (name · phone · address)"], "오늘": ["วันนี้", "Today"], "받는사람": ["ผู้รับ", "Recipient"], "전화": ["โทร", "Phone"], "주소": ["ที่อยู่", "Address"], "📋 엑셀 표 복사": ["📋 คัดลอกตาราง Excel", "📋 Copy Excel table"], "이름 검색": ["ค้นหาชื่อ", "Search name"], "중요 CS가 없어요": ["ไม่มี CS สำคัญ", "No important CS"], "🌅 놓친 중요 CS는 아침 8시 보고에서 따로 알려드려요": ["🌅 CS สำคัญที่พลาดจะแจ้งในรายงาน 8 โมงเช้า", "🌅 Missed CS is flagged in the 8 AM report"], "일반 CS · 지난 건은 화면에 안 띄우고 보관함에만 저장돼요": ["CS ทั่วไป · เรื่องเก่าเก็บไว้ในคลังเท่านั้น", "General and past CS stay in the archive"], "오배송": ["ส่งผิด", "Wrong item"], "환불": ["คืนเงิน", "Refund"], "배송 연락": ["ติดต่อจัดส่ง", "Delivery"], "교환": ["เปลี่ยนสินค้า", "Exchange"], "완료": ["เสร็จ", "Done"], "⏳ 미완료": ["⏳ ยังไม่เสร็จ", "⏳ Open"], "✓ 완료": ["✓ เสร็จแล้ว", "✓ Done"], "✓ 완료됨": ["✓ เสร็จแล้ว", "✓ Done"], "사장님 전용 화면이에요": ["หน้านี้สำหรับเจ้าของเท่านั้น", "Owner only"], "매출 · 셀러 정산은 사장님 모드에서만 열려요.": ["ยอดขาย · ผู้ขาย เปิดได้เฉพาะโหมดเจ้าของ", "Sales and sellers open in owner mode only."], "사장님 비밀번호(4자리)를 입력하면 열려요.": ["ใส่รหัสเจ้าของ 4 หลักเพื่อเปิด", "Enter the 4-digit owner PIN."], "🔑 사장님 모드로 열기": ["🔑 เปิดโหมดเจ้าของ", "🔑 Open owner mode"], "🔒 직원 모드에서는 정산서 · 최근 내역 · 실시간 매출까지만 보여요": ["🔒 โหมดพนักงานดูได้เฉพาะใบสรุป · รายการล่าสุด · ยอดขายสด", "🔒 Staff see settlements, recent and live sales only"], "5번 매출·셀러는 사장님만 · 테스트 사본이라 실제 데이터에는 영향 없음": ["เมนู 5 เฉพาะเจ้าของ · ชุดทดสอบ ไม่กระทบข้อมูลจริง", "Menu 5 is owner only · test copy, live data untouched"], "🔑 사장님 비밀번호": ["🔑 รหัสเจ้าของ", "🔑 Owner PIN"], "사장님 비밀번호 4자리를 입력해 주세요": ["ใส่รหัสเจ้าของ 4 หลัก", "Enter the 4-digit owner PIN"], "테스트 사본 · 기본 0000": ["ชุดทดสอบ · รหัส 0000", "Test copy · default 0000"], "📦 포장완료": ["📦 แพ็กแล้ว", "📦 Packed"], "포장 해제": ["ยกเลิกแพ็กแล้ว", "Unpacked"], "한 번 더 누르면 삭제돼요": ["กดอีกครั้งเพื่อลบ", "Tap again to delete"], "삭제됨 (테스트 사본)": ["ลบแล้ว (ชุดทดสอบ)", "Deleted (test copy)"], "가격을 숫자로 입력해 주세요 (예: 8=8,000)": ["กรุณาใส่ราคาเป็นตัวเลข (เช่น 8=8,000)", "Enter the price as a number (e.g. 8=8,000)"], "가격을 숫자로 입력해 주세요": ["กรุณาใส่ราคาเป็นตัวเลข", "Enter the price as a number"], "금액을 숫자로 입력해 주세요": ["กรุณาใส่ยอดเป็นตัวเลข", "Enter the amount as a number"], "틱톡이나 페이스북 아이디를 넣어 주세요": ["กรุณาใส่ TikTok หรือ Facebook ID", "Enter a TikTok or Facebook ID"], "페이스북 아이디나 주소 글을 넣어 주세요": ["กรุณาใส่ Facebook ID หรือที่อยู่", "Enter a Facebook ID or address"], "✏️ 수정 저장됨 (테스트 사본)": ["✏️ บันทึกแล้ว (ชุดทดสอบ)", "✏️ Saved (test copy)"], "📋 복사됐어요": ["📋 คัดลอกแล้ว", "📋 Copied"], "📋 페이스북 아이디 복사됨": ["📋 คัดลอก Facebook ID แล้ว", "📋 Facebook ID copied"], "💬 정산서 복사됨 (태국어)": ["💬 คัดลอกใบสรุปแล้ว", "💬 Settlement copied (Thai)"], "복사가 막혔어요 — 길게 눌러 복사해 주세요": ["คัดลอกไม่ได้ — กดค้างเพื่อคัดลอก", "Copy blocked — long-press to copy"], "🔓 사장님 모드로 열었어요": ["🔓 เปิดโหมดเจ้าของแล้ว", "🔓 Owner mode on"], "🔒 직원 모드로 잠갔어요": ["🔒 กลับเป็นโหมดพนักงาน", "🔒 Staff mode on"]};
+  function cxTrText(s) {
+    var i = L === 'th' ? 0 : 1, core = s.trim(); if (!/[가-힣]/.test(core)) return s;
+    function D1(k) { return CXT[k][i]; }
+    var o = core.replace(/(\d{1,2}\/\d{1,2}) \(([월화수목금토일])\)/g, function (_, d, w) { return d + ' (' + D1(w) + ')'; });
+    if (CXT[o]) o = D1(o);
+    else {
+      var won = D1('원'), R = [
+        [/^([\d,]+)원$/, '$1 ' + won], [/^([\d.]+)만$/, function (_, n) { return (Number(n) / 100).toFixed(2) + 'M'; }],
+        [/^(· )?([\d,]+)건( ·)?$/, i ? '$1$2 items$3' : '$1$2 รายการ$3'], [/^([\d,]+)명$/, i ? '$1 people' : '$1 คน'],
+        [/^· (\d+)건 · (\d+)명$/, i ? '· $1 items · $2 people' : '· $1 รายการ · $2 คน'],
+        [/^(.+) 매출$/, i ? '$1 sales' : 'ยอด $1'], [/^포장 (\d+)%$/, i ? 'Packed $1%' : 'แพ็ก $1%'], [/^남은 (\d+)건$/, i ? '$1 left' : 'เหลือ $1'],
+        [/^(\d{4})년 (\d+)월$/, '$2/$1'], [/^오늘 \((.+)\)로$/, i ? 'Go to today ($1)' : 'ไปวันนี้ ($1)'],
+        [/^🖨 (.+) 정산서 · (\d+)건 · 총$/, i ? '🖨 $1 settlement · $2 items · total' : '🖨 ใบสรุป $1 · $2 รายการ · รวม'],
+        [/^오늘 (.+) · 중요 CS$/, i ? 'Today $1 · Important CS' : 'วันนี้ $1 · CS สำคัญ'], [/^이월 (\d+)$/, i ? 'Carried $1' : 'ค้าง $1'], [/^전체 (\d+)$/, i ? 'All $1' : 'ทั้งหมด $1'], [/^전체 CS (\d+)$/, i ? 'All CS $1' : 'CS ทั้งหมด $1'],
+        [/^(오배송|환불|배송 연락|교환) (\d+)$/, function (_, a, n) { return D1(a) + ' ' + n; }],
+        [/^🔍 ‘(.*)’ 검색 결과$/, i ? '🔍 Results for ‘$1’' : '🔍 ผลค้นหา ‘$1’'], [/^(\d+)명 · 전체 (\d+)명$/, i ? '$1 of $2 people' : '$1 จาก $2 คน'],
+        [/^✏️ 수정 · (.+)$/, i ? '✏️ Edit · $1' : '✏️ แก้ไข · $1'], [/^보드에 추가됨 · (.*)$/, i ? 'Added · $1' : 'เพิ่มแล้ว · $1'],
+        [/^＋ 등록 · (.+) ([\d,]+)원$/, i ? '＋ Added · $1 $2 ' + won : '＋ บันทึกแล้ว · $1 $2 ' + won],
+        [/^🤖 테스트 사본 미리보기 · 오늘 추가 (\d+)명.*$/, i ? '🤖 Test preview · $1 added today' : '🤖 ตัวอย่างทดสอบ · เพิ่มวันนี้ $1 คน']
+      ];
+      for (var j = 0; j < R.length; j++) if (R[j][0].test(o)) { o = o.replace(R[j][0], R[j][1]).replace(/undefined/g, ''); break; }
+    }
+    return o === core ? s : s.replace(core, function () { return o; });
+  }
+  function cxTr(root) {
+    if (L === 'ko' || !root) return;
+    var w = document.createTreeWalker(root, 4), n;
+    while ((n = w.nextNode())) { if (n.parentElement && n.parentElement.closest('.langs,.cx-r,.cx-wb')) continue; var v = cxTrText(n.data); if (v !== n.data) n.data = v; }
+    Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'), function (e) { var v = cxTrText(e.placeholder); if (v !== e.placeholder) e.placeholder = v; });
+  }
+  ['screen', 'modalRoot', 'toast'].forEach(function (id) { var e = document.getElementById(id); if (e && window.MutationObserver) new MutationObserver(function () { cxTr(e); }).observe(e, { childList: true, subtree: true, characterData: true }); });
   function cxFocus(id) { var e = document.getElementById(id); if (e) { try { e.focus({ preventScroll: true }); } catch (x) {} } }
   function cxPackLeft() { return pkBoardRows(state.date).filter(function (r) { return !r.st.packed; }).length; }
   function cxPackBar(rows) {
@@ -1671,7 +1752,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var html = headerHTML() + calbarHTML();
     html += '<nav class="menu" aria-label="1~5 메뉴">';
     html += hubCard(1, ICONS[1], t('hub1'), tf('hub1s', st.n), st.n + t('itemsN'));
-    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', st.cust), cx('left') + ' ' + cxPackLeft() + cx('ppl'));
+    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', pkBoardRows(d).length), cx('left') + ' ' + cxPackLeft() + cx('ppl'));
     html += hubCard(3, ICONS[3], t('hub3'), t('hub3s'), '');
     html += hubCard(4, ICONS[4], t('hub4'), tf('hub4s', csN), csN + t('itemsN'));
     html += '<button class="mcard" data-act="go" data-v="tab5"><span class="mnum">5</span><span class="mtx"><span class="mt1"><span class="em">' + ICONS[5] + '</span><b>' + t('hub5') + '</b></span><span class="mt2">' + t('hub5s') + '</span></span>' + (SET.owner ? '<span class="mlock open">🔓 ' + t('owner') + '</span>' : '<span class="mlock">🔒 ' + t('owner') + '</span>') + '<span class="mgo">›</span></button>';
@@ -1726,7 +1807,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       + '<div class="qf-f"><label>페북</label><input id="v2Fb" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(f.fb) + '" placeholder="페북ID"></div>'
       + '<div class="qf-f f-am"><label>가격</label><input id="v2Amt" inputmode="decimal" autocomplete="off" value="' + esc(f.amt) + '" placeholder="8=8,000"></div>'
       + '</div>';
-    html += cxRecent();
+    html += '<div id="cxWarnBox">' + cxWarnHTML() + '</div>' + cxRecent();
     html += '<button class="addbtn" data-act="addsale">' + esc(t('addSale')) + '</button>';
     html += '<div class="q-mini"><label><input type="checkbox" id="v2AutoNo"' + (f.autoNo ? ' checked' : '') + '> 번호 자동(+1)</label><span>입력일</span><button class="chipbtn" data-act="cal">📅 ' + mdShort(state.date) + '</button><button class="chipbtn" data-act="excelday" style="margin-left:auto">📄 오늘 엑셀 저장</button></div>';
     html += '</section>';
@@ -2132,7 +2213,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     }
     function add(o) {
       var g = touch(o);
-      g.items.push({ id: o.id || o.saleId || '', no: (o.no === null || o.no === undefined) ? '' : String(o.no), amount: pkN(o.amount), paid: o.paid === 'paid' });
+      g.items.push({ id: o.id || o.saleId || '', no: (o.no === null || o.no === undefined) ? '' : String(o.no), amount: pkN(o.amount), paid: o.paid === 'paid', ko: !!o._ko });
       g.sum += pkVal(o);
     }
     var seen = {};
@@ -2146,7 +2227,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       (k.items || []).forEach(function (it) {
         if (!pkActive(it) || !it.saleId || seen[it.saleId]) return;
         if (String(it.date || '') !== day) return;
-        var o = Object.assign({}, it);
+        var o = Object.assign({ _ko: 1 }, it);
         if (!o.fb && k.fb) o.fb = k.fb;
         if (!o.tt && k.tt) o.tt = k.tt;
         add(o);
@@ -2306,6 +2387,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       + '<div class="pc-amt">' + money(g.total) + '<small>' + esc(pkUnit()) + '</small></div></div>'
       + '<div class="pc-badges"><span class="pc-cnt">' + pkS('cnt', { n: g.items.length }) + '</span>' + fbPill
       + '<span class="pc-acts">' + acts + '</span></div>'
+      + (g.items.length && g.items.every(function (x) { return x.ko; }) ? '<div class="cx-ko">' + cx('keepOnly') + '</div>' : '')
       + '<div class="pc-state-row">' + pay + '</div>'
       + '<div class="pc-items">' + itemsHtml + '</div>' + pkBarHTML(v42, false) + '</article>';
   }
@@ -3846,7 +3928,9 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
         else toast('복사가 막혔어요 — 길게 눌러 복사해 주세요');
         break;
       }
-      case 'cxfill': state.form.tt = el.getAttribute('data-tt'); state.form.fb = el.getAttribute('data-fb'); render(); cxFocus('v2Amt'); break;
+      case 'cxsame': { var cp = CX.warn && CX.warn[Number(el.getAttribute('data-i'))], ch = CX.hold; if (!cp) break; state.form.tt = cp.tt; state.form.fb = cp.fb; CX.warn = null; CX.hold = false; if (ch) { addSale(); cxFocus('v2Tt'); } else { render(); cxFocus('v2Amt'); } break; }
+      case 'cxnew': { var nh = CX.hold; CX.ok = normKey(state.form.tt) + '|' + normKey(state.form.fb); CX.warn = null; CX.hold = false; if (nh) { addSale(); cxFocus('v2Tt'); } else { cxWarnDraw(); cxFocus(state.form.fb ? 'v2Amt' : 'v2Fb'); } break; }
+      case 'cxfill': CX.warn = null; CX.hold = false; state.form.tt = el.getAttribute('data-tt'); state.form.fb = el.getAttribute('data-fb'); render(); cxFocus('v2Amt'); break;
       case 'cxpf': CX.pf = el.getAttribute('data-k'); CX.undo = null; render(); break;
       case 'cxundo': if (CX.undo) { pkToggle(CX.undo.key); CX.undo = null; render(); } break;
       case 'pk45': { var pk0 = el.getAttribute('data-k'), pon = pkToggle(pk0); if (pon !== null) { var pg = pkGroups(state.date).filter(function (g) { return g.key === pk0; })[0]; CX.undo = { key: pk0, on: pon, date: state.date, name: pg ? (pg.tt && pg.tt !== '-' ? pg.tt : pg.fb) : '' }; } if (pon !== null) toast(pon ? '📦 포장완료' : '포장 해제'); render(); break; }
@@ -4006,6 +4090,9 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var amt = parsePrice(rawAmt);
     if (amt === null) { toast('가격을 숫자로 입력해 주세요 (예: 8=8,000)'); return; }
     if (!tt && !fb) { toast('틱톡이나 페이스북 아이디를 넣어 주세요'); return; }
+    var sim = cxSim();
+    if (sim.length) { CX.warn = sim; CX.hold = true; cxWarnDraw(); return; }
+    CX.warn = null; CX.hold = false; CX.ok = '';
     if (!no) no = String(nextSaleNo(state.date));
     var s = { id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), seller: f.seller || 's1', paid: 'unpaid', no: no, tt: tt, fb: fb, amount: amt, date: state.date, refundAmount: 0, editedAt: '' };
     D.sales.push(s); save('sales');
@@ -4041,6 +4128,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     if (!el.id) return;
     var id = el.id;
     if (id === 'rvEdInput') { rvEdInput(el); return; }
+    if ((id === 'v2Tt' || id === 'v2Fb') && CX.warn) { CX.warn = null; CX.hold = false; cxWarnDraw(); }
     if (id === 'v2No') state.form.no = el.value;
     else if (id === 'v2Tt') state.form.tt = el.value;
     else if (id === 'v2Fb') state.form.fb = el.value;
@@ -4105,6 +4193,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
   });
   document.addEventListener('focusout', function (e) {
     var el = e.target;
+    if (el && (el.id === 'v2Tt' || el.id === 'v2Fb')) setTimeout(function () { if (!CX.hold && document.getElementById('cxWarnBox')) cxWarnCheck(); }, 220);
     if (el && el.getAttribute && el.getAttribute('data-edit') === '1' && state.edit) commitEdit(el);
   });
 
