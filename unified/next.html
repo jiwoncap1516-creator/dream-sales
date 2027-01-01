@@ -4769,6 +4769,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
   }
   UNI.onChange(function () { PKC = null; RV.manual = D.manual; T3.sync(); late(); });
   setInterval(function () { var n = seoulToday(); if (n !== TODAY && !UNI.waiting() && !state.form.tt && !state.form.fb) { if (state.date === TODAY) { try { sessionStorage.removeItem(UNI.zone + 'uni_d'); } catch (e) {} } location.reload(); } }, 30000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
   window.__DUT_READY__ = true;
 })();
 

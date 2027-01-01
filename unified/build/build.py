@@ -137,6 +137,7 @@ rep("  window.__DUT_READY__ = true;",'''  var lateT = 0, lastKey = 0, comp = fal
   }
   UNI.onChange(function () { PKC = null; RV.manual = D.manual; T3.sync(); late(); });
   setInterval(function () { var n = seoulToday(); if (n !== TODAY && !UNI.waiting() && !state.form.tt && !state.form.fb) { if (state.date === TODAY) { try { sessionStorage.removeItem('dut_fake_d'); } catch (e) {} } location.reload(); } }, 30000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
   window.__DUT_READY__ = true;''')
 rep("'dut_fake_d'","UNI.zone + 'uni_d'",0)
 # next.html = 테스트판 (같은 실제 장부). 고칠 때는 next 만 만들고(기본), 확인받은 뒤 `--live` 로 정식까지 만든다
