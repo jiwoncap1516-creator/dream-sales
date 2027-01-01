@@ -242,7 +242,7 @@ function ddPhoneOf(txt){
 window.UNI_HELP={kr:krDraft,parse:parseRawAddress,phone:"010-2269-6064"};
 })();
 </script>
-<script src="./engine.js?v=a08fae3e"></script>
+<script src="./engine.js?v=a2b9aa7a"></script>
 <script>UNI.krDraft=UNI_HELP.kr;UNI.PHONE=UNI_HELP.phone;</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -3761,12 +3761,13 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
   function dateSheetBody() {
     var y = state.sheetCal.y, m = state.sheetCal.m;
     var first = new Date(y, m - 1, 1); var startWd = (first.getDay() + 6) % 7; var days = new Date(y, m, 0).getDate();
-    var dmap = {}; D.sales.forEach(function (s) { if (!s.canceled) dmap[s.date] = (dmap[s.date] || 0) + amtOf(s); });
+    var dmap = {}, dcnt = {}; D.sales.forEach(function (s) { if (!s.canceled) { dmap[s.date] = (dmap[s.date] || 0) + amtOf(s); dcnt[s.date] = (dcnt[s.date] || 0) + 1; } });
+    /* 날짜별 매출 금액은 사장님만 · 직원에게는 건수만 (드림 정산 달력과 같다) */
     var cells = []; for (var i = 0; i < startWd; i++) cells.push('<span></span>');
     for (var dd = 1; dd <= days; dd++) {
       var ds = iso(y, m, dd); var amt = dmap[ds];
-      var cls = 'cd' + (amt ? ' has' : '') + (ds === TODAY ? ' today' : '') + (ds === state.date ? ' sel' : '');
-      cells.push('<button class="' + cls + '" data-act="pickdate" data-d="' + ds + '"><span class="dn">' + dd + '</span>' + (amt ? '<span class="am">' + man(amt) + '</span>' : '') + '</button>');
+      var cls = 'cd' + (dcnt[ds] ? ' has' : '') + (ds === TODAY ? ' today' : '') + (ds === state.date ? ' sel' : '');
+      cells.push('<button class="' + cls + '" data-act="pickdate" data-d="' + ds + '"><span class="dn">' + dd + '</span>' + ((SET.owner ? amt : dcnt[ds]) ? '<span class="am">' + (SET.owner ? man(amt) : dcnt[ds] + '건') + '</span>' : '') + '</button>');
     }
     return '<div class="calh"><button class="calnav" data-act="shprev">◀</button><b>' + y + '년 ' + m + '월</b><button class="calnav" data-act="shnext">▶</button></div>'
       + '<div class="calgrid">' + ['월', '화', '수', '목', '금', '토', '일'].map(function (w, i) { return '<span class="wd' + (i === 5 ? ' sat' : i === 6 ? ' sun' : '') + '">' + w + '</span>'; }).join('') + cells.join('') + '</div>'

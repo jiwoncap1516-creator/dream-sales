@@ -230,8 +230,11 @@
       var got = false;
       F.onSnapshot(F.collection(db, 'shops', s, c), { includeMetadataChanges: true }, function (q) {
         if (q.metadata.fromCache && !got) return;
-        q.docChanges().forEach(function (ch) { if (got && mine(s, c, ch.doc.id)) return; fn(ch.doc.id, ch.type === 'removed' ? null : (ch.doc.data() || {})); });
-        if (!got) { got = true; ok(); } else bump();
+        /* 처음에는 '바뀐 것' 이 아니라 전체를 읽는다. 자료가 많으면 일부만 담긴 첫 묶음(fromCache)이 먼저 오는데,
+           그것을 건너뛰고 '바뀐 것' 만 읽으면 첫 묶음에 있던 기록이 빠진다 (2027-01-02 실제 장부에서 12/13 이 빠졌음) */
+        if (!got) { q.forEach(function (d) { fn(d.id, d.data() || {}); }); got = true; ok(); return; }
+        q.docChanges().forEach(function (ch) { if (mine(s, c, ch.doc.id)) return; fn(ch.doc.id, ch.type === 'removed' ? null : (ch.doc.data() || {})); });
+        bump();
       }, function (e) { console.warn('[uni] watch', c, e && e.message); bad = true; paint(); if (!got) no(e); });
     });
   }
