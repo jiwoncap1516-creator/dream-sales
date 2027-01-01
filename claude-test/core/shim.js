@@ -53,6 +53,10 @@
   function start() {
     ready.then(function () {
       if (window.TMIGRATE) window.TMIGRATE(LS);
+      /* 당근 연습판은 날짜별 목록이라 하루가 지나면 새 가짜 주문으로 다시 채운다 (안 그러면 오늘 목록이 비어 보인다) */
+      var day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+      if (APP === 'karrot' && window.TSEED && FS._m.size && LS.getItem('__ctday') !== day) { var again = ''; try { again = sessionStorage.getItem('__ctre'); sessionStorage.setItem('__ctre', day); } catch (e) { again = day; } if (again !== day) return window.TRESET(); }
+      if (APP === 'karrot' && !FS._m.size) LS.setItem('__ctday', day);
       if (window.TSEED && !FS._m.size) { var s = window.TSEED(); Object.keys(s).forEach(function (p) { FS.setItem(p, JSON.stringify(s[p])); }); }
       document.querySelectorAll('script[type="text/x-app"]').forEach(function (x) { var n = document.createElement('script'); if (x.hasAttribute('data-module')) n.type = 'module'; n.textContent = x.textContent; x.parentNode.replaceChild(n, x); });
       if (APP !== 'dream') badge();

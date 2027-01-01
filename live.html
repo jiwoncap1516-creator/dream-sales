@@ -72,6 +72,16 @@
   </div>
 
   <div class="grid">
+    <a class="tile" href="./unified/">
+      <div class="ico"><img src="./live-icon-192.png" alt="Dream Unified"></div>
+      <div class="meta">
+        <span class="badge" data-k="b22">실제 장부에 저장</span>
+        <h2 data-k="t22">⭐ 드림 통합</h2>
+        <p data-k="d22">정산 · 아침포장 · 택배입력 · CS · 매출을 한 앱에서</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+
     <a class="tile" href="./">
       <div class="ico"><img src="./icon-192.png" alt="Dream Sales"></div>
       <div class="meta">
@@ -86,16 +96,6 @@
       <div class="meta">
         <h2 data-k="t2">📦 드림 택배·CS (Delivery)</h2>
         <p data-k="d2">페북 주문 정리 · 주소 검증 · CJ 송장 출력</p>
-      </div>
-      <div class="go">›</div>
-    </a>
-
-    <a class="tile" href="./unified/">
-      <div class="ico"><img src="./live-icon-192.png" alt="Dream Unified"></div>
-      <div class="meta">
-        <span class="badge" data-k="b22">새 앱 · 실제 장부에 저장</span>
-        <h2 data-k="t22">⭐ 드림 통합</h2>
-        <p data-k="d22">정산 · 아침포장 · 택배입력 · CS · 매출을 한 앱에서</p>
       </div>
       <div class="go">›</div>
     </a>
@@ -184,12 +184,12 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-karrot/pick-old.html">
+    <a class="tile" href="./claude-test/karrot/pick.html">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-karrot/pick-icon-192.png?v=61" alt="Dream Karrot old pick"></div>
       <div class="meta">
         <span class="badge" data-k="b23">이전 버전 · 테스트</span>
         <h2 data-k="t23">🧪 드림 당근 (이전 버전 · 테스트)</h2>
-        <p data-k="d23">이전 드림당근 출고 체크 · ใบหยิบ เดิม</p>
+        <p data-k="d23">가짜 주문으로 연습 · 실제 장부는 안 바뀌어요</p>
       </div>
       <div class="go">›</div>
     </a>
@@ -222,10 +222,10 @@ const I18N = {
     t8:'🇹🇭 ดรีมห้องเสื้อ 미니샵', d8:'태국 페북 브랜드 웹샵 · 품절 관리(🔒)',
     t10:'🇰🇷 드림 카톡 미니샵', d10:'한국어·원화 전용 · 카톡 1:1 주문',
     b7:'테스트 · 실제 장부 안 건드림', t7:'🧪 드림 통합 1~5 테스트', d7:'실제 장부 안 건드림 · 테스트용 — 드림정산 + 아침포장 + 택배입력 + CS + 매출·셀러 사본',
-    b22:'새 앱 · 실제 장부에 저장', t22:'⭐ 드림 통합', d22:'정산 · 아침포장 · 택배입력 · CS · 매출을 한 앱에서',
+    b22:'실제 장부에 저장', t22:'⭐ 드림 통합', d22:'정산 · 아침포장 · 택배입력 · CS · 매출을 한 앱에서',
     t20:'🧪 당근·번장 출고 · 클로드 테스트', d20:'당근 · 번장 · 페북 · 카톡 출고지시서 연습', t21:'🧪 미니샵 · 클로드 테스트', d21:'장바구니 · 주문 · 품절 처리 연습',
     b9:'연습용 · 가짜 손님', t9:'🧪 드림 통합 · 테스트', d9:'가짜 데이터로 연습 — 빠른 판매 입력 · 남은 포장만 보기 · 되돌리기',
-    b23:'이전 버전 · 테스트', t23:'🧪 드림 당근 (이전 버전 · 테스트)', d23:'이전 드림당근 출고 체크 · ใบหยิบ เดิม',
+    b23:'이전 버전 · 테스트', t23:'🧪 드림 당근 (이전 버전 · 테스트)', d23:'가짜 주문으로 연습 · 실제 장부는 안 바뀌어요',
     note:'홈 화면에 추가하면 한 번에 열려요 · Dream Studio',
     ios_title:'📲 홈 화면에 앱으로 추가',
     ios_safari:'① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요',
@@ -242,10 +242,10 @@ const I18N = {
     t8:'🇹🇭 ดรีมห้องเสื้อ มินิช็อป', d8:'เว็บช้อปแบรนด์ Facebook ไทย · จัดการสินค้าหมด (🔒)',
     t10:'🇰🇷 ดรีม มินิช็อป Kakao', d10:'เฉพาะภาษาเกาหลี·เงินวอน · สั่งซื้อแชท Kakao 1:1',
     b7:'ทดสอบ · ไม่แตะข้อมูลจริง', t7:'🧪 ทดสอบ Dream รวม 1~5', d7:'ไม่แตะข้อมูลจริง · สำหรับทดสอบ — Dream Sales + แพ็กเช้า + กรอกพัสดุ + CS + ยอดขาย·ผู้ขาย (สำเนา)',
-    b22:'แอปใหม่ · บันทึกลงบัญชีจริง', t22:'⭐ Dream รวม', d22:'สรุปยอด · แพ็กเช้า · กรอกพัสดุ · CS · ยอดขาย ในแอปเดียว',
+    b22:'บันทึกลงบัญชีจริง', t22:'⭐ Dream รวม', d22:'สรุปยอด · แพ็กเช้า · กรอกพัสดุ · CS · ยอดขาย ในแอปเดียว',
     t20:'🧪 ใบส่งของ Karrot·Bunjang · ทดสอบ Claude', d20:'ฝึกทำใบส่งของ Karrot · Bunjang · FB · Kakao', t21:'🧪 มินิช็อป · ทดสอบ Claude', d21:'ฝึกตะกร้า · สั่งซื้อ · ปิดขายสินค้า',
     b9:'ฝึกใช้ · ลูกค้าสมมติ', t9:'🧪 Dream รวม · ทดสอบ', d9:'ฝึกด้วยข้อมูลสมมติ — กรอกขายเร็ว · ดูเฉพาะที่ยังไม่แพ็ก · ย้อนกลับได้',
-    b23:'เวอร์ชันเก่า · ทดสอบ', t23:'🧪 Dream Karrot (เวอร์ชันเก่า · ทดสอบ)', d23:'เช็คใบหยิบแบบเดิม · ใบหยิบ เดิม',
+    b23:'เวอร์ชันเก่า · ทดสอบ', t23:'🧪 Dream Karrot (เวอร์ชันเก่า · ทดสอบ)', d23:'ฝึกด้วยออเดอร์สมมติ · ไม่กระทบบัญชีจริง',
     note:'เพิ่มลงหน้าจอหลักเพื่อเปิดได้ในแตะเดียว · Dream Studio',
     ios_title:'📲 เพิ่มไปยังหน้าจอโฮม',
     ios_safari:'① กดปุ่มแชร์ (□↑) ด้านล่าง → ② เลือก \'เพิ่มไปยังหน้าจอโฮม\'',
@@ -262,10 +262,10 @@ const I18N = {
     t8:'🇹🇭 ดรีมห้องเสื้อ Mini Shop', d8:'Thai Facebook brand webshop · sold-out management (🔒)',
     t10:'🇰🇷 Dream Kakao Mini Shop', d10:'Korean · KRW only · KakaoTalk 1:1 order',
     b7:'TEST · does not touch live data', t7:'🧪 Dream Unified 1–5 Test', d7:'Does not touch live ledger · test only — Dream Sales + morning packing + parcel entry + CS + sales·sellers copy',
-    b22:'New app · saves to the live ledger', t22:'⭐ Dream Unified', d22:'Sales · packing · parcels · CS · revenue in one app',
+    b22:'Saves to the live ledger', t22:'⭐ Dream Unified', d22:'Sales · packing · parcels · CS · revenue in one app',
     t20:'🧪 Karrot·Bunjang Dispatch · Claude Test', d20:'Practice dispatch slips: Karrot · Bunjang · FB · Kakao', t21:'🧪 Mini Shop · Claude Test', d21:'Practice cart · orders · sold-out',
     b9:'Practice · fake customers', t9:'🧪 Dream Unified · Test', d9:'Practice with fake data — quick sale entry · to-pack filter · undo',
-    b23:'Old version · test', t23:'🧪 Dream Karrot (old version · test)', d23:'Old Dream Karrot pick check · previous ใบหยิบ',
+    b23:'Old version · test', t23:'🧪 Dream Karrot (old version · test)', d23:'Practice with fake orders · live ledger untouched',
     note:'Add to Home Screen for one-tap access · Dream Studio',
     ios_title:"📲 Add to Home Screen",
     ios_safari:"① Tap the Share button (□↑) below → ② choose 'Add to Home Screen'",
