@@ -1,0 +1,33 @@
+/* 클로드 테스트판 가짜 DB — 이 폰 안에서만 동작한다. 서버와 통신하지 않는다. */
+const S = window.TFS, L = new Set(), DEL = { __del: 1 }, cp = (o) => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
+const app = { name: 'test' }, user = { uid: 'claude-test' };
+export const initializeApp = () => app, getApp = () => app, getApps = () => [app];
+export const getAuth = () => ({ currentUser: user }), signInAnonymously = async () => ({ user }), onAuthStateChanged = (a, f) => { setTimeout(() => f(user)); return () => {}; };
+export const getFirestore = () => ({ type: 'test' }), initializeFirestore = getFirestore;
+export const deleteField = () => DEL, serverTimestamp = () => Date.now();
+const pathOf = (a) => a.map((x) => x && x.path !== undefined ? x.path : (typeof x === 'string' ? x : '')).filter(Boolean).join('/');
+export const collection = (...a) => ({ k: 'c', path: pathOf(a) });
+export const doc = (...a) => { let p = pathOf(a); if (a.length === 1 && a[0].k === 'c') p += '/' + Math.random().toString(36).slice(2, 12); return { k: 'd', path: p, id: p.split('/').pop() }; };
+export const where = (f, o, v) => ({ w: [f, o, v] }), orderBy = (f, d) => ({ o: [f, d] }), limit = (n) => ({ n });
+export const query = (c, ...q) => ({ ...c, q: [...(c.q || []), ...q] });
+const meta = { fromCache: false, hasPendingWrites: false };
+const snap = (p) => { const r = S.getItem(p), d = r ? JSON.parse(r) : undefined; return { id: p.split('/').pop(), ref: { k: 'd', path: p, id: p.split('/').pop() }, exists: () => d !== undefined, data: () => cp(d), get: (f) => d && d[f], metadata: meta }; };
+const OP = { '==': (a, b) => a === b, '!=': (a, b) => a !== b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b, in: (a, b) => b.includes(a), 'array-contains': (a, b) => Array.isArray(a) && a.includes(b) };
+const qsnap = (c) => {
+  const pre = c.path + '/'; let ds = [...S._m.keys()].filter((p) => p.startsWith(pre) && !p.slice(pre.length).includes('/')).sort().map(snap);
+  (c.q || []).forEach((q) => { if (q.w) ds = ds.filter((d) => OP[q.w[1]](d.data()[q.w[0]], q.w[2])); if (q.o) ds.sort((a, b) => { const x = a.data()[q.o[0]], y = b.data()[q.o[0]]; return (x < y ? -1 : x > y ? 1 : 0) * (q.o[1] === 'desc' ? -1 : 1); }); if (q.n) ds = ds.slice(0, q.n); });
+  return { docs: ds, size: ds.length, empty: !ds.length, forEach: (f) => ds.forEach(f), metadata: meta, docChanges: () => ds.map((d) => ({ type: 'added', doc: d })) };
+};
+const take = (r) => r.k === 'c' ? qsnap(r) : snap(r.path);
+const fire = (p) => L.forEach((l) => { if (l.r.k === 'd' ? l.r.path === p : p.slice(0, p.lastIndexOf('/')) === l.r.path) { clearTimeout(l.t); l.t = setTimeout(() => L.has(l) && l.f(take(l.r)), 5); } });
+const merge = (a, b) => { const o = { ...a }; for (const k in b) { const v = b[k]; if (v === undefined) continue; if (v && v.__del) delete o[k]; else if (v && typeof v === 'object' && !Array.isArray(v)) o[k] = merge(o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) ? o[k] : {}, v); else o[k] = v; } return o; };
+const wr = (r, d, o) => { const old = S.getItem(r.path); S.setItem(r.path, JSON.stringify(merge(o && o.merge && old ? JSON.parse(old) : {}, d))); fire(r.path); };
+const up = (r, d) => { if (!S.getItem(r.path)) throw new Error('not-found'); wr(r, d, { merge: true }); };
+const rm = (r) => { S.removeItem(r.path); fire(r.path); };
+export const getDoc = async (r) => snap(r.path), getDocFromServer = getDoc, getDocFromCache = getDoc;
+export const getDocs = async (c) => qsnap(c), getDocsFromServer = getDocs, getDocsFromCache = getDocs;
+export const setDoc = async (r, d, o) => wr(r, d, o), updateDoc = async (r, d) => up(r, d), deleteDoc = async (r) => rm(r);
+export const addDoc = async (c, d) => { const r = doc(c); wr(r, d); return r; };
+export const onSnapshot = (r, ...a) => { const f = a.find((x) => typeof x === 'function'), l = { r, f }; L.add(l); l.t = setTimeout(() => L.has(l) && f(take(r)), 30); return () => { clearTimeout(l.t); L.delete(l); }; };
+export const writeBatch = () => { const q = [], b = { set: (r, d, o) => (q.push(() => wr(r, d, o)), b), update: (r, d) => (q.push(() => up(r, d)), b), delete: (r) => (q.push(() => rm(r)), b), commit: async () => q.forEach((f) => f()) }; return b; };
+export const runTransaction = async (d, f) => { const b = writeBatch(); const r = await f({ get: getDoc, set: b.set, update: b.update, delete: b.delete }); await b.commit(); return r; };
