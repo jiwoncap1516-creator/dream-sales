@@ -239,10 +239,314 @@ function ddPhoneOf(txt){
   }
 
   
-window.UNI_HELP={kr:krDraft,parse:parseRawAddress,phone:"010-2269-6064"};
+window.UNI_HELP={kr:krDraft,parse:parseRawAddress,phone:"010-2269-6064",sys:'너는 한국 택배 송장에 들어갈 주소를 읽는 도우미다. 고객이 올린 사진(주소 캡처·메모·송장 라벨)과 사진 밑 글을 모두 함께 읽고, 아래 값을 JSON으로만 답한다.\n' +
+    '키: name(받는분 이름), phone(휴대폰 번호, 010-0000-0000 형식), zip(5자리 우편번호), address(도로명주소와 동·층·호 등 상세주소를 한 줄로), memo(배송 메모: 공동현관 비밀번호·문 앞·경비실 등)\n' +
+    '규칙: 사진과 글 중 한쪽에만 있는 값도 반드시 반영한다. 둘이 다르면 도로명주소·우편번호가 붙은 쪽을 쓰고, 애매하면 사진을 우선한다. 사진·글에 없는 값은 빈 문자열로 둔다. 추측해서 만들지 않는다. 태국어 이름은 그대로 적는다. 주소는 줄바꿈 없이 한 줄로 잇는다. 우편번호는 주소로 확실할 때만 적는다.' +
+    ' 고객이 지번 뒤에 층수를 띄어쓰기 없이 붙여 쓰는 경우가 있다(예: 272-24 층 401 호 → 실제는 272-2 + 4층 401호, 272-22층 201호 → 272-2 + 2층 201호). 번지와 층수가 붙었는지 확인해 address에는 지번과 층·호를 띄어 구분해 적고, 확실하지 않으면 원문에 보이는 그대로 적는다. 지번을 지어내지 않는다. memo 에는 공동현관 비밀번호·문 앞 등 배송에 필요한 숫자와 문구를 그대로 적는다.'};
+})();
+(function(){
+function pad2(n){return (n<10?"0":"")+n;}
+  var CRC_T = null;
+  function crc32(u8) {
+    if (!CRC_T) {
+      CRC_T = new Uint32Array(256);
+      for (var i = 0; i < 256; i++) {
+        var c = i;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_T[i] = c >>> 0;
+      }
+    }
+    var cr = 0xFFFFFFFF;
+    for (var j = 0; j < u8.length; j++) cr = CRC_T[(cr ^ u8[j]) & 0xFF] ^ (cr >>> 8);
+    return (cr ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) { return new TextEncoder().encode(s); }
+
+  function zipStore(files) {
+    var parts = [];
+    var central = [];
+    var offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+    var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+    files.forEach(function (f) {
+      var name = utf8(f.name);
+      var data = f.data;
+      var crc = crc32(data);
+      var head = new Uint8Array(30 + name.length);
+      var dv = new DataView(head.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, dosTime, true);
+      dv.setUint16(12, dosDate, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, name.length, true);
+      dv.setUint16(28, 0, true);
+      head.set(name, 30);
+      parts.push(head, data);
+      var cen = new Uint8Array(46 + name.length);
+      var cv = new DataView(cen.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cen.set(name, 46);
+      central.push(cen);
+      offset += head.length + data.length;
+    });
+    var cdSize = central.reduce(function (s, c) { return s + c.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    return parts.concat(central, [eocd]);
+  }
+
+  function xmlEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function colName(n) {
+    var s = '';
+    while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function sheetXml(rows, widths) {
+    var out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'];
+    if (widths && widths.length) {
+      out.push('<cols>');
+      widths.forEach(function (w, i) {
+        out.push('<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Number(w || 10) + '" customWidth="1"/>');
+      });
+      out.push('</cols>');
+    }
+    out.push('<sheetData>');
+    (rows || []).forEach(function (row, ri) {
+      out.push('<row r="' + (ri + 1) + '">');
+      (row || []).forEach(function (v, ci) {
+        var ref = colName(ci + 1) + (ri + 1);
+        if (v == null || v === '') return;
+        if (typeof v === 'number' && isFinite(v)) out.push('<c r="' + ref + '"><v>' + v + '</v></c>');
+        else out.push('<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>');
+      });
+      out.push('</row>');
+    });
+    out.push('</sheetData></worksheet>');
+    return out.join('');
+  }
+  function xlsxBlob(sheets) {
+    var names = [];
+    var files = [];
+    var ct = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+      '<Default Extension="xml" ContentType="application/xml"/>',
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'];
+    var wbSheets = [];
+    var wbRels = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'];
+    sheets.forEach(function (sh, i) {
+      var nm = String(sh.name || 'Sheet').replace(/[\[\]\*\/\\\?:]/g, ' ').trim().slice(0, 31) || ('Sheet' + (i + 1));
+      names.push(nm);
+      var sn = 'sheet' + (i + 1);
+      ct.push('<Override PartName="/xl/worksheets/' + sn + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+      wbSheets.push('<sheet name="' + xmlEsc(nm) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>');
+      wbRels.push('<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/' + sn + '.xml"/>');
+      files.push({ name: 'xl/worksheets/' + sn + '.xml', data: utf8(sheetXml(sh.rows, sh.widths)) });
+    });
+    ct.push('</Types>');
+    wbRels.push('<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>');
+    wbRels.push('</Relationships>');
+    var wb = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
+      '<sheets>' + wbSheets.join('') + '</sheets></workbook>'];
+    var styles = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+      '<fonts count="1"><font><sz val="11"/><name val="Malgun Gothic"/></font></fonts>',
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>',
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>',
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>',
+      '<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>',
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'];
+    var rels = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>',
+      '</Relationships>'];
+    var all = [
+      { name: '[Content_Types].xml', data: utf8(ct.join('')) },
+      { name: '_rels/.rels', data: utf8(rels.join('')) },
+      { name: 'xl/workbook.xml', data: utf8(wb.join('')) },
+      { name: 'xl/_rels/workbook.xml.rels', data: utf8(wbRels.join('')) },
+      { name: 'xl/styles.xml', data: utf8(styles.join('')) }
+    ].concat(files);
+    return new Blob(zipStore(all), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+    }, 4000);
+  }
+  function stampYmd() {
+    var d = new Date();
+    return String(d.getFullYear()) + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+  function stampHm() {
+    var d = new Date();
+    return pad2(d.getHours()) + pad2(d.getMinutes());
+  }
+
+  /* ── 2. CJ 로이스 32열 송장 ───────────────────────────── */
+  var CJ_HEAD = ['고객주문번호', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함',
+    '품목명', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함',
+    '주문자성명', '사용안함', '사용안함',
+    '받는분성명', '받는분전화번호', '받는분우편번호', '받는분주소(전체, 분할)', '배송메세지1',
+    '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함'];
+  var CJ_WIDTHS = [13, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 8, 8, 18, 15, 11, 52, 30, 8, 8, 8, 8, 8, 8];
+
+  /* CJ 송장 이름 규칙 (지원님이 정한 것 — 2026-12-21 지시로 원본 그대로)
+     · 직원이 올린 이름(영어 · 태국어 · 한국어)을 그대로 쓴다 — 줄이거나 음역하지 않는다
+       (Wannakangsai Punsiri → Wannakangsai Punsiri · สุวิตรา เฮืองฮุง → สุวิตรา เฮืองฮุง · 박민지 → 박민지)
+     · 이름이 한 글자일 때만 뒤에 '님'        (오 → 오님 · A → A님)
+     · 이름이 비면 페북 아이디 · 둘 다 비면 '고객님'
+     아침 출고 스캔(work/morning-dispatch/build_dispatch.py `cj_name`)도 같은 규칙이다 —
+     _tests/cj_name_unit.py 가 두 곳을 같은 표로 검사한다. */
+  function cjName(c) {
+    var n = String((c && c.name) || '').replace(/\s+/g, ' ').trim();
+    if (!n) n = String((c && c.fb) || '').replace(/\s+/g, ' ').trim();
+    if (!n) return '고객님';
+    return Array.from(n).length < 2 ? n + '님' : n;
+  }
+
+  /* ── 도로명없음(지번만 있는 주소) 판별 ─────────────────────────
+     CJ 로이스는 도로명주소만 자동 매칭한다. 지번만 있는 주소(농막·컨테이너 등)는
+     자동접수가 안 되므로 '도로명없음'으로 따로 모아 별도 엑셀로 접수한다.
+     · 도로명 = '~로 / ~길 / ~대로' 뒤에 건물번호 (예: 중앙로 1568 · 매정길 328-1)
+     · 지번만 = '~동 272-24 401호' 처럼 로/길 없이 번지로만 된 주소 */
+  var ROAD_RE = /[가-힣0-9]+(?:대로|로|길)\s*\d/;
+  var NO_ROAD_MSG = '농막 지번으로 꼭 부탁드려요';
+  function isNoRoad(addr) {
+    var a = String(addr || '').replace(/\s+/g, ' ').trim();
+    if (!a) return false;                 /* 주소가 비었으면 '주소 빈 칸'으로 따로 알린다 */
+    return !ROAD_RE.test(a);
+  }
+  function cjMsgOf(it) {
+    var msg = String(it.msg || '').trim();
+    if (isNoRoad(it.address) && msg.indexOf(NO_ROAD_MSG) === -1) {
+      msg = (msg ? msg + ' ' : '') + NO_ROAD_MSG;
+    }
+    return msg;
+  }
+
+  function cjRowsFrom(list) {
+    var rows = [CJ_HEAD.slice()];
+    (list || []).forEach(function (it, i) {
+      var r = new Array(32);
+      r[0] = 'DS-' + String(i + 1).padStart(3, '0');
+      r[8] = '의류';
+      r[18] = '드림스튜디오빈티지';
+      r[21] = cjName(it);
+      r[22] = String(it.phone || '010-2269-6064');
+      r[23] = String(it.zip || '');
+      r[24] = String(it.address || '');
+      r[25] = cjMsgOf(it);
+      rows.push(r);
+    });
+    return rows;
+  }
+
+  var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+  function cjBuildFiles(list) {
+    var missing = list.filter(function (c) { return !c.zip || !c.address; }).length;
+    /* 도로명 확인된 일반 건 / 도로명없음(지번만) 건을 나눠서 엑셀을 따로 낸다 */
+    var noRoad = list.filter(function (c) { return isNoRoad(c.address); });
+    var normal = list.filter(function (c) { return !isNoRoad(c.address); });
+    var ymd = stampYmd(), hm = stampHm();
+    var files = [];
+    try {
+      if (normal.length) {
+        files.push({
+          name: 'THAICJ' + ymd + '_' + hm + '.xlsx',
+          blob: xlsxBlob([{ name: 'Sheet1', rows: cjRowsFrom(normal), widths: CJ_WIDTHS }])
+        });
+      }
+      if (noRoad.length) {
+        files.push({
+          name: 'THAICJ_도로명없음_' + ymd + '_' + hm + '.xlsx',
+          blob: xlsxBlob([{ name: 'Sheet1', rows: cjRowsFrom(noRoad), widths: CJ_WIDTHS }])
+        });
+      }
+    } catch (e) { return null; }
+    return { files: files, missing: missing, noRoadN: noRoad.length };
+  }
+  function cjDownloadAll(files) {
+    files.forEach(function (f, i) {
+      if (i === 0) downloadBlob(f.blob, f.name);
+      else setTimeout(function () { downloadBlob(f.blob, f.name); }, 700 * i);
+    });
+  }
+  /* 실제 공유 — navigator.share({ files: [File…], title }) · 미지원/거절 시 'fallback' */
+  function cjShareFiles(files) {
+    var shareList = [];
+    var ok = !!(navigator.share && typeof File !== 'undefined');
+    if (ok) {
+      try {
+        shareList = files.map(function (f) {
+          return new File([f.blob], f.name, { type: XLSX_MIME });
+        });
+        if (navigator.canShare && !navigator.canShare({ files: shareList })) ok = false;
+      } catch (e) { ok = false; }
+    }
+    if (!ok) return Promise.resolve('fallback');
+    var title = files.length === 1 ? files[0].name : files.map(function (f) { return f.name; }).join(' + ');
+    try {
+      return navigator.share({ files: shareList, title: title }).then(
+        function () { return 'shared'; },
+        function (err) {
+          if (err && (err.name === 'AbortError' || err.code === 20)) return 'abort';
+          return 'fallback';
+        }
+      );
+    } catch (e) { return Promise.resolve('fallback'); }
+  }
+
+
+window.UNI_HELP.cj={build:cjBuildFiles,share:cjShareFiles,down:cjDownloadAll,rows:cjRowsFrom};
 })();
 </script>
-<script src="./engine.js?v=a2b9aa7a"></script>
+<script src="./engine.js?v=bfefbb74"></script>
 <script>UNI.krDraft=UNI_HELP.kr;UNI.PHONE=UNI_HELP.phone;</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1495,6 +1799,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
 #uniMsg{min-height:26px;margin-top:10px;font-weight:800;color:#B42318}.uni-g button,.uni-g a{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;background:#0F9D8A;color:#fff;font-size:17px;font-weight:900;text-decoration:none}.uni-g a{background:#fff;color:#0B6B5E;border:1.5px solid #0F9D8A}
 .testchip{display:none!important}
 </style>
+<style>.t3pk{display:flex;flex-direction:column;gap:6px;align-items:center;position:relative;width:100%;cursor:pointer}.t3pk input,.capbtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}label.capbtn{display:inline-flex;align-items:center;position:relative;cursor:pointer}#t3Ph:empty{display:none}#t3Ph{width:100%;padding-top:6px}.t3zx{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;overflow:auto}.t3zx img{max-width:100%;max-height:100%}.t3zx b{position:fixed;right:14px;top:14px;background:#fff;color:#111;border-radius:12px;padding:12px 16px;font-size:15px}.t3pb{display:flex;gap:8px}.t3pb label{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:2px solid #0F9D8A;color:#0B6B5E;background:#fff;font-weight:900;font-size:15px;text-align:center;line-height:1.25;cursor:pointer;position:relative}.t3pb label.sl{border-style:dashed;border-width:1.5px;font-size:13.5px}.t3pb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0}.t3ph{display:flex;flex-wrap:wrap;gap:8px}.t3ph span{position:relative;display:block}.t3ph img{width:74px;height:74px;object-fit:cover;border-radius:11px;border:1px solid #cfe6e1;display:block}.t3ph i{position:absolute;left:4px;bottom:4px;font:800 10.5px/1 system-ui,sans-serif;background:rgba(11,60,52,.85);color:#fff;border-radius:6px;padding:3px 5px}.t3ph button{position:absolute;right:-7px;top:-7px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#B42318;color:#fff;font-weight:900;font-size:13px}.t3tx{width:100%;min-height:96px;border:1.5px solid #cfe6e1;border-radius:13px;padding:11px 12px;font-size:16px;font-family:inherit;box-sizing:border-box;background:#fff}.t3j{margin-top:12px}.t3j label{display:block;font-size:13px;font-weight:800;color:#3a5b55;margin-top:9px}.t3j input,.t3j textarea{width:100%;box-sizing:border-box;min-height:46px;margin-top:4px;border:1.5px solid #cfe6e1;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;font-family:inherit;background:#fff}.t3j input.no,.t3j textarea.no{border-color:#F04438;background:#FFF5F4}.t3st{padding:10px 12px;border-radius:12px;font-size:14px;font-weight:800;background:#E7F6F2;color:#0B5A4E}.t3st.w{background:#FFF4D6;color:#7A4B00}.t3big{display:block;width:100%;max-height:420px;object-fit:contain;background:#eef5f3;border-radius:13px;margin:10px 0}.t3raw{white-space:pre-wrap;font-size:15px;font-weight:700;background:#F2F7F6;border-radius:12px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}.t3lab{border:2.5px solid #0B3C34;border-radius:12px;padding:4px 12px;margin:10px 0}.t3lab div{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #dfeae7}.t3lab div:last-child{border:0}.t3lab small{flex:0 0 58px;font-size:12.5px;font-weight:800;color:#51706a;padding-top:3px}.t3lab b{flex:1;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.t3lab .no b{color:#B42318}.t3q{text-align:center;font-weight:900;font-size:16px;margin:12px 0 8px}.t3pb button{flex:1;min-height:62px;border-radius:14px;font-weight:900;font-size:16px;line-height:1.3}.t3ok{background:#0F8A5F;color:#fff;border:0}.t3no{background:#fff;color:#B42318;border:2.5px solid #F04438}.t3gr{background:#fff;color:#0B5A4E;border:1.5px solid #9CC9BF}.t3o .t3pb .t3ok{flex:2}.t3ln{display:block;width:100%;min-height:46px;margin-top:10px;border:0;background:none;color:#0B6B5E;font-weight:800;font-size:14px;text-decoration:underline}.t3bl{font-size:13px;font-weight:800;color:#3a5b55;margin:2px 0 -2px}.t3by{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}.t3by button{flex:0 0 auto;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #9CC9BF;background:#fff;color:#0B3C34;font-weight:800;font-size:14.5px}.t3by button.on{background:#0B6B5E;color:#fff;border-color:#0B6B5E}.t3oh{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 10px;font-size:20px;font-weight:900}.t3oh span{font-size:14px;background:#FFE9B3;color:#6B4300;padding:6px 12px;border-radius:20px}.t3o{margin-bottom:14px}#t3Own details{margin-bottom:12px}#t3Own summary{font-weight:900;font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer}.t3sm{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #dfeae7;font-size:14px}.t3sm span{flex:1;min-width:0;overflow-wrap:anywhere}.t3sm button{min-height:44px;padding:0 13px;border-radius:12px;border:1.5px solid #9CC9BF;background:#fff;color:#0B5A4E;font-weight:800}.t3st.e{background:#FEECEA;color:#9B1C12}.bitem .t3ph{margin-top:8px}</style>
 </head>
 <body>
 <div id="uniGate"></div>
@@ -1538,7 +1843,8 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
     catch (e) { var n = new Date(); return iso(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
   }
-  function isoDateOf(v) { return String(v || '').slice(0, 10); }
+  /* 저장된 시각(…Z)은 세계 표준시라 한국 날짜로 바꿔서 센다 (안 그러면 아침 9시 전 것이 어제로 들어간다) */
+  function isoDateOf(v) { v = String(v || ''); var n = /T\d\d:.*Z$/.test(v) ? Date.parse(v) : 0; return n ? new Date(n + 32400000).toISOString().slice(0, 10) : v.slice(0, 10); }
   function nowIso() { return new Date().toISOString(); }
 
   /* ── 1. 저장소 : 실제 장부 (engine.js) ── */
@@ -1960,7 +2266,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var html = headerHTML() + calbarHTML();
     html += '<nav class="menu" aria-label="1~5 메뉴">';
     html += hubCard(1, ICONS[1], t('hub1'), tf('hub1s', st.n), st.n + t('itemsN'));
-    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', pkBoardRows(d).length), cx('left') + ' ' + cxPackLeft() + cx('ppl'));
+    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', pkBoardRows(d).length), pkBoardRows(d).length + t('pplN'));
     html += hubCard(3, ICONS[3], t('hub3'), t('hub3s'), '');
     html += hubCard(4, ICONS[4], t('hub4'), tf('hub4s', csN), csN + t('itemsN'));
     html += '<button class="mcard" data-act="go" data-v="tab5"><span class="mnum">5</span><span class="mtx"><span class="mt1"><span class="em">' + ICONS[5] + '</span><b>' + t('hub5') + '</b></span><span class="mt2">' + t('hub5s') + '</span></span>' + (SET.owner ? '<span class="mlock open">🔓 ' + t('owner') + '</span>' : '<span class="mlock">🔒 ' + t('owner') + '</span>') + '<span class="mgo">›</span></button>';
@@ -1982,7 +2288,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     if (SET.owner) {
       html += '<div class="modebar"><div class="mtxt">🔓 <b>사장님 모드</b> — 매출 · 셀러 실적까지 보여요</div><button class="obtn" data-act="lockbtn">🔒 잠금</button></div>';
     } else {
-      html += '<div class="modebar"><div class="mtxt">🔒 <b>' + cx('slim') + '</b></div>' + ('<button class="obtn" data-act="pin" data-for="owner">🔑 사장님</button>') + '</div>';
+      html += '<div class="modebar"><div class="mtxt">🔒 <b>직원 모드</b> — 정산서 · 최근 내역 · 실시간 매출을 볼 수 있어요<small>셀러 정산 · 매출 탭은 사장님만</small></div>' + ('<button class="obtn" data-act="pin" data-for="owner">🔑 사장님</button>') + '</div>';
     }
     html += '<div class="seg"><button class="segb' + (state.sub1 === 'summary' ? ' on' : '') + '" data-act="sub1" data-s="summary">📊 ' + esc(t('sum')) + '</button><button class="segb' + (state.sub1 === 'cust' ? ' on' : '') + '" data-act="sub1" data-s="cust">📋 ' + esc(t('cust')) + '</button></div>';
     html += calbarHTML();
@@ -1996,7 +2302,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var html = '<section class="v2card"><div class="kpi"><div class="kpi-l">' + t('kpiToday') + ' ' + mdLabel(st.d) + '</div><div class="kpi-v">' + money(st.total) + '<small>원</small></div><div class="kpi-s"><b>' + st.n + '건</b> · 손님 <b>' + st.cust + '명</b> · 평균 <b>' + money(avg) + '원</b></div></div>';
     html += '<div class="split"><div class="sp"><i>✔ ' + t('paidOk') + '</i><b class="g">' + st.paidN + '</b></div><div class="sp"><i>⏳ ' + t('unpaid') + '</i><b class="r">' + money(st.unpaidSum) + '</b></div><div class="sp"><i>📦 ' + t('packed') + '</i><b>' + st.packedN + ' / ' + st.n + '</b></div></div>';
     html += '<div class="pbar"><i style="width:' + pct + '%"></i></div><div class="pbar-l"><span>포장 ' + pct + '%</span><span>남은 ' + left + '건</span></div></section>';
-    html = quickCard() + html;
+    html += quickCard();
     html += recentCard(st);
     return html;
   }
@@ -2015,7 +2321,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       + '<div class="qf-f"><label>페북</label><input id="v2Fb" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(f.fb) + '" placeholder="페북ID"></div>'
       + '<div class="qf-f f-am"><label>가격</label><input id="v2Amt" inputmode="decimal" autocomplete="off" value="' + esc(f.amt) + '" placeholder="8=8,000"></div>'
       + '</div>';
-    html += '<div id="cxWarnBox">' + cxWarnHTML() + '</div>' + cxRecent();
+    html += '<div id="cxWarnBox">' + cxWarnHTML() + '</div>';
     html += '<button class="addbtn" data-act="addsale">' + esc(t('addSale')) + '</button>';
     html += '<div class="q-mini"><label><input type="checkbox" id="v2AutoNo"' + (f.autoNo ? ' checked' : '') + '> 번호 자동(+1)</label><span>입력일</span><button class="chipbtn" data-act="cal">📅 ' + mdShort(state.date) + '</button><button class="chipbtn" data-act="excelday" style="margin-left:auto">📄 오늘 엑셀 저장</button></div>';
     html += '</section>';
@@ -2590,7 +2896,6 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       + '<div class="pc-amt">' + money(g.total) + '<small>' + esc(pkUnit()) + '</small></div></div>'
       + '<div class="pc-badges"><span class="pc-cnt">' + pkS('cnt', { n: g.items.length }) + '</span>' + fbPill
       + '<span class="pc-acts">' + acts + '</span></div>'
-      + (g.items.length && g.items.every(function (x) { return x.ko; }) ? '<div class="cx-ko">' + cx('keepOnly') + '</div>' : '')
       + '<div class="pc-state-row">' + pay + '</div>'
       + '<div class="pc-items">' + itemsHtml + '</div>' + pkBarHTML(v42, false) + '</article>';
   }
@@ -2619,10 +2924,8 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     if (String(state.q || '').trim()) return pkResultsHTML();
     var rows = pkBoardRows(state.date);
     if (!rows.length) return '<div class="v35-packempty">' + esc(pkS('packEmpty', { d: pkDatePill(state.date) })) + '</div>';
-    var vis = rows.filter(function (r) { return CX.pf === 'all' || (CX.pf === 'done') === !!r.st.packed; });
-    return pkSumHTML(rows, state.date) + cxPackBar(rows) + '<div class="v35-packlist">'
-      + (vis.length ? '' : '<div class="v35-packempty">' + cx(CX.pf === 'left' ? 'allDone' : 'empty') + '</div>')
-      + vis.map(function (r) { return pkCard(r.g, r.st, r.v42); }).join('') + '</div>';
+    return pkSumHTML(rows, state.date) + '<div class="v35-packlist">'
+      + rows.map(function (r) { return pkCard(r.g, r.st, r.v42); }).join('') + '</div>';
   }
   function pkToggle(key) {
     var gs = pkGroups(state.date), g = null;
@@ -2940,7 +3243,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
   function t3ItemHTML(it) {
     var isNew = isoDateOf(it.addedAt) === state.date;
     return '<div class="bitem' + (isNew ? ' new' : '') + '"><div class="b1"><span class="fbc">페이스북</span><b>' + esc(it.fb || it.name || '-') + '</b><span class="dt">' + (isNew ? '오늘' : (it.addedAt ? mdShort(isoDateOf(it.addedAt)) : '—')) + '</span></div>'
-      + '<div class="b2">' + esc([it.name, it.phone].filter(Boolean).join(' · ') || '이름·전화 없음') + '<br>' + esc(it.address || '주소 없음') + (it.zip ? ' (' + esc(it.zip) + ')' : '') + '</div></div>';
+      + '<div class="b2">' + esc([it.name, it.phone].filter(Boolean).join(' · ') || '이름·전화 없음') + '<br>' + esc(it.address || '주소 없음') + (it.zip ? ' (' + esc(it.zip) + ')' : '') + '</div>' + T3.pics(it) + '</div>';
   }
   function t3ResultsHTML() {
     var its = itemsSorted();
@@ -2968,16 +3271,126 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     html += '<div id="t3Results">' + t3ResultsHTML() + '</div>';
     html += '<section class="v2card t3-card"><div class="ch"><span>✍️ 택배 정보 붙이기</span><span class="r">한 명씩</span></div>';
     html += '<div class="fld"><label>페이스북 아이디</label><div class="inbox"><span>👤</span><input id="t3fb" value="' + esc(state.t3.fb) + '" placeholder="페이스북 아이디" autocomplete="off"></div></div>';
-    html += '<div class="pastebox"><div style="font-size:22px">📋</div><div class="pt1">주소 글 붙여넣기</div><div class="pt2">사진 · CJ 송장 엑셀은 아래 드림 택배에서 해요</div><textarea id="t3text" placeholder="고객이 준 주소 글을 여기에 붙여넣기 (이름 · 전화 · 주소)">' + esc(state.t3.text) + '</textarea></div>';
+    html += T3.html();
     html += '<button class="bigbtn" data-act="addparcel">보드에 추가</button></section>';
     var done = !!(D.dkv.t3done || {})[state.date];
-    html += '<div style="height:64px"></div><div class="botbar has-fix"><button class="bb-main bb-dark" data-act="shipdone">' + (done ? '✓ 오늘 송장 등록 완료됨' : '✅ 오늘 송장 등록 완료') + '</button><a class="bb-ghost" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#0B6B5E;border:1.5px solid #0F9D8A;border-radius:14px;background:#fff;font-weight:900;font-size:14px;min-height:46px" href="/dream-delivery/">📷 드림 택배 열기</a></div>';
+    html += '<div style="height:64px"></div><div class="botbar has-fix"><button class="bb-main bb-dark" data-act="shipdone">' + (done ? '✓ 오늘 송장 등록 완료됨' : '✅ 오늘 송장 등록 완료') + '</button><button class="bb-ghost" data-act="excel">🤖 AI 엑셀 만들기</button></div>';
     return html;
   }
+
+  /* ── 택배입력 : 주소 사진 · 입금 캡처 (정식판에만 · build.py 가 끼워 넣는다) ──
+     저장 모양은 드림 택배와 같다 : addrImgs(긴 변 900) · addrThumbs(420) · photos[{kind:'slip'}]
+     장부 한 칸은 1MB 까지라, 모두 합쳐 64만 자를 넘으면 사진을 조금씩 더 줄여서 꼭 들어가게 한다 */
+  var T3 = (function () {
+    var P = [], work = 0, MAX = 6, LIM = 640000;
+    function draw(img, side, q) { var w = img.width || img.naturalWidth, h = img.height || img.naturalHeight, k = Math.min(1, side / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
+    function byTag(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+    function open(f) { var tag = function () { var u = URL.createObjectURL(f); return byTag(u).finally(function () { setTimeout(function () { URL.revokeObjectURL(u); }, 3000); }); }; return window.createImageBitmap ? createImageBitmap(f, { imageOrientation: 'from-image' }).catch(tag) : tag(); }
+    function size() { return P.reduce(function (a, p) { return a + p.full.length + (p.thumb || '').length; }, 0); }
+    async function fit() { var step = [[900, .6], [760, .55], [640, .5], [520, .45]], i, n; for (i = 0; i < step.length && size() > LIM; i++) for (n = 0; n < P.length; n++) P[n].full = draw(await byTag(P[n].full), step[i][0], step[i][1]); }
+    async function files(list, kind) {
+      var a = Array.prototype.filter.call(list || [], function (f) { return f && /^image\//.test(f.type || 'image/'); }); if (!a.length) return;
+      if (P.length + a.length > MAX) { toast('사진은 한 명에 ' + MAX + '장까지예요 · ใส่รูปได้สูงสุด ' + MAX); a = a.slice(0, Math.max(0, MAX - P.length)); } if (!a.length) return;
+      work++; paint();
+      for (var i = 0; i < a.length; i++) { try { var im = await open(a[i]); P.push({ kind: kind, full: draw(im, 900, .75), thumb: draw(im, 420, .62) }); if (im.close) im.close(); } catch (e) { toast('열 수 없는 사진이 있어요 · เปิดรูปไม่ได้'); } paint(); }
+      try { await fit(); } catch (e) {} work--; paint();
+    }
+    function thumbs() { return P.map(function (p, i) { return '<span><img src="' + p.thumb + '" alt="" data-t3="zoom" data-i="' + i + '"><i>' + (p.kind === 'slip' ? '입금·글' : '주소') + '</i><button type="button" data-t3="del" data-i="' + i + '" aria-label="사진 빼기">✕</button></span>'; }).join('') + (work ? '<div class="t3st">사진 준비 중…</div>' : ''); }
+    function paint() { var e = document.getElementById('t3Ph'), c = document.querySelector('#t3Cap span'); if (e) e.innerHTML = thumbs(); if (c) { c.textContent = capTxt(); c.parentNode.classList.toggle('on', c.textContent.charAt(0) === '✓'); } }
+    function capTxt() { return P.some(function (p) { return p.kind === 'slip'; }) ? TH('✓ 입금 캡처 추가됨', '✓ ใส่สลิปแล้ว') : '+ 입금 캡처 (선택)'; }
+    /* 모양은 원래 드림통합 그대로 : 점선 칸을 누르면 사진첩, 길게 누르면 붙여넣기 */
+    function html() {
+      return '<div class="pastebox"><label class="t3pk"><div style="font-size:22px">📷</div><div class="pt1">주소 사진 · 글 붙여넣기</div><div class="pt2">눌러서 사진 고르기 · 길게 눌러 붙여넣기</div><input type="file" accept="image/*" multiple data-t3f="addr" aria-label="주소 사진 고르기"></label><div class="t3ph" id="t3Ph">' + thumbs() + '</div><textarea id="t3text" placeholder="고객이 준 주소 글을 여기에 붙여넣기 (이름 · 전화 · 주소)">' + esc(state.t3.text) + '</textarea></div>'
+        + '<label class="capbtn" id="t3Cap"><span>' + capTxt() + '</span><input type="file" accept="image/*" multiple data-t3f="slip" aria-label="입금 캡처 고르기"></label>';
+    }
+    function add(fb, txt) {
+      var ad = P.filter(function (p) { return p.kind === 'addr'; });
+      if (size() > 680000) { toast('사진이 너무 커요. 한 장 빼고 다시 눌러 주세요 · รูปใหญ่เกินไป ลบ 1 รูป'); return null; }
+      var it = UNI.parcel(fb, txt, UNI_HELP.parse, { imgs: ad.map(function (p) { return p.full; }), thumbs: ad.map(function (p) { return p.thumb; }), slips: P.filter(function (p) { return p.kind === 'slip'; }).map(function (p) { return p.full; }) });
+      P = []; if (ad.length || txt) read(it.id); return it;
+    }
+    /* AI 가 뒤에서 읽어 채운다. 못 읽어도 사진은 이미 저장됐고, 사장님이 '🤖 AI 엑셀 만들기' 안에서 보고 채운다 */
+    var RUN = {}, BAD = {};
+    function read(id) {
+      RUN[id] = 1; delete BAD[id]; sync();
+      UNI.readAddr(id).then(function (r) {
+        delete RUN[id]; if (!r.ok) BAD[id] = r.why; sync(); var it = UNI.item(id) || {}, n = it.fb || it.name || '';
+        toast(r.ok ? '🤖 ' + TH('주소를 읽었어요', 'อ่านที่อยู่แล้ว') + ' · ' + n : '📷 ' + TH('사진은 저장됐어요. 주소는 사장님이 보고 적어요', 'บันทึกรูปแล้ว ไม่ต้องพิมพ์ เจ้าของจะกรอกให้') + ' · ' + n);
+      });
+    }
+    var WHY = { blank: '사진에서 주소를 못 찾았어요', key: 'AI 열쇠가 없거나 막혔어요', limit: 'AI 사용 한도가 찼어요', net: 'AI에 연결하지 못했어요' };
+    function photos(it) { var t = it.addrThumbs || [], o = []; (Array.isArray(it.addrImgs) ? it.addrImgs : []).forEach(function (u, i) { if (/^data:image\//.test(u)) o.push({ u: u, t: /^data:/.test(t[i] || '') ? t[i] : u, k: '주소' }); }); (Array.isArray(it.photos) ? it.photos : []).forEach(function (p) { var u = typeof p === 'string' ? p : (p && p.src) || ''; if (/^data:image\//.test(u)) o.push({ u: u, t: u, k: '입금·글' }); }); return o; }
+    function big(it) { var a = photos(it); if (!a.length) return it.raw ? '<div class="t3raw">' + esc(it.raw) + '</div>' : '<div class="t3st w">사진이 없어요 · ไม่มีรูป</div>'; return '<img class="t3big" src="' + esc(a[0].u) + '" alt="' + a[0].k + ' 사진" data-t3="big" data-id="' + esc(it.id) + '" data-i="0">' + (a.length > 1 ? pics(it, 1) : '') + (it.raw ? '<div class="t3raw">' + esc(it.raw) + '</div>' : ''); }
+    function TH(k, t) { return SET.lang === 'th' ? t : k; }
+    function lab(it) { var l = function (n, v) { return '<div class="' + (v ? '' : 'no') + '"><small>' + n + '</small><b>' + esc(v || TH('비어 있어요', 'ว่าง')) + '</b></div>'; }; return '<div class="t3lab">' + l(TH('받는 분', 'ผู้รับ'), it.name || it.fb) + l(TH('전화', 'โทร'), it.phone) + l(TH('우편번호', 'รหัสไปรษณีย์'), it.zip) + l(TH('주소', 'ที่อยู่'), it.address) + l(TH('메모', 'หมายเหตุ'), it.msg) + '</div>'; }
+    /* ── 사장 확인 : 드림 택배 drReview · owner-ok 와 같은 규칙 (그날 넣은 손님 · 보류 아님 · 아직 확인 전) ── */
+    var OE = {}, OL = null;
+    function okd(c) { return !!c.ownerAt || (c.approved === true && c.ownerAt === undefined); }
+    function dayOf(c) { return isoDateOf(c.addedAt || c.csAt || c.holdAt || c.addrAt || c.ownerAt || ''); }
+    function today(f) { return D.board.filter(function (c) { return dayOf(c) === state.date && f(c); }); }
+    function wait() { return today(function (c) { return !c.hold && !okd(c); }); }
+    function ship() { return today(function (c) { return !!c.approved && !c.hold && okd(c); }); }
+    function held() { return today(function (c) { return !!c.hold; }); }
+    function ocard(c) {
+      var e = OE[c.id], i = function (k, l, x) { return '<label>' + l + (x ? '<textarea rows="2" data-t3o="' + k + '" data-id="' + esc(c.id) + '">' + esc(e[k]) + '</textarea>' : '<input data-t3o="' + k + '" data-id="' + esc(c.id) + '" value="' + esc(e[k]) + '" autocomplete="off">') + '</label>'; }, b = function (a, cls, l) { return '<button type="button" class="' + cls + '" data-t3="' + a + '" data-id="' + esc(c.id) + '">' + l + '</button>'; };
+      return '<article class="v2card t3j t3o" data-oid="' + esc(c.id) + '"><div class="ch"><span>' + esc(c.fb || c.name || '-') + '</span></div>' + (RUN[c.id] ? '<div class="t3st">🤖 AI가 주소를 읽고 있어요…</div>' : BAD[c.id] ? '<div class="t3st w">' + (WHY[BAD[c.id]] || WHY.net) + '. 고치기를 눌러 적어 주세요</div>' : '') + big(c)
+        + (e ? i('name', '받는 분') + i('phone', '전화') + i('zip', '우편번호') + i('address', '주소', 1) + i('msg', '메모') + '<div class="t3pb" style="margin-top:12px">' + b('osave', 'bigbtn', '저장') + b('ocancel', 't3ln', '닫기') + '</div>' : lab(c) + '<div class="t3pb">' + b('ook', 't3ok', '✅ 확인<br>송장 대상으로') + b('oedit', 't3gr', '✏️<br>고치기') + b('ohold', 't3gr', '📦<br>킵·보류') + '</div>' + (photos(c).some(function (p) { return p.k === '주소'; }) && !RUN[c.id] ? b('again', 't3ln', '🤖 사진 다시 읽기') : '')) + '</article>';
+    }
+    function small(c, act, l) {  return '<div class="t3sm"><span><b>' + esc(c.fb || c.name || '-') + '</b><br>' + esc([c.name, c.address].filter(Boolean).join(' · ')) + '</span>' + (act ? '<button type="button" data-t3="' + act + '" data-id="' + esc(c.id) + '">' + l + '</button>' : '') + '</div>'; }
+    /* ── 🤖 AI 엑셀 만들기 : 사장 확인 → 송장 대상 → CJ 엑셀 (드림 택배와 같은 32칸 · 같은 파일 이름 · 같은 보관함) ── */
+    function fold(k, l, a) { return '<details class="v2card"' + (OL === k ? ' open' : '') + '><summary data-t3l="' + k + '">' + l + '</summary>' + a + '</details>'; }
+    function body() {
+      var w = wait(), s = ship(), h = held(), g = UNI.shipLog(state.date), o = SET.owner, x = '<div id="t3Sheet">';
+      if (o) x += '<div class="t3oh"><b>👀 사장 확인</b><span>' + (w.length ? w.length + '명 남음' : '다 봤어요 ✅') + '</span></div>' + w.map(ocard).join('');
+      else if (w.length) x += '<div class="t3st w">' + TH('사장님 확인을 기다리는 손님 ' + w.length + '명', 'รอเจ้าของตรวจ ' + w.length + ' คน') + '</div>';
+      if (s.length) x += fold('s', '🚚 ' + TH('송장 대상 ', 'รายการส่ง ') + s.length + TH('명', ' คน'), s.map(function (c) { return o ? small(c, 'oback', '↩ 되돌리기') : small(c); }).join('')) + '<button type="button" class="bigbtn" data-t3="xls">📄 ' + TH('송장 엑셀 받기 · ' + s.length + '명', 'รับไฟล์ใบส่ง · ' + s.length + ' คน') + '</button>';
+      else x += '<div class="v2card t3st">' + mdLabel(state.date) + ' · ' + TH('지금 뽑을 송장이 없어요', 'ยังไม่มีใบส่ง') + '</div>';
+      if (g.length) x += fold('g', '📂 ' + mdShort(state.date) + ' ' + TH('뽑은 송장 ', 'ออกใบแล้ว ') + g.length + TH('명', ' คน'), g.map(function (c) { var n = o && UNI.item(c.id); return n && !n.approved && !n.hold ? small(c, 'oredo', '↩ 다시 넣기') : small(c); }).join('') + '<button type="button" class="t3ln" data-t3="xlsre">📄 ' + TH('이 날 엑셀 다시 받기', 'รับไฟล์อีกครั้ง') + '</button>');
+      if (o && h.length) x += fold('h', '📦 킵·보류 ' + h.length + '명', h.map(function (c) { return small(c, 'ofree', '보류 풀기'); }).join(''));
+      return x + '</div>';
+    }
+    function sheet() { openSheet('🤖 AI 엑셀 만들기', body()); }
+    function sync(f) { var e = document.getElementById('t3Sheet'), a = document.activeElement; if (!e || (!f && a && e.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName))) return; var b = e.closest('.sh-b'), q = b && b.scrollTop, v = e.closest('.sheet'), y = v && v.scrollTop; e.outerHTML = body(); if (b) b.scrollTop = q; if (v) v.scrollTop = y; }
+    function excel(list, re) {
+      var R0 = UNI_HELP.cj.build(list); if (!R0 || !R0.files.length) { toast('엑셀을 만들지 못했어요. 다시 눌러 주세요'); return; }
+      var done = function () { var n = re ? 0 : UNI.shipped(list.map(function (c) { return c.id; })); if (n) { render(); sync(1); } toast('📄 ' + list.length + TH('명', ' คน') + (R0.noRoadN ? ' · 도로명없음 ' + R0.noRoadN + '명은 따로' : '') + (n ? ' · ' + TH('보관함에 넣었어요', 'เก็บแล้ว') : '')); };
+      (SET.owner ? UNI_HELP.cj.share(R0.files) : Promise.resolve('fallback')).then(function (k) { if (k === 'abort') { toast('공유를 취소했어요'); return; } if (k === 'fallback') UNI_HELP.cj.down(R0.files); done(); });
+    }
+    function zoom(u) { var z = document.createElement('div'); z.className = 't3zx'; z.innerHTML = '<img alt="" src="' + esc(u) + '"><b>✕ 닫기 · ปิด</b>'; z.addEventListener('click', function (e) { e.stopPropagation(); z.remove(); }); document.body.appendChild(z); }
+    function pics(it, from) { var a = photos(it).slice(from || 0); return a.length ? '<div class="t3ph">' + a.map(function (p, i) { return '<span><img src="' + esc(p.t) + '" alt="' + p.k + ' 사진" data-t3="big" data-id="' + esc(it.id) + '" data-i="' + (i + (from || 0)) + '"><i>' + p.k + '</i></span>'; }).join('') + '</div>' : ''; }
+    document.addEventListener('change', function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute('data-t3f'); if (!k) return; var l = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; files(l, k); });
+    document.addEventListener('paste', function (e) { if (!document.getElementById('t3Ph')) return; var d = e.clipboardData, l = []; if (!d) return; Array.prototype.forEach.call(d.items || [], function (x) { if (x.kind === 'file' && /^image\//.test(x.type)) { var f = x.getAsFile(); if (f) l.push(f); } }); if (!l.length) l = Array.prototype.filter.call(d.files || [], function (f) { return /^image\//.test(f.type); }); if (l.length) { e.preventDefault(); files(l, 'addr'); } });
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-t3]'); if (!b) return; var a = b.getAttribute('data-t3'), i = +b.getAttribute('data-i');
+      if (a === 'del') { P.splice(i, 1); paint(); } else if (a === 'zoom') { if (P[i]) zoom(P[i].full); } else if (a === 'big') { var it = UNI.item(b.getAttribute('data-id')); var ph = it ? photos(it)[i] : null; if (ph) zoom(ph.u); }
+      else if (a === 'xls') { var L = ship(); if (L.length) excel(L); }
+      else if (a === 'xlsre') excel(UNI.shipLog(state.date), 1);
+      else if (a === 'again') read(b.getAttribute('data-id'));
+      else if (a.charAt(0) === 'o') own(a, b.getAttribute('data-id'));
+    });
+    function own(a, id) {
+      var c = UNI.item(id), at = new Date().toISOString(), say = ''; if (!c || !SET.owner) return;
+      if (a === 'oedit') { OE[id] = { name: c.name || '', phone: c.phone || '', zip: c.zip || '', address: c.address || '', msg: c.msg || '' }; sync(1); return; }
+      if (a === 'ocancel') { delete OE[id]; sync(1); return; }
+      var p = null;
+      if (a === 'ook') { if (!String(c.address || '').trim()) { toast('주소가 비어 있어요. 고치기를 먼저 눌러 주세요'); return; } p = { approved: true, hold: false, ownerAt: at, addrAt: at, ai2: null }; if (!String(c.phone || '').trim()) p.phone = UNI.PHONE; if (!String(c.msg || '').trim()) p.msg = '외국인사진필수'; if (!String(c.name || '').trim()) p.name = c.fb || ''; say = '✅ 송장 대상으로 보냈어요'; }
+      else if (a === 'ohold') { p = { hold: true, approved: false, holdAt: at }; say = '📦 킵·보류로 옮겼어요'; }
+      else if (a === 'ofree') { p = { hold: false }; say = '보류를 풀었어요'; }
+      else if (a === 'oback') { p = { approved: false, ownerAt: null }; say = '사장 확인으로 되돌렸어요'; }
+      else if (a === 'oredo') { p = { approved: true, hold: false }; say = '송장 대상에 다시 넣었어요'; }
+      else if (a === 'osave') { p = { roadSrc: 'owner', roadAt: at, ai2: null }; var e = OE[id] || {}; ['name', 'phone', 'zip', 'address', 'msg'].forEach(function (k) { p[k] = String(e[k] || '').replace(/\s+/g, ' ').trim(); }); delete OE[id]; say = '저장했어요'; }
+      if (p && UNI.parcelEdit(id, p)) { delete BAD[id]; render(); sync(1); toast(say); }
+    }
+    document.addEventListener('input', function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute('data-t3o'), o = k && OE[e.target.getAttribute('data-id')]; if (o) o[k] = e.target.value; });
+    document.addEventListener('click', function (e) { var m = e.target && e.target.closest && e.target.closest('[data-t3l]'); if (m) { var v = m.getAttribute('data-t3l'); OL = OL === v ? null : v; } });
+    return { html: html, add: add, sheet: sheet, sync: sync, pics: pics, count: function () { return P.length; }, busy: function () { return work > 0; } };
+  })();
+
   function addParcel() {
     var fb = String(state.t3.fb || '').trim(), txt = String(state.t3.text || '').trim();
-    if (!fb && !txt) { toast('페이스북 아이디나 주소 글을 넣어 주세요'); return; }
-    var it = UNI.parcel(fb, txt, UNI_HELP.parse);
+    if (T3.busy()) { toast('사진을 준비하고 있어요. 잠깐만요 · รอสักครู่'); return; }
+    if (!fb && !txt && !T3.count()) { toast('페이스북 아이디나 주소 글·사진을 넣어 주세요 · ใส่ชื่อหรือรูปก่อน'); return; }
+    var it = T3.add(fb, txt); if (!it) return;
     state.t3 = { fb: '', text: '', cap: false };
     toast('보드에 추가됨 · ' + (it.fb || it.name || it.phone));
     render();
@@ -4103,7 +4516,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       case 'zoomclose': closeModal(); break;
       case 'addparcel': addParcel(); break;
       case 'shipdone': { var n = D.items.filter(function (x) { return isoDateOf(x.addedAt) === state.date; }).length; D.dkv.t3done[state.date] = Date.now(); save('dkv'); toast('✅ 오늘 송장 ' + n + '건 등록 완료로 표시했어요'); render(); break; }
-      case 'excel': openExcelT3(); break;
+      case 'excel': T3.sheet(); break;
       case 'csf': state.csFilter = el.getAttribute('data-t'); render(); break;
       case 'csclear': {
         state.csQ = ''; var ci0 = $('#csQ'); if (ci0) ci0.value = '';
@@ -4354,7 +4767,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     if (comp || $('#modalRoot').innerHTML || state.edit || RV.editDay || (typing && (Date.now() - lastKey < 1500 || !/^(v2No|v2Tt|v2Fb|v2Amt|sndQ|csQ|t3Q|pkQ|t3fb|t3text)$/.test(a.id)))) { lateT = setTimeout(late, 700); return; }
     var p = typing && a.selectionStart; render(); var n = typing && document.getElementById(a.id); if (n && p != null) { try { n.setSelectionRange(p, p); } catch (e) {} }
   }
-  UNI.onChange(function () { PKC = null; RV.manual = D.manual; late(); });
+  UNI.onChange(function () { PKC = null; RV.manual = D.manual; T3.sync(); late(); });
   setInterval(function () { var n = seoulToday(); if (n !== TODAY && !UNI.waiting() && !state.form.tt && !state.form.fb) { if (state.date === TODAY) { try { sessionStorage.removeItem(UNI.zone + 'uni_d'); } catch (e) {} } location.reload(); } }, 30000);
   window.__DUT_READY__ = true;
 })();

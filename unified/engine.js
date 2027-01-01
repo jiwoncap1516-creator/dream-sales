@@ -22,7 +22,7 @@
   var DEV = lg('dev'); if (!DEV) { DEV = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ls('dev', DEV); }
 
   /* ── 서버 사본 (받은 그대로) ── */
-  var R = { sales: {}, keep: {}, trash: {}, kv: {}, aiq: {}, items: {}, cs: {}, dkv: {}, dday: {} };
+  var R = { sales: {}, keep: {}, trash: {}, kv: {}, aiq: {}, items: {}, cs: {}, dkv: {}, dday: {}, daylog: {} };
   var D = {}, LAST = { sales: {}, kv: {}, p30: {}, aiq: {}, items: {} }, ARCH = {};
   var F = null, db = null, cfg = {}, ready = false, onChange = null, out = {}, seq = 0, bad = false;
 
@@ -31,7 +31,7 @@
   function aiId(k) { try { return 'q' + btoa(unescape(encodeURIComponent(k))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return 'q' + k.replace(/[^0-9A-Za-z_-]/g, '_'); } }
 
   /* ── 보내기 : 서버가 받았다고 할 때까지 이 폰에 적어 둔다 ── */
-  function keepOut() { var n = Object.keys(out).length; ls('outbox', n ? JSON.stringify(out) : null); paint(); }
+  function keepOut() { var s = {}, n = 0; Object.keys(out).forEach(function (k) { var d = out[k].d; if (d && typeof d.d === 'string' && d.d.length > 150000) return; s[k] = out[k]; n++; }); ls('outbox', n ? JSON.stringify(s) : null); paint(); }
   function send(key) {
     var o = out[key]; if (!o || !db) return;
     var ref = F.doc(db, 'shops', o.s, o.c, o.i), n = o.n;
@@ -153,12 +153,57 @@
     var c = J((R.cs['fbcs_cs_' + id] || {}).d, null); if (!c) return;
     docPut('cs', 'fbcs_cs_', id, Object.assign(c, { cs: on ? 'done' : 'todo', csDoneAt: on ? nowIso() : null, csHold: false, csHoldAt: null, csHoldReason: '', csHoldNote: '' })); build();
   }
-  function parcel(fb, raw, parse) {
+  function parcel(fb, raw, parse, ph) {
+    ph = ph || {};
     var p = parse(raw, fb), id = 'm_' + Date.now(), at = nowIso();
-    var it = { id: id, kind: 'manual', fb: fb, name: p.name || '', phone: p.phone || UNI.PHONE, zip: p.zip || '', address: p.address || '', msg: '외국인사진필수', raw: raw, jibun: p.address || '', roadSrc: p.address ? 'parse' : '', roadAt: at, amount: null, paid: null, approved: false, hold: false, csNeed: false, cs: 'todo', note: '', photos: [], addrImgs: [], addrThumbs: [], boxCount: 1, addedAt: at };
+    var it = { id: id, kind: 'manual', fb: fb, name: p.name || '', phone: p.phone || UNI.PHONE, zip: p.zip || '', address: p.address || '', msg: '외국인사진필수', raw: raw, jibun: p.address || '', roadSrc: p.address ? 'parse' : '', roadAt: at, amount: null, paid: null, approved: false, hold: false, csNeed: false, cs: 'todo', note: '', photos: (ph.slips || []).map(function (x) { return { kind: 'slip', src: x }; }), addrImgs: ph.imgs || [], addrThumbs: ph.thumbs || [], boxCount: 1, addedAt: at };
     docPut('items', 'fbcs_item_', id, it);
     var ids = J(R.dkv.fbcs_new_ids, []); if (!Array.isArray(ids)) ids = []; ids.push(id); dkvPut('fbcs_new_ids', JSON.stringify(ids));
     build(); return it;
+  }
+
+  function itemNow(id) { return J((R.items['fbcs_item_' + id] || {}).d, null); }
+  function parcelEdit(id, patch) { var it = itemNow(id); if (!it) return null; it = Object.assign(it, patch); docPut('items', 'fbcs_item_', id, it); build(); return it; }
+  /* 송장 엑셀을 뽑은 뒤 : 드림 택배 archiveShipped 와 같은 일 — 오늘 보관함에 합치기 → 되돌리기용 백업 → 송장 대상에서 빼기 */
+  function shipLog(d) { var r = J((R.daylog['fbcs_daylog_' + d] || {}).d, null); return r && Array.isArray(r.items) ? r.items : []; }
+  function boxes(c) { var n = Number(c.boxCount); return isFinite(n) && n >= 1 ? Math.min(99, Math.round(n)) : 1; }
+  function shipped(ids) {
+    var d = today(), L = ids.map(itemNow).filter(Boolean), m = [], has = {}; if (!L.length) return 0;
+    L.map(function (c) { var a = c.amount == null || c.amount === '' ? null : Number(c.amount); return { id: c.id, manual: !!c.manual, kind: c.kind || 'addr', name: c.name || '', fb: c.fb || '', phone: c.phone || '', zip: c.zip || '', address: c.address || '', msg: c.msg || '', boxCount: boxes(c), amount: isFinite(a) ? a : null }; }).concat(shipLog(d)).forEach(function (x) { if (x && x.id && !has[x.id]) { has[x.id] = 1; m.push(x); } });
+    docPut('daylog', 'fbcs_daylog_', d, { date: d, savedAt: nowIso(), items: m, cases: m.length, boxes: m.reduce(function (a, x) { return a + boxes(x); }, 0), amount: m.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) });
+    R.dday[d] = { date: d, savedAt: nowIso(), count: m.length };
+    var ix = J(R.dkv.fbcs_daylog_index, []); if (!Array.isArray(ix)) ix = []; if (ix.indexOf(d) < 0) { ix.push(d); ix.sort().reverse(); dkvPut('fbcs_daylog_index', JSON.stringify(ix)); }
+    var b = J(R.dkv.fbcs_cj_backup, null), keep = b && Array.isArray(b.ids) && b.at && new Date(Date.parse(b.at) + 32400000).toISOString().slice(0, 10) === d ? b.ids.slice() : [];
+    L.forEach(function (c) { if (keep.indexOf(c.id) < 0) keep.push(c.id); }); dkvPut('fbcs_cj_backup', JSON.stringify({ at: nowIso(), ids: keep }));
+    L.forEach(function (c) { docPut('items', 'fbcs_item_', c.id, Object.assign(c, { approved: false, ownerAt: c.ownerAt || nowIso() })); });
+    build(); return L.length;
+  }
+  /* 사진·글 → 이름·전화·우편번호·주소 : 드림 택배 oaReadCustomer · aiFill 과 같은 모델 · 같은 물음 · 같은 저장 모양 */
+  var AK = '';
+  function aiKey() { return AK ? Promise.resolve(AK) : F.getDoc(F.doc(db, 'shops', 'common', 'config', 'openai')).then(function (d) { AK = d.exists() ? String((d.data() || {}).apiKey || '') : ''; return AK; }); }
+  function one(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
+  function tel(v) { var d = String(v || '').replace(/[^0-9]/g, ''); if (d.indexOf('82') === 0 && d.length >= 10) d = '0' + d.slice(2); if (d.length === 11 && d[0] === '0') return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7); if (d.length === 10 && d[0] === '0') return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6); return String(v || '').trim(); }
+  function readAddr(id) {
+    var it = itemNow(id); if (!it) return Promise.resolve({ ok: false, why: 'gone' });
+    var imgs = (it.addrImgs || []).filter(function (u) { return /^data:image\//.test(u); }).slice(0, 3), txt = String(it.raw || '').trim().slice(0, 1500);
+    if (!imgs.length && !txt) return Promise.resolve({ ok: false, why: 'empty' });
+    return aiKey().then(function (key) {
+      if (!key) return { ok: false, why: 'key' };
+      var say = '아래 ' + (imgs.length ? '사진' + (imgs.length > 1 ? ' ' + imgs.length + '장' : '') + (txt ? '과 사진 밑 글' : '') : '글') + '에서 받는분 정보를 읽어 JSON으로만 답해 주세요.' + (txt ? '\n\n[사진 밑 글 / 고객이 올린 글]\n' + txt : '');
+      var body = JSON.stringify({ model: 'gpt-4o-mini', temperature: 0, max_tokens: 500, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: UNI_HELP.sys }, { role: 'user', content: [{ type: 'text', text: say }].concat(imgs.map(function (u) { return { type: 'image_url', image_url: { url: u, detail: 'high' } }; })) }] });
+      var ac = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 45000);
+      return fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: body, signal: ac ? ac.signal : undefined }).then(function (r) {
+        if (!r.ok) return { ok: false, why: r.status === 401 ? 'key' : r.status === 429 ? 'limit' : 'net' };
+        return r.json().then(function (j) {
+          var c = (((j.choices || [])[0] || {}).message || {}).content || '{}', m = /\{[\s\S]*\}/.exec(c), a = J(m ? m[0] : '', null); if (!a) return { ok: false, why: 'net' };
+          var name = one(a.name), phone = tel(a.phone), zip = String(a.zip || '').replace(/[^0-9]/g, '').slice(0, 5), addr = one(a.address), memo = one(a.memo || a.msg), cur = itemNow(id); if (!cur) return { ok: false, why: 'gone' };
+          var msg = String(cur.msg || '').trim(); if (memo) msg = msg.indexOf(memo) >= 0 ? msg : /외국인사진필수/.test(msg) && !/외국인사진필수/.test(memo) ? memo + ' ' + msg : msg ? msg + ' ' + memo : memo;
+          var p = { name: name || cur.name || '', phone: phone || cur.phone || '', zip: zip || cur.zip || '', address: addr || cur.address || '', msg: msg, aiRead: { at: nowIso(), model: 'gpt-4o-mini', src: imgs.length ? (txt ? 'both' : 'photo') : 'text', result: { name: name, phone: phone, zip: zip, address: addr, memo: memo } } };
+          if (addr && addr !== String(cur.address || '').trim()) p.ai2 = null;
+          return { ok: !!(name || phone || addr), why: 'blank', it: parcelEdit(id, p) };
+        });
+      }).finally(function () { clearTimeout(tm); });
+    }).catch(function () { return { ok: false, why: 'net' }; });
   }
 
   /* ── 서버 사본 → 화면용 자료 ── */
@@ -247,7 +292,7 @@
       watch(SA, 'keep', kvIn(R.keep, 'k:')), watch(SA, 'kv', kvIn(R.kv, 'v:')),
       watch(SA, 'ai_send_queue', function (i, o) { if (!o) delete R.aiq[i]; else R.aiq[i] = o; }),
       watch(DE, 'items', docIn(R.items, 'i:')), watch(DE, 'cs', docIn(R.cs, 'c:')), watch(DE, 'kv', kvIn(R.dkv, 'd:')),
-      watch(DE, 'daylog', function (i, o) { if (!o) return; var r = typeof o.d === 'string' ? J(o.d, null) : o, d = (r && r.date) || ''; if (/^\d{4}-\d{2}-\d{2}$/.test(d)) R.dday[d] = { date: d, savedAt: r.savedAt || '', count: (r.items || []).length }; })
+      watch(DE, 'daylog', function (i, o) { if (!o) return; var r = typeof o.d === 'string' ? J(o.d, null) : o, d = (r && r.date) || ''; if (/^\d{4}-\d{2}-\d{2}$/.test(d)) R.daylog['fbcs_daylog_' + d] = { d: JSON.stringify(r), t: o.t || 0 }, R.dday[d] = { date: d, savedAt: r.savedAt || '', count: (r.items || []).length }; })
     ]);
   }
 
@@ -317,7 +362,7 @@
   }
   var UNI = window.UNI = {
     D: D, zone: zone, lang: 'ko', ownerIn: false, PHONE: '', krDraft: function () { return ''; },
-    commit: commit, manual: manual, aiSend: aiSend, csDone: csDone, parcel: parcel, ownerOk: ownerOk, today: today,
+    commit: commit, manual: manual, aiSend: aiSend, csDone: csDone, parcel: parcel, parcelEdit: parcelEdit, readAddr: readAddr, shipped: shipped, shipLog: shipLog, item: itemNow, ownerOk: ownerOk, today: today,
     isOwner: function () { var h = lg('owner'); return !!h && h === cfg.ownerPinHash; }, ownerOut: function () { ls('owner', null); },
     settings: function (v) { if (v === undefined) return J(lg('settings'), null); ls('settings', JSON.stringify(v)); UNI.lang = v.lang || 'ko'; paint(); },
     onChange: function (f) { onChange = f; }, waiting: function () { return Object.keys(out).length; }, count: function () { return { sales: Object.keys(R.sales).length, keep: D.keep.length, items: D.items.length, cs: D.cs.length }; }
