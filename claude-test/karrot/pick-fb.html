@@ -144,8 +144,8 @@ img { -webkit-user-drag:none; user-select:none; }
 .bossbar button { flex:0 0 auto; min-height:46px; padding:0 15px; border-radius:11px; background:#0f172a; color:#fff; font-size:14.5px; font-weight:900; }
 .lab { margin:10px; } .lab .cap { margin:0 2px 6px; font-size:14px; font-weight:800; color:#334155; } .lab .cap i { font-style:normal; font-size:12.5px; font-weight:700; color:#64748b; }
 .slip { padding:11px 13px 12px; background:#fff; border:2.5px solid #0f172a; border-radius:5px; color:#000; }
-.slip .top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding-bottom:7px; border-bottom:2px solid #0f172a; } .slip .top b { font-size:30px; font-weight:900; line-height:1.1; overflow-wrap:anywhere; } .slip .top span { flex:0 0 auto; font-size:24px; font-weight:900; }
-.slip .ln { display:flex; gap:10px; align-items:baseline; margin-top:7px; } .slip .ln b { flex:0 0 auto; font-size:21px; font-weight:900; } .slip .ln span { font-size:16px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.slip .top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding-bottom:7px; border-bottom:2px solid #0f172a; } .slip .top b { font-size:30px; font-weight:900; line-height:1.1; overflow-wrap:anywhere; } .slip .top i { flex:0 1 auto; font-style:normal; font-size:12px; font-weight:700; color:#64748b; text-align:right; } .slip .num { margin-top:8px; font-size:23px; font-weight:900; line-height:1.25; overflow-wrap:anywhere; }
+.slip .ln { display:flex; gap:10px; align-items:baseline; margin-top:7px; } .slip .ln b { flex:0 0 auto; font-size:16px; font-weight:900; } .slip .ln span { font-size:16px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
 .stick { display:block; width:100%; min-height:58px; margin-top:9px; border-radius:13px; background:#15803d; color:#fff; font-size:18px; font-weight:900; line-height:1.2; } .stick small { display:block; font-size:12.5px; font-weight:700; opacity:.9; } .stick:disabled { background:#e2e8f0; color:#64748b; } .stick.undo { background:#fff; color:#166534; border:2px solid #16a34a; }
 .p-bj { --pf:#c81e3a; } .p-nv { --pf:#047a3f; } .p-fr { --pf:#6d28d9; } .p-kt { --pf:#6b5300; } .p-kr { --pf:#c2410c; }
 .card.fbk:not(.donecard) { border-color:var(--pf, #1877F2); } .card.fbk:not(.donecard) .fbh { background:var(--pf, #1877F2); } .card.fbk:not(.donecard) .fbh .pcs { color:var(--pf, #1459b3); }
@@ -600,11 +600,13 @@ function pfOf(it) { const c = String((it && it.collect) || ''); return PF.find((
 const PFX = { '페북': 'fb', '번장': 'bj', '네이버': 'nv', '후루츠': 'fr', '카톡': 'kt', '당근': 'kr' }, PFT = { '페북': 'Facebook', '번장': 'Bunjang', '네이버': 'Naver', '후루츠': 'Fruits', '카톡': 'Kakao', '당근': 'Karrot' };
 function isShip(it) { return !!pfOf(it); }
 function graphs(t) { try { return [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(t)].map((x) => x.segment); } catch (e) { return Array.from(t); } }
-/* 송장에 찍는 구매자 앞글자 : 첫 낱말, 길면 6글자까지 */
-function front(it) { return graphs(fbNick(it).split(/\s+/)[0]).slice(0, 6).join(''); }
+/* 송장에는 구매자 앞글자만 살짝 : 3글자까지, 짧은 이름은 끝 한 글자를 가린다 (전체 공개 안 함) */
+function front(it) { const g = graphs(fbNick(it)); return graphs(fbNick(it).split(/\s+/)[0]).slice(0, Math.max(1, Math.min(3, g.length - 1))).join(''); }
 function enName(it, c) { const p = S.prod[c]; return p ? p.brand + ' ' + String(p.nameEn || '').split(',')[0].trim() : ''; }
-/* CJ '품목명' 칸에 넣는 한 줄 : Ta / 2pcs / C053 Levi's Puffer Jacket / B068 K2 … */
-function slipLine(it) { const cs = fbCodes(it); return [front(it), cs.length + 'pcs'].concat(cs.map((c) => (c + ' ' + enName(it, c)).trim())).join(' / '); }
+/* CJ '품목명' 칸 : 지금 쓰는 송장 양식 '번호,번호 (N벌)' 을 그대로 쓰고 영문 품명만 뒤에 붙인다.
+   품번과 벌수가 맨 앞이라 글이 잘려도 둘은 남는다. 구매자 이름은 '받는분성명' 칸에 이미 들어간다 */
+function slipCodes(it) { const cs = fbCodes(it); return cs.join(',') + ' (' + cs.length + '벌)'; }
+function slipLine(it) { return (slipCodes(it) + ' ' + fbCodes(it).map((c) => enName(it, c)).filter(Boolean).join(' / ')).trim(); }
 function isFb(it) { return FB_RE.test(String((it && it.collect) || '')); }
 function fbNick(it) { const p = pfOf(it); return (p ? String(it.collect || '').replace(p[1], '') : String(it.collect || '')).trim() || '—'; }
 function fbCodes(it) {
@@ -644,7 +646,7 @@ function fbCard(it) {
   const fin = !!S.doneMap[it.id], all = n === codes.length, lab = h('div', 'lab');
   if (!isCancel(it)) {
     const cap = h('div', 'cap', 'ใบปะหน้าต้องเขียนแบบนี้ '); cap.appendChild(h('i', null, '송장에 이렇게 적혀 있어야 해요')); lab.appendChild(cap);
-    const sl = h('div', 'slip'), tp = h('div', 'top'); tp.appendChild(h('b', null, fr)); tp.appendChild(h('span', null, codes.length + ' PCS')); sl.appendChild(tp);
+    const sl = h('div', 'slip'), tp = h('div', 'top'); tp.appendChild(h('b', null, fr + '**')); tp.appendChild(h('i', null, 'ดูแค่ตัวหน้า · 앞글자만 나와요')); sl.appendChild(tp); sl.appendChild(h('div', 'num', slipCodes(it)));
     codes.forEach((c) => { const l = h('div', 'ln'); l.appendChild(h('b', null, c)); l.appendChild(h('span', null, enName(it, c) || '(영문 이름 없음) ' + fbText(it, c))); sl.appendChild(l); }); lab.appendChild(sl);
   }
   const sb = h('button', 'stick' + (fin ? ' undo' : '')); sb.type = 'button'; sb.setAttribute('data-act', 'stick'); sb.disabled = !all && !fin;
