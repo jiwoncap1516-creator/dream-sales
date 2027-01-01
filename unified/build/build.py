@@ -28,7 +28,7 @@ rx(r'<script>window\.TMIGRATE=.*?</script>\n?','')
 rx(r'<script>window\.__DREAM_SEED__=.*?</script>\n?','')
 rx(r'<title>.*?</title>','<title>드림통합</title>')
 rx(r'<meta name="claude:search"[^>]*>\n?','')
-rx(r'<meta name="description"[^>]*>','<meta name="description" content="드림통합 — 정산 · 아침포장 · 택배입력 · CS · 매출"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../live-icon-180.png"><link rel="icon" href="../live-icon-192.png">')
+rx(r'<meta name="description"[^>]*>','<meta name="description" content="드림통합 — 정산 · 아침포장 · 택배입력 · CS · 매출"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">')
 rx(r'<meta name="apple-mobile-web-app-title"[^>]*>','<meta name="apple-mobile-web-app-title" content="드림통합">')
 rep("url('fonts/","url('../claude-test/fonts/",0)
 rep('</style>\n</head>','''
@@ -108,6 +108,24 @@ rep('</head>','<style>.t3pk{display:flex;flex-direction:column;gap:6px;align-ite
 rep("case 'excel': openExcelT3(); break;","case 'excel': T3.sheet(); break;")
 rep('<h1 class="brand">드림택배</h1>','<h1 class="brand">드림통합</h1>')
 rep("D.dkv.csdone[cid] = cur ? 0 : Date.now(); save('dkv');","UNI.csDone(cid, !cur);")
+# ── PC 화면 : 왼쪽에 1~5 메뉴, 넓은 배치 (폰에서는 안 보인다) ──
+rep('var CXT = {','var CXT = {"직원 모드":["โหมดพนักงาน","Staff mode"],"— 정산서 · 최근 내역 · 실시간 매출을 볼 수 있어요":["— ดูใบสรุป · รายการล่าสุด · ยอดขายสดได้","— settlements, recent and live sales"],"셀러 정산 · 매출 탭은 사장님만":["สรุปเซลเลอร์ · แท็บยอดขาย เฉพาะเจ้าของ","Seller settlement and sales: owner only"],"사장님 모드":["โหมดเจ้าของ","Owner mode"],"— 매출 · 셀러 실적까지 보여요":["— ดูยอดขายและผลงานเซลเลอร์ได้","— includes sales and sellers"],')
+rep('</head>','<style>'+open(H+'/pc.css',encoding='utf-8').read()+'</style>\n</head>')
+rep("""screen.innerHTML = '<div class="wrap' + (state.view === 'hub' ? ' hub' : '') + '">' + html + fixmenu + '</div>';""","""var pcnav = '<nav class="pcnav" aria-label="1~5 메뉴">' + [1, 2, 3, 4, 5].map(function (n) { var on = state.view === 'tab' + n; return '<button type="button" data-act="go" data-v="tab' + n + '"' + (on ? ' class="on" aria-current="page"' : '') + '><i>' + ICONS[n] + '</i>' + esc(t('hub' + n)) + '</button>'; }).join('') + '</nav>';
+    screen.innerHTML = '<div class="wrap v-' + state.view + ' s-' + state.sub1 + (state.view === 'hub' ? ' hub' : '') + '">' + html + fixmenu + '</div>' + pcnav;""")
+rep("  window.__DUT_READY__ = true;","""  /* PC : 카드 목록을 바둑판으로 (폰에서는 아무것도 안 한다) */
+  var pcQ = window.matchMedia('(min-width:1000px)'), pcT = 0;
+  function pcMason() {
+    ['.v-tab2 .v35-packlist', '.v-tab1 #sndMain'].forEach(function (q) {
+      var box = document.querySelector(q); if (!box) return; var on = pcQ.matches; box.classList.toggle('pc-m', on);
+      var a = Array.prototype.slice.call(box.children);
+      a.forEach(function (e) { if (!on) { e.style.gridRowEnd = ''; return; } e.classList.toggle('pc-w', /snd-(sum|hint|sentbar)|rec-empty|packempty/.test(e.className)); });
+      if (on) a.map(function (e) { return Math.ceil((e.getBoundingClientRect().height + 14) / 2); }).forEach(function (n, i) { a[i].style.gridRowEnd = 'span ' + n; });
+    });
+  }
+  function pcSoon() { cancelAnimationFrame(pcT); pcT = requestAnimationFrame(pcMason); }
+  new MutationObserver(pcSoon).observe($('#screen'), { childList: true, subtree: true, characterData: true }); window.addEventListener('resize', pcSoon); $('#screen').addEventListener('load', pcSoon, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pcSoon); pcSoon();
+  window.__DUT_READY__ = true;""")
 # ── 사장님 비밀번호 ──
 a=S.index("    if (v === OWNER_PIN) {"); b=S.index("  function openSettings() {"); S=S[:a]+'''    if (!/^\\d{4}$/.test(v)) { var e0 = $('#pinErr'); if (e0) e0.textContent = '4자리를 입력해 주세요'; return; }
     UNI.ownerOk(v).then(function (ok) {
@@ -147,5 +165,5 @@ T=T.replace('./engine.js?v=','./engine-next.js?v=',1)   # 테스트판은 자기
 assert T.count('🧪 테스트</span>')>=1 and 'rel="manifest"' not in T
 open(R+'/unified/next.html','w',encoding='utf-8').write(T)
 if '--live' in sys.argv: import shutil; shutil.copy(H+'/../engine-next.js',H+'/../engine.js'); open(R+'/unified/index.html','w',encoding='utf-8').write(S)
-open(R+'/unified/manifest.webmanifest','w',encoding='utf-8').write('{"name":"드림통합","short_name":"드림통합","start_url":"./","scope":"./","display":"standalone","background_color":"#F3FBF9","theme_color":"#0F9D8A","icons":[{"src":"../live-icon-192.png","sizes":"192x192","type":"image/png"},{"src":"../live-icon-512.png","sizes":"512x512","type":"image/png"}]}')
+open(R+'/unified/manifest.webmanifest','w',encoding='utf-8').write('{"id":"./","name":"드림통합","short_name":"드림통합","start_url":"./","scope":"./","display":"standalone","background_color":"#F3FBF9","theme_color":"#0F9D8A","icons":[{"src":"./icon-192.png","sizes":"192x192","type":"image/png"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png"},{"src":"./icon-mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}')
 print(len(S))
