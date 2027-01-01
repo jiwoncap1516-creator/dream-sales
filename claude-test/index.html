@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="./core/shim.js?v=1" data-app="dream"></script>
+<script src="./core/shim.js?v=2" data-app="dream"></script>
 <script>window.TMIGRATE=function(L){try{var P="dream_unified_fake_v1_",K=Object.keys(localStorage).filter(function(k){return k.indexOf(P)===0});K.forEach(function(k){if(L.getItem(k)===null)L.setItem(k,localStorage.getItem(k));localStorage.removeItem(k)})}catch(e){}};</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1240,6 +1240,12 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
 .cx-wn{min-height:46px;border-radius:13px;border:1.5px solid #D9CDB0;background:#fff;color:var(--ink);font-size:14.5px;font-weight:900}
 .cx-ko{margin:6px 0 2px 29px;padding:7px 10px;border-radius:10px;background:#FFF3D6;color:#7A4B00;font-size:13px;font-weight:900}
 
+.cx-real{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:9px 10px;border-radius:14px;background:#7A1F1F;color:#fff}
+.cx-real div{flex:1;min-width:0}.cx-real b{display:block;font-size:14px;font-weight:900}.cx-real span{display:block;font-size:11.5px;line-height:1.35;font-weight:700;margin-top:2px}
+.cx-real button{flex:0 0 auto;min-height:44px;padding:0 9px;border:0;border-radius:10px;background:#fff;color:#7A1F1F;font-size:13px;font-weight:900}
+.cx-rm{min-height:22px;margin:10px 0;font-size:14px;font-weight:800;color:var(--ink);text-align:center}
+.modebar .obtn+.obtn{margin-left:6px}
+
 </style>
 </head>
 <body>
@@ -1260,7 +1266,8 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
   'use strict';
 
   var SEED = window.__DREAM_SEED__ || { sales: [], kv: {}, keep: [], items: [], cs: [], dkv: {}, daylog: [], meta: {} };
-  var PFX = 'dream_unified_fake_v1_';
+  var REAL = window.TLS.getItem('cx_mode') === 'real' && !!window.TLS.getItem('dream_real_v1_meta');
+  var PFX = REAL ? 'dream_real_v1_' : 'dream_unified_fake_v1_';
   var OWNER_PIN = '0000';
 
   /* ── 0. 작은 도구 ─────────────────────────────────────────── */
@@ -1737,6 +1744,78 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'), function (e) { var v = cxTrText(e.placeholder); if (v !== e.placeholder) e.placeholder = v; });
   }
   ['screen', 'modalRoot', 'toast'].forEach(function (id) { var e = document.getElementById(id); if (e && window.MutationObserver) new MutationObserver(function () { cxTr(e); }).observe(e, { childList: true, subtree: true, characterData: true }); });
+  /* 읽기 함수(getDoc·getDocs)만 쓴다. 실제 장부에 쓰는 코드는 없다 */
+  var RC = null, RCONF = {
+      apiKey: 'AIzaSyBCHp7YWGhFD3lV7tHjDM5MMXDvDSv_nP4',
+      authDomain: 'dream-karrot-shop.firebaseapp.com',
+      projectId: 'dream-karrot-shop',
+      storageBucket: 'dream-karrot-shop.firebasestorage.app',
+      messagingSenderId: '388518468471',
+      appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
+    };
+  var RB = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
+  function realConnect() {
+    if (RC) return RC;
+    RC = Promise.all([import(RB + 'app.js'), import(RB + 'auth.js'), import(RB + 'firestore.js')]).then(function (m) {
+      var app = m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(RCONF), au = m[1].getAuth(app);
+      var c = { getDoc: m[2].getDoc, getDocs: m[2].getDocs, db: m[2].getFirestore(app), doc: m[2].doc, col: m[2].collection };
+      return (au.authStateReady ? au.authStateReady() : Promise.resolve()).then(function () { return au.currentUser || m[1].signInAnonymously(au); })
+        .then(function () { return c.getDoc(c.doc(c.db, 'shops', 'dream-sales', 'config', 'main')); })
+        .then(function (d) { c.hash = d.exists() ? String(d.data().pinHash || '') : ''; if (!c.hash) throw new Error('no-pin'); return c; });
+    });
+    RC.catch(function () { RC = null; });
+    return RC;
+  }
+  function realHash(p) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode('dspw:' + p)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+  function realMsg(t) { var e = $('#rpMsg'); if (e) e.textContent = t; }
+  function realOpen() {
+    openSheet('📥 실제 장부 보기', '<div class="pinbox"><p>실제 드림정산 장부를 이 폰으로 읽어 와요.<br>여기서 고치거나 등록한 것은 실제 장부에 들어가지 않아요.</p><input id="rpIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="매장 비밀번호" placeholder="••••" disabled><div id="rpMsg" class="cx-rm" role="status">연결하는 중…</div><button class="addbtn" data-act="cxrealgo">불러오기</button></div>');
+    realConnect().then(function (c) {
+      var ok = ''; try { ok = localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
+      if (ok && ok === c.hash) { realMsg('이 폰은 드림정산에 이미 들어가 있어요. 불러오는 중…'); return realLoad(c); }
+      var i = $('#rpIn'); if (i) { i.disabled = false; realMsg('드림정산과 같은 매장 비밀번호를 넣어 주세요'); cxFocus('rpIn'); }
+    }).catch(realFail);
+  }
+  function realFail() { realMsg('불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); }
+  var RBUSY = false;
+  function realGo() {
+    var i = $('#rpIn'); if (!i || i.disabled || RBUSY) return;
+    var v = i.value; if (!/^\d{4}$/.test(v)) { realMsg('숫자 4자리를 넣어 주세요'); return; }
+    RBUSY = true; realMsg('확인하는 중…');
+    Promise.all([realConnect(), realHash(v)]).then(function (r) {
+      i.value = '';
+      if (r[0].hash !== r[1]) { RBUSY = false; realMsg('비밀번호가 맞지 않아요'); cxFocus('rpIn'); return; }
+      realMsg('불러오는 중…'); return realLoad(r[0]);
+    }).catch(function () { RBUSY = false; realFail(); });
+  }
+  function realLoad(c) {
+    var S = ['shops', 'dream-sales'], KV = ['sb_notice_tpl', 'sb_sellers', 'sb_hold_by_fb', 'sb_ai_tags'];
+    for (var n = 1; n <= 9; n++) KV.push('sb_fee_s' + n);
+    function J(x) { try { return JSON.parse(x); } catch (e) { return null; } }
+    function col(k) { return c.getDocs(c.col(c.db, S[0], S[1], k)).then(function (q) { var a = []; q.forEach(function (d) { a.push([d.id, d.data() || {}]); }); return a; }); }
+    return Promise.all([col('sales'), col('keep'), col('ai_send_queue'), Promise.all(KV.map(function (k) { return c.getDoc(c.doc(c.db, S[0], S[1], 'kv', k)).then(function (d) { return d.exists() ? d.data().v : null; }); }))]).then(function (r) {
+      var sales = r[0].map(function (x) { var o = J(x[1].d); if (o && !o.id) o.id = x[0]; return o; }).filter(function (o) { return o && o.date; });
+      if (!sales.length) throw new Error('empty');
+      var keep = r[1].map(function (x) { return J(x[1].v); }).filter(function (o) { return o && (o.items || []).length; }).map(function (o) { return { fb: o.fb, tt: o.tt, items: o.items }; });
+      var aiq = {}; r[2].forEach(function (x) { var o = x[1]; if (!o.key) return; var e = {}; ['key', 'date', 'status', 'failReason', 'cand', 'total', 'subtotal', 'shipFee', 'nos', 'count', 'sig', 'fb', 'tt', 'updatedAt', 'sentAt', 'failedAt', 'items'].forEach(function (k) { if (o[k] !== undefined) e[k] = o[k]; }); aiq[normKey(o.key)] = e; });
+      var kv = {}; KV.forEach(function (k, i) { var v = r[3][i]; if (v == null) return; if (k === 'sb_notice_tpl') kv[k] = v; else { var j = J(v); kv[k] = j === null ? v : j; } });
+      if (kv.sb_ai_tags) delete kv.sb_ai_tags;   /* 입금 캡처 등은 가져오지 않는다 */
+      var P = 'dream_real_v1_', put = function (k, v) { window.TLS.setItem(P + k, JSON.stringify(v)); };
+      realClear();
+      put('sales', sales); put('keep', keep); put('kv', kv); put('aiq', aiq); put('items', []); put('cs', []); put('p30', {}); put('dkv', { csdone: {}, t3done: {}, daylog_index: [], cs_ids: [] }); put('daylog', []);
+      put('settings', { owner: false, lang: SET.lang || 'ko' });
+      put('meta', { seededAt: Date.now(), snapshotAt: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16), counts: {}, version: 1 });
+      window.TLS.setItem('cx_mode', 'real');
+      try { sessionStorage.removeItem('dut_fake_d'); } catch (e) {}
+      return window.TDONE().then(function () { location.hash = 'tab1'; location.reload(); });
+    });
+  }
+  function realClear() { Array.from(window.TLS._m.keys()).forEach(function (k) { if (k.indexOf('dream_real_v1_') === 0) window.TLS.removeItem(k); }); }
+  function realExit() { realClear(); window.TLS.setItem('cx_mode', ''); try { sessionStorage.removeItem('dut_fake_d'); } catch (e) {} window.TDONE().then(function () { location.reload(); }); }
+  function realBar() {
+    if (!REAL) return '';
+    return '<div class="cx-real"><div><b>📥 실제 장부 · ' + esc(String(D.meta.snapshotAt || '').slice(5).replace('-', '/').replace('T', ' ')) + ' 기준</b><span>보기 전용이에요. 여기서 등록·수정해도 실제 장부에 안 들어가요</span></div><button type="button" data-act="cxreal">🔄 새로</button><button type="button" data-act="cxexit">연습으로</button></div>';
+  }
   function cxFocus(id) { var e = document.getElementById(id); if (e) { try { e.focus({ preventScroll: true }); } catch (x) {} } }
   function cxPackLeft() { return pkBoardRows(state.date).filter(function (r) { return !r.st.packed; }).length; }
   function cxPackBar(rows) {
@@ -1754,9 +1833,9 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var html = headerHTML() + calbarHTML();
     html += '<nav class="menu" aria-label="1~5 메뉴">';
     html += hubCard(1, ICONS[1], t('hub1'), tf('hub1s', st.n), st.n + t('itemsN'));
-    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', pkBoardRows(d).length), cx('left') + ' ' + cxPackLeft() + cx('ppl'));
+    html += hubCard(2, ICONS[2], t('hub2'), tf('hub2s', pkBoardRows(d).length), REAL ? '' : cx('left') + ' ' + cxPackLeft() + cx('ppl'));
     html += hubCard(3, ICONS[3], t('hub3'), t('hub3s'), '');
-    html += hubCard(4, ICONS[4], t('hub4'), tf('hub4s', csN), csN + t('itemsN'));
+    html += hubCard(4, ICONS[4], t('hub4'), tf('hub4s', csN), REAL ? '' : csN + t('itemsN'));
     html += '<button class="mcard" data-act="go" data-v="tab5"><span class="mnum">5</span><span class="mtx"><span class="mt1"><span class="em">' + ICONS[5] + '</span><b>' + t('hub5') + '</b></span><span class="mt2">' + t('hub5s') + '</span></span>' + (SET.owner ? '<span class="mlock open">🔓 ' + t('owner') + '</span>' : '<span class="mlock">🔒 ' + t('owner') + '</span>') + '<span class="mgo">›</span></button>';
     html += '</nav>';
     return html;
@@ -1776,7 +1855,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     if (SET.owner) {
       html += '<div class="modebar"><div class="mtxt">🔓 <b>사장님 모드</b> — 매출 · 셀러 실적까지 보여요</div><button class="obtn" data-act="lockbtn">🔒 잠금</button></div>';
     } else {
-      html += '<div class="modebar"><div class="mtxt">🔒 <b>' + cx('slim') + '</b></div><button class="obtn" data-act="pin" data-for="owner">🔑 사장님</button></div>';
+      html += '<div class="modebar"><div class="mtxt">🔒 <b>' + cx('slim') + '</b></div>' + (REAL ? '' : '<button class="obtn" data-act="cxreal">📥 실제 장부</button><button class="obtn" data-act="pin" data-for="owner">🔑 사장님</button>') + '</div>';
     }
     html += '<div class="seg"><button class="segb' + (state.sub1 === 'summary' ? ' on' : '') + '" data-act="sub1" data-s="summary">📊 ' + esc(t('sum')) + '</button><button class="segb' + (state.sub1 === 'cust' ? ' on' : '') + '" data-act="sub1" data-s="cust">📋 ' + esc(t('cust')) + '</button></div>';
     html += calbarHTML();
@@ -3841,7 +3920,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var screen = $('#screen');
     /* 전 탭(1~5) 공통 — 스크롤해도 화면 아래 오른쪽에 고정된 ≡ 메뉴 (허브에서는 숨김) */
     var fixmenu = state.view !== 'hub' ? '<button type="button" class="menub fixmenu" data-act="go" data-v="hub" aria-label="1~5 메뉴">≡ 메뉴</button>' : '';
-    screen.innerHTML = '<div class="wrap' + (state.view === 'hub' ? ' hub' : '') + '">' + html + fixmenu + '</div>';
+    screen.innerHTML = '<div class="wrap' + (state.view === 'hub' ? ' hub' : '') + '">' + realBar() + html + fixmenu + '</div>';
     state._rendered = state.view;
     if (prevView === state.view) window.scrollTo(0, sy); else window.scrollTo(0, 0);
     if (recTop) { var recEl1 = $('#recScroll'); if (recEl1) recEl1.scrollTop = recTop; }
@@ -3852,12 +3931,19 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
     var h = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
     var ok = ['hub', 'tab1', 'tab2', 'tab3', 'tab4', 'tab5'];
     state.view = ok.indexOf(h) >= 0 ? h : 'hub';
+    if (REAL && /^tab[2-5]$/.test(state.view)) state.view = 'tab1';
   }
   window.addEventListener('hashchange', function () { syncFromHash(); render(); });
 
   /* ── 16. 동작 ─────────────────────────────────────────────── */
   function onAct(act, el) {
+    if (REAL && /^snd(bulk|retry|pick)$/.test(act)) { toast('테스트판에서는 실제로 발송되지 않아요'); return; }
+    if (REAL && act === 'go' && /^tab[2-5]$/.test(el.getAttribute('data-v') || '')) { toast('실제 장부는 1번 드림정산만 연결했어요'); return; }
+    if (REAL && act === 'resetseed') { realExit(); return; }
     switch (act) {
+      case 'cxreal': realOpen(); break;
+      case 'cxrealgo': realGo(); break;
+      case 'cxexit': realExit(); break;
       case 'go': closeModal(); go(el.getAttribute('data-v')); break;
       case 'sub1': state.sub1 = el.getAttribute('data-s'); render(); break;
       case 'sub1go': closeModal(); state.sub1 = el.getAttribute('data-s'); go('tab1'); break;
@@ -3886,7 +3972,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       case 'sellerplus': openSellerPlus(); break;
       case 'sellersave': saveSellers(); break;
       case 'addsale': addSale(); break;
-      case 'edit': state.edit = { id: el.getAttribute('data-id'), f: el.getAttribute('data-f') }; state.confirmDel = ''; render(); setTimeout(function () { var i = $('#editInput'); if (i) { try { i.focus({ preventScroll: true }); i.select(); } catch (e) {} } }, 20); break;
+      case 'edit': state.edit = { id: el.getAttribute('data-id'), f: el.getAttribute('data-f') }; state.confirmDel = ''; render(); { var ei = $('#editInput'); if (ei) { try { ei.focus({ preventScroll: true }); ei.select(); } catch (e) {} } } break;
       case 'sellerswap': {
         var sw = D.sales.find(function (x) { return x.id === el.getAttribute('data-id'); });
         if (sw) { var ls = sellerList(); var ix = ls.findIndex(function (x) { return x.id === sw.seller; }); sw.seller = ls[(ix + 1) % ls.length].id; save('sales'); render(); }
@@ -4186,6 +4272,7 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
       else { var n0 = D.sales.length; addSale(); cxFocus(D.sales.length > n0 ? 'v2Tt' : 'v2Amt'); }
       return;
     }
+    if (el && el.id === 'rpIn' && e.key === 'Enter') { e.preventDefault(); realGo(); return; }
     if (el && el.id === 'pinIn' && e.key === 'Enter') { e.preventDefault(); pinAuth(); }
     if (el && el.id === 'rvAddName' && e.key === 'Enter') { e.preventDefault(); rvAddSeller(); }
     if (el && el.id === 'rvEdInput' && e.key === 'Enter') { e.preventDefault(); rvEdSave(); }

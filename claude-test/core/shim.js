@@ -20,6 +20,7 @@
   var LS = window.TLS = mk('ls'), FS = window.TFS = mk('fs');
   window.TSS = (function () { var P = DBN + ':'; return { getItem: function (k) { try { return sessionStorage.getItem(P + k); } catch (e) { return null; } }, setItem: function (k, v) { try { sessionStorage.setItem(P + k, v); } catch (e) {} }, removeItem: function (k) { try { sessionStorage.removeItem(P + k); } catch (e) {} } }; })();
   window.TIDB = { open: function (n, v) { return indexedDB.open(DBN + '_' + n, v); }, deleteDatabase: function (n) { return indexedDB.deleteDatabase(DBN + '_' + n); } };
+  window.TDONE = function () { return new Promise(function (r) { if (!db) return r(false); var t = db.transaction('ls', 'readwrite'); t.objectStore('ls').get('_'); t.oncomplete = function () { r(true); }; t.onerror = t.onabort = function () { r(false); }; }); };
   function load(store, o) { return new Promise(function (res) { var c = db.transaction(store).objectStore(store).openCursor(); c.onsuccess = function () { var r = c.result; if (r) { o._m.set(r.key, r.value); r.continue(); } else res(); }; c.onerror = function () { res(); }; }); }
   var ready = new Promise(function (res) {
     try { var q = indexedDB.open(DBN, 1); q.onupgradeneeded = function () { q.result.createObjectStore('ls'); q.result.createObjectStore('fs'); }; q.onsuccess = function () { db = q.result; res(); }; q.onerror = q.onblocked = function () { res(); }; } catch (e) { res(); }
