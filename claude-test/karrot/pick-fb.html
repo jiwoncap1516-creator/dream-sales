@@ -136,6 +136,7 @@ img { -webkit-user-drag:none; user-select:none; }
 .maintabs { display:flex; gap:8px; padding:8px 10px 0; }
 .mt { flex:1; min-width:0; min-height:66px; padding:7px 8px 8px; border-radius:14px; background:#fff; border:2px solid #dbe3ec; color:#475569; text-align:center; line-height:1.2; }
 .mt b { display:block; font-size:20px; font-weight:900; white-space:nowrap; } .mt b i { font-style:normal; margin-left:3px; } .mt span { display:block; margin-top:2px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+.mt .ko { font-size:12px; opacity:.85; }
 .mt.kr.on { background:#c2410c; border-color:#c2410c; color:#fff; } .mt.sj.on { background:#1459b3; border-color:#1459b3; color:#fff; }
 .mt.fin b i::after { content:' ✓'; }
 .how { margin:0 12px 8px; padding:9px 12px 10px; border-radius:12px; font-size:15px; font-weight:800; line-height:1.4; text-align:center; } .how small { display:block; font-size:12.5px; font-weight:700; opacity:.85; }
@@ -144,8 +145,8 @@ img { -webkit-user-drag:none; user-select:none; }
 .bossbar button { flex:0 0 auto; min-height:46px; padding:0 15px; border-radius:11px; background:#0f172a; color:#fff; font-size:14.5px; font-weight:900; }
 .lab { margin:10px; } .lab .cap { margin:0 2px 6px; font-size:14px; font-weight:800; color:#334155; } .lab .cap i { font-style:normal; font-size:12.5px; font-weight:700; color:#64748b; }
 .slip { padding:11px 13px 12px; background:#fff; border:2.5px solid #0f172a; border-radius:5px; color:#000; }
-.slip .top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding-bottom:7px; border-bottom:2px solid #0f172a; } .slip .top b { font-size:30px; font-weight:900; line-height:1.1; overflow-wrap:anywhere; } .slip .top i { flex:0 1 auto; font-style:normal; font-size:12px; font-weight:700; color:#64748b; text-align:right; } .slip .num { margin-top:8px; font-size:23px; font-weight:900; line-height:1.25; overflow-wrap:anywhere; }
-.slip .ln { display:flex; gap:10px; align-items:baseline; margin-top:7px; } .slip .ln b { flex:0 0 auto; font-size:16px; font-weight:900; } .slip .ln span { font-size:16px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.slip .top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding-bottom:7px; border-bottom:2px solid #0f172a; } .slip .top b { font-size:30px; font-weight:900; line-height:1.1; overflow-wrap:anywhere; } .slip .top { flex-wrap:wrap; justify-content:flex-start; } .slip .top em { font-style:normal; font-size:21px; font-weight:900; } .slip .num { margin-top:5px; text-align:right; font-size:24px; font-weight:900; line-height:1.25; overflow-wrap:anywhere; }
+.slip .ln { display:flex; gap:10px; align-items:baseline; justify-content:space-between; margin-top:7px; } .slip .ln b { flex:0 0 auto; font-size:21px; font-weight:900; } .slip .ln span { font-size:16px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
 .stick { display:block; width:100%; min-height:58px; margin-top:9px; border-radius:13px; background:#15803d; color:#fff; font-size:18px; font-weight:900; line-height:1.2; } .stick small { display:block; font-size:12.5px; font-weight:700; opacity:.9; } .stick:disabled { background:#e2e8f0; color:#64748b; } .stick.undo { background:#fff; color:#166534; border:2px solid #16a34a; }
 .p-bj { --pf:#c81e3a; } .p-nv { --pf:#047a3f; } .p-fr { --pf:#6d28d9; } .p-kt { --pf:#6b5300; } .p-kr { --pf:#c2410c; }
 .card.fbk:not(.donecard) { border-color:var(--pf, #1877F2); } .card.fbk:not(.donecard) .fbh { background:var(--pf, #1877F2); } .card.fbk:not(.donecard) .fbh .pcs { color:var(--pf, #1459b3); }
@@ -600,13 +601,12 @@ function pfOf(it) { const c = String((it && it.collect) || ''); return PF.find((
 const PFX = { '페북': 'fb', '번장': 'bj', '네이버': 'nv', '후루츠': 'fr', '카톡': 'kt', '당근': 'kr' }, PFT = { '페북': 'Facebook', '번장': 'Bunjang', '네이버': 'Naver', '후루츠': 'Fruits', '카톡': 'Kakao', '당근': 'Karrot' };
 function isShip(it) { return !!pfOf(it); }
 function graphs(t) { try { return [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(t)].map((x) => x.segment); } catch (e) { return Array.from(t); } }
-/* 송장에는 구매자 앞글자만 살짝 : 3글자까지, 짧은 이름은 끝 한 글자를 가린다 (전체 공개 안 함) */
-function front(it) { const g = graphs(fbNick(it)); return graphs(fbNick(it).split(/\s+/)[0]).slice(0, Math.max(1, Math.min(3, g.length - 1))).join(''); }
+/* 송장에는 구매자 앞쪽만 (4글자까지, 짧으면 절반) · 뒤는 * 로 가린다 : Ta Chutima → Ta Ch****, Ta → T* */
+function front(it) { const g = graphs(fbNick(it)), n = g.filter((c) => c.trim()).length, m = Math.min(4, Math.ceil(n / 2)); let o = '', k = 0; for (const c of g) { if (k >= m) break; o += c; if (c.trim()) k++; } return o; }
+function mask(it) { const n = graphs(fbNick(it)).filter((c) => c.trim()).length, m = graphs(front(it)).filter((c) => c.trim()).length; return front(it) + '*'.repeat(Math.max(1, Math.min(4, n - m))); }
 function enName(it, c) { const p = S.prod[c]; return p ? p.brand + ' ' + String(p.nameEn || '').split(',')[0].trim() : ''; }
-/* CJ '품목명' 칸 : 지금 쓰는 송장 양식 '번호,번호 (N벌)' 을 그대로 쓰고 영문 품명만 뒤에 붙인다.
-   품번과 벌수가 맨 앞이라 글이 잘려도 둘은 남는다. 구매자 이름은 '받는분성명' 칸에 이미 들어간다 */
-function slipCodes(it) { const cs = fbCodes(it); return cs.join(',') + ' (' + cs.length + '벌)'; }
-function slipLine(it) { return (slipCodes(it) + ' ' + fbCodes(it).map((c) => enName(it, c)).filter(Boolean).join(' / ')).trim(); }
+/* 송장 상품명 줄 : 품명(영어) 품번 / 품명(영어) 품번 · N개 (지원님 확정 2027-01-02) */
+function slipLine(it) { const cs = fbCodes(it); return cs.map((c) => (enName(it, c) + ' ' + c).trim()).join(' / ') + ' · ' + cs.length + '개'; }
 function isFb(it) { return FB_RE.test(String((it && it.collect) || '')); }
 function fbNick(it) { const p = pfOf(it); return (p ? String(it.collect || '').replace(p[1], '') : String(it.collect || '')).trim() || '—'; }
 function fbCodes(it) {
@@ -646,8 +646,8 @@ function fbCard(it) {
   const fin = !!S.doneMap[it.id], all = n === codes.length, lab = h('div', 'lab');
   if (!isCancel(it)) {
     const cap = h('div', 'cap', 'ใบปะหน้าต้องเขียนแบบนี้ '); cap.appendChild(h('i', null, '송장에 이렇게 적혀 있어야 해요')); lab.appendChild(cap);
-    const sl = h('div', 'slip'), tp = h('div', 'top'); tp.appendChild(h('b', null, fr + '**')); tp.appendChild(h('i', null, 'ดูแค่ตัวหน้า · 앞글자만 나와요')); sl.appendChild(tp); sl.appendChild(h('div', 'num', slipCodes(it)));
-    codes.forEach((c) => { const l = h('div', 'ln'); l.appendChild(h('b', null, c)); l.appendChild(h('span', null, enName(it, c) || '(영문 이름 없음) ' + fbText(it, c))); sl.appendChild(l); }); lab.appendChild(sl);
+    const sl = h('div', 'slip'), tp = h('div', 'top'); tp.appendChild(h('em', null, '[' + PFT[pf[0]] + ']')); tp.appendChild(h('b', null, mask(it))); sl.appendChild(tp); 
+    codes.forEach((c) => { const l = h('div', 'ln'); l.appendChild(h('span', null, enName(it, c) || '(영문 이름 없음) ' + fbText(it, c))); l.appendChild(h('b', null, c)); sl.appendChild(l); }); sl.appendChild(h('div', 'num', codes.length + '개')); lab.appendChild(sl);
   }
   const sb = h('button', 'stick' + (fin ? ' undo' : '')); sb.type = 'button'; sb.setAttribute('data-act', 'stick'); sb.disabled = !all && !fin;
   const tt = isCancel(it) ? ['แขวนกลับแล้ว', '다시 걸었어요'] : fin ? ['ติดแล้ว ' + fmtHM(S.doneMap[it.id]) + ' · กดเพื่อยกเลิก', '붙였어요 · 누르면 취소'] : all ? ['ตรงกัน ติดใบปะหน้าแล้ว', '똑같아요 · 송장 붙였어요'] : ['หาเสื้อให้ครบก่อน ' + n + '/' + codes.length, '옷을 먼저 다 찾아 주세요'];
@@ -687,9 +687,9 @@ function paintTabs(rows) {
   const box = $('mainTabs'), act = rows.filter((x) => !isCancel(x)), sj = act.filter(isShip), kr = act.filter((x) => !isShip(x)), left = (a) => a.filter((x) => !S.doneMap[x.id]);
   if (!S.kind) S.kind = 'kr';
   box.textContent = '';
-  [['kr', '🥕 당근', left(kr).length, kr.length, 'เขียนแค่เลขรับ'], ['sj', '📮 송장', left(sj).length, sj.length, 'ต้องติดใบปะหน้า']].forEach((x) => {
+  [['kr', '🥕 당근수거', left(kr).length, kr.length, 'เขียนแค่เลขรับ', '번호만 적으면 끝'], ['sj', '📮 송장', left(sj).length, sj.length, 'ต้องติดใบปะหน้า', '페북 · 카톡 · 구제핏']].forEach((x) => {
     const b = h('button', 'mt ' + x[0] + (S.kind === x[0] ? ' on' : '') + (x[3] && !x[2] ? ' fin' : '')); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', S.kind === x[0] ? 'true' : 'false'); b.dataset.kind = x[0];
-    const t = h('b', null, x[1]); t.appendChild(h('i', null, ' ' + x[2])); b.appendChild(t); b.appendChild(h('span', null, x[4]));
+    const t = h('b', null, x[1]); t.appendChild(h('i', null, ' ' + x[2])); b.appendChild(t); b.appendChild(h('span', null, x[4])); b.appendChild(h('span', 'ko', x[5]));
     b.addEventListener('click', () => { S.kind = x[0]; S.tab = 'todo'; paintAll(); window.scrollTo(0, 0); }); box.appendChild(b);
   });
 }
@@ -700,7 +700,7 @@ function howTo() {
 /* 플랫폼별 몇 명인지 · 순서는 페북 → 번장 → 네이버 → 후루츠 → 카톡 → 당근 */
 function pfRow(a) { const d = h('div', 'pfs'); Object.keys(PFX).forEach((k) => { const n = a.filter((x) => pfOf(x)[0] === k).length; if (n) d.appendChild(h('span', 'p-' + PFX[k], k + ' ' + n)); }); return d; }
 function bossBar(n) {
-  const d = h('div', 'bossbar'), t = h('div'); t.appendChild(h('b', null, '사장님 · 송장 뽑을 때')); t.append('CJ 품목명 칸에 넣을 글이에요'); d.appendChild(t);
+  const d = h('div', 'bossbar'), t = h('div'); t.appendChild(h('b', null, '사장님 · 송장 뽑을 때')); t.append('송장 상품명 칸에 넣을 글이에요'); d.appendChild(t);
   const b = h('button', null, n + '명 복사'); b.type = 'button'; b.setAttribute('data-act', 'copy'); d.appendChild(b); return d;
 }
 /* 드림당근 앱이 폰에 넣어 둔 옛 상품표를 먼저 지운다 (안 지우면 새 상품의 사진·영문 이름이 안 나온다) */
