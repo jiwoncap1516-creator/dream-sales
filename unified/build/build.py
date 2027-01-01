@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""드림통합 정식판 만들기 : claude-test/index.html(연습판 화면) + engine.js(실제 장부 연결) → unified/index.html
+화면을 고칠 때는 claude-test 를 먼저 고치고 이 파일을 다시 돌린다.  사용: python3 unified/build/build.py [dream-delivery 폴더]"""
+import re,sys,os
+H=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(H+'/../..')
+DEL=sys.argv[1] if len(sys.argv)>1 else '/home/claude/jiwoncap1516-creator/dream-delivery'
+import hashlib; VER=hashlib.md5(open(H+'/../engine.js','rb').read()).hexdigest()[:8]
+S=open(R+'/claude-test/index.html',encoding='utf-8').read(); DS=open(R+'/ds2.js',encoding='utf-8').read(); DD=open(DEL+'/index.html',encoding='utf-8').read()
+def rep(a,b,n=1,mn=1):
+    global S
+    c=S.count(a); assert c>=mn,('없음',a[:90]); S=S.replace(a,b) if n==0 else S.replace(a,b,n)
+def rx(p,b,f=re.S):
+    global S
+    S,c=re.subn(p,lambda m:b,S,count=1,flags=f); assert c==1,('없음',p[:90])
+def cut(src,a,b):
+    i=src.index(a); return src[i:src.index(b,i)]
+# 이름 발음(AI 발송 문서용)·주소 읽기는 기존 앱 코드를 그대로 가져온다
+i=DS.index('function krDraft'); k0=max(DS.rfind('/* ──',0,DS.index('function thaiRoman')),0)
+KR=DS[k0:DS.index('/* ── 3. 한국어 발음 사전',i)]
+PA=cut(DD,'function ddPhoneOf','/* 올린 글에서 주소가 시작하는 자리'); PH=re.search(r'DEF_PHONE = "([^"]+)"',DD).group(1)
+HELP='<script>\n(function(){\n'+KR+'\n'+PA+'\nwindow.UNI_HELP={kr:krDraft,parse:parseRawAddress,phone:"'+PH+'"};\n})();\n</script>'
+# ── 머리 ──
+rx(r'<script src="\./core/shim\.js[^>]*></script>',HELP+'\n<script src="./engine.js?v='+VER+'"></script>\n<script>UNI.krDraft=UNI_HELP.kr;UNI.PHONE=UNI_HELP.phone;</script>')
+rx(r'<script>window\.TMIGRATE=.*?</script>\n?','')
+rx(r'<script>window\.__DREAM_SEED__=.*?</script>\n?','')
+rx(r'<title>.*?</title>','<title>드림통합</title>')
+rx(r'<meta name="claude:search"[^>]*>\n?','')
+rx(r'<meta name="description"[^>]*>','<meta name="description" content="드림통합 — 정산 · 아침포장 · 택배입력 · CS · 매출"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../live-icon-180.png"><link rel="icon" href="../live-icon-192.png">')
+rx(r'<meta name="apple-mobile-web-app-title"[^>]*>','<meta name="apple-mobile-web-app-title" content="드림통합">')
+rep("url('fonts/","url('../claude-test/fonts/",0)
+rep('</style>\n</head>','''
+.uni-bar{display:block;position:sticky;top:0;z-index:60;width:100%;border:0;padding:6px 10px;font:800 12.5px/1.35 inherit;font-family:inherit;text-align:center;color:#fff;background:#0B6B5E}
+.uni-bar.save{background:#8A5A00}.uni-bar.off,.uni-bar.err{background:#B42318}
+#uniGate{position:fixed;inset:0;z-index:500;background:#F3FBF9;display:flex;align-items:center;justify-content:center;padding:20px}
+.uni-g{width:100%;max-width:340px;text-align:center;font-size:16px;line-height:1.55;color:#12302B}.uni-t{font-size:30px;font-weight:900;color:#0F9D8A;margin-bottom:10px}.uni-g p{margin:0 0 14px}.uni-g b{font-size:19px;font-weight:900}
+.uni-g input{width:100%;height:64px;border:2px solid #0F9D8A;border-radius:16px;text-align:center;font-size:30px;font-weight:900;letter-spacing:14px;background:#fff}
+#uniMsg{min-height:26px;margin-top:10px;font-weight:800;color:#B42318}.uni-g button,.uni-g a{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;background:#0F9D8A;color:#fff;font-size:17px;font-weight:900;text-decoration:none}.uni-g a{background:#fff;color:#0B6B5E;border:1.5px solid #0F9D8A}
+.testchip{display:none!important}
+</style>
+</head>''')
+rep('<div id="app" class="app">','<div id="uniGate"></div>\n<div id="app" class="app">\n  <button type="button" id="uniBar" class="uni-bar"></button>')
+# ── 저장소 ──
+a=S.index('  var SEED = window.__DREAM_SEED__'); b=S.index('  /* ── 0. 작은 도구'); S=S[:a]+"  var REAL = true, SEED = {};\n\n"+S[b:]
+a=S.index('  /* ── 1. 저장소'); b=S.index('  /* ── 2. 오늘 날짜'); S=S[:a]+'''  /* ── 1. 저장소 : 실제 장부 (engine.js) ── */
+  var D = UNI.D, PKC = null;
+  function save(key) { UNI.commit(key); PKC = null; }
+  var SET = UNI.settings() || { owner: false, lang: 'th' };
+  SET.owner = UNI.isOwner() || UNI.ownerIn;
+  function saveSettings() { UNI.settings({ lang: SET.lang }); if (!SET.owner) UNI.ownerOut(); }
+
+'''+S[b:]
+rx(r"  \(function \(\) \{\n    var dates = D\.sales\.map.*?\n  \}\)\(\);\n",'')
+rep("  RV.manual = lsGetRaw('manual_sales');","  RV.manual = D.manual;")
+rep("lsSetRaw('manual_sales', RV.manual || {});","UNI.manual(RV.manual);")
+# ── 쓰지 않는 연습판 기능 들어내기 ──
+a=S.index('  /* 읽기 함수(getDoc·getDocs)만 쓴다.'); b=S.index('  function cxFocus(id)'); S=S[:a]+S[b:]
+rep('realBar() + ','')
+rx(r"    if \(REAL && /\^tab\[2-5\]\$/\.test\(state\.view\)\) state\.view = 'tab1';\n",'')
+a=S.index("    if (REAL && /^snd(bulk"); b=S.index("      case 'go': closeModal()"); S=S[:a]+"    switch (act) {\n"+S[b:]
+rx(r"    if \(el && el\.id === 'rpIn'[^\n]*\n",'')
+a=S.index('  function resetSeed()'); b=S.index('  function openInfoSheet('); S=S[:a]+S[b:]
+rx(r"      case 'resetseed':.*?break;\n",'')
+rx(r"  function seedAiq\(\) \{.*?\n  \}\n",'')
+rep("(REAL ? '' : '<button class=\"obtn\" data-act=\"cxreal\">📥 실제 장부</button><button","('<button")
+rep("REAL ? '' : cx('left')","cx('left')"); rep("REAL ? '' : csN + t('itemsN')","csN + t('itemsN')")
+# ── 금액 : 환불이 있는 줄은 환불액을 더해 원래 금액으로 저장 (그냥 눌렀다 나와도 금액이 안 바뀐다) ──
+rep("var a = (String(v).trim() === String(amtOf(s))) ? amtOf(s) : parsePrice(v); if (a === null) { toast('가격을 숫자로 입력해 주세요'); render(); return; } s.amount = a; }",
+    "if (String(v).trim() === String(amtOf(s))) { state.edit = null; render(); return; } var a = parsePrice(v); if (a === null) { toast('가격을 숫자로 입력해 주세요'); render(); return; } s.amount = a + (Number(s.refundAmount) || 0); }")
+rep("    s.editedAt = nowIso();\n    save('sales'); state.edit = null; render();","    save('sales'); state.edit = null; render();")
+rep("if (u.no) u.s.no = u.no; u.s.amount = u.amt; if (ttV !== null) u.s.tt = ttV; u.s.editedAt = nowIso();","if (u.no) u.s.no = u.no; if (u.amt !== amtOf(u.s)) u.s.amount = u.amt + (Number(u.s.refundAmount) || 0); if (ttV !== null) u.s.tt = ttV;")
+# ── 포장 : 드림 택배와 같은 체크표만 쓴다 (판매 줄의 packed 는 드림 정산의 '분류완료'라 건드리지 않는다) ──
+a=S.index("    var ids = {};\n    g.items.forEach(function (it) { if (it.id) ids[it.id] = 1; });"); b=S.index("    save('p30');\n    return on;"); S=S[:a]+"    D.p30[state.date + '|' + key] = { pay: st.pay ? 1 : 0, ship: st.ship ? 1 : 0, cs: st.cs ? 1 : 0, packed: on ? 1 : 0, at: Date.now() };\n"+S[b:]
+rep("if (s.packed) packedN++;","if (s.packed || (D.p30[d + '|' + pkKeyOf(s)] || {}).packed) packedN++;")
+rep("g.packed = g.items.length > 0 && g.items.every(function (x) { return x.packed === true; });","g.packed = !!p.packed || (g.items.length > 0 && g.items.every(function (x) { return x.packed === true; }));")
+rep("    (D.items || []).forEach(function (c) {\n      [c.fb, c.tt]","    (D.board || []).forEach(function (c) {\n      [c.fb, c.tt]")
+rep("((c && c.photos) || []).forEach(push);","(Array.isArray(c && c.photos) ? c.photos : []).forEach(push);")
+# ── AI 대행발송 : 실제 손님에게 나가므로 여러 명일 때 한 번 더 묻는다 ──
+a=S.index('  function sndQueue(g, pick) {'); b=S.index('  function sndRetry(key) {'); S=S[:a]+'''  function sndQueue(g, pick) {
+    if (g.phantom) { toast('판매 장부에 없는 손님이라 보낼 수 없어요'); return ''; }
+    return UNI.aiSend(g, groupSig(g), fbSettleMsg(g), pick);
+  }
+  function sndBulk() {
+    var gs = Object.keys(state.sel).filter(function (k) { return state.sel[k]; }).map(findCustGroup).filter(Boolean);
+    if (!gs.length) { toast(t('snd_no_sel')); return; }
+    if (D.kv.sb_notice_tpl == null) { toast('안내 문구를 못 불러왔어요 — 드림 정산에서 확인해 주세요'); return; }
+    openSheet('🤖 AI 대행발송', '<div class="infobox">손님 <b>' + gs.length + '명</b>에게 정산서를 실제로 보내요<br>' + esc(gs.slice(0, 6).map(function (g) { return g.fb && g.fb !== '-' ? g.fb : g.tt; }).join(', ')) + (gs.length > 6 ? ' 외 ' + (gs.length - 6) + '명' : '') + '</div><button class="bigbtn" data-act="sndbulkgo">보내기</button>');
+  }
+  function sndBulkGo() {
+    var gs = Object.keys(state.sel).filter(function (k) { return state.sel[k]; }).map(findCustGroup).filter(Boolean), n = 0;
+    closeModal(); gs.forEach(function (g) { if (sndQueue(g) === 'new') n++; }); state.sel = {};
+    toast(n ? t('snd_bulk_toast').replace('{n}', n) : '이미 보냈거나 보내는 중이에요'); render();
+  }
+'''+S[b:]
+rep("case 'sndbulk': sndBulk(); break;","case 'sndbulk': sndBulk(); break;\n      case 'sndbulkgo': sndBulkGo(); break;")
+rep("    sndQueue(g);\n    toast(t('snd_q_toast'));","    if (sndQueue(g) === 'new') toast(t('snd_q_toast'));")
+rep("    sndQueue(g, room);\n    toast(t('snd_q_toast'));","    if (sndQueue(g, room) === 'new') toast(t('snd_q_toast'));")
+# ── 택배 입력 · CS ──
+a=S.index("    var lines = txt.split(/\\n+/)"); b=S.index("    state.t3 = { fb: '', text: '', cap: false };\n    toast('보드에 추가됨"); S=S[:a]+"    var it = UNI.parcel(fb, txt, UNI_HELP.parse);\n"+S[b:]
+rep("toast('보드에 추가됨 · ' + it.fb);","toast('보드에 추가됨 · ' + (it.fb || it.name || it.phone));")
+rx(r"    html \+= '<button class=\"capbtn'[^\n]*\n","")
+rep("📷</div><div class=\"pt1\">주소 사진 · 글 붙여넣기</div><div class=\"pt2\">눌러서 사진 고르기 · 길게 눌러 붙여넣기</div>","📋</div><div class=\"pt1\">주소 글 붙여넣기</div><div class=\"pt2\">사진 · CJ 송장 엑셀은 아래 드림 택배에서 해요</div>")
+rx(r"<button class=\"bb-ghost\" data-act=\"excel\">[^<]*</button>","<a class=\"bb-ghost\" style=\"flex:1;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#0B6B5E;border:1.5px solid #0F9D8A;border-radius:14px;background:#fff;font-weight:900;font-size:14px;min-height:46px\" href=\"/dream-delivery/\">📷 드림 택배 열기</a>")
+rep('<h1 class="brand">드림택배</h1>','<h1 class="brand">드림통합</h1>')
+rep("D.dkv.csdone[cid] = cur ? 0 : Date.now(); save('dkv');","UNI.csDone(cid, !cur);")
+# ── 사장님 비밀번호 ──
+a=S.index("    if (v === OWNER_PIN) {"); b=S.index("  function openSettings() {"); S=S[:a]+'''    if (!/^\\d{4}$/.test(v)) { var e0 = $('#pinErr'); if (e0) e0.textContent = '4자리를 입력해 주세요'; return; }
+    UNI.ownerOk(v).then(function (ok) {
+      if (ok) { SET.owner = true; saveSettings(); closeModal(); toast('🔓 사장님 모드로 열었어요'); render(); return; }
+      var err = $('#pinErr'), i = $('#pinIn'); if (err) err.textContent = ok === null ? '드림 정산에서 사장님 비밀번호를 먼저 정해 주세요' : '비밀번호가 맞지 않아요';
+      if (i) { i.value = ''; i.focus(); }
+    });
+  }
+'''+S[b:]
+rep('<br><span style="font-size:11px">테스트 사본 · 기본 0000</span>','<br><span style="font-size:13px">드림 정산과 같은 번호예요</span>')
+a=S.index("    var meta = D.meta || {};\n    var snap"); b=S.index("    openSheet('⚙️ 설정"); S=S[:a]+'''    var c = UNI.count(), body = '<div class="kv"><span>장부</span><b>' + (UNI.zone ? '검증용' : '실제 장부') + '</b></div><div class="kv"><span>판매</span><b>' + c.sales + '건</b></div><div class="kv"><span>킵</span><b>' + c.keep + '명</b></div><div class="kv"><span>택배 주소</span><b>' + c.items + '명</b></div><div class="kv"><span>CS</span><b>' + c.cs + '건</b></div>'
+      + '<div class="infobox">드림 정산 · 드림 택배와 같은 장부를 써요. 여기서 고치면 두 앱에도 바로 보여요. 지운 판매 줄은 드림 정산의 복구에서 되살릴 수 있어요.</div>';
+'''+S[b:]
+rep("openSheet('⚙️ 설정 · 🧪 테스트 사본', body);","openSheet('⚙️ 설정', body);")
+# ── 문구 ──
+for x in (' (테스트 사본에만 저장)',' (테스트 사본)',' (ฉบับทดสอบ)',' (test copy)'): rep(x,'',0)
+rep(' · 테스트 사본이라 실제 데이터에는 영향 없음','',0)
+rep('🤖 테스트 사본 미리보기 · ','🤖 ',0)
+# ── 다른 폰에서 바뀐 것 반영 : 글자를 치는 중에는 화면을 갈아 끼우지 않는다 ──
+rep("  window.__DUT_READY__ = true;",'''  var lateT = 0, lastKey = 0, comp = false;
+  document.addEventListener('compositionstart', function () { comp = true; }, true); document.addEventListener('compositionend', function () { comp = false; lastKey = Date.now(); }, true);
+  document.addEventListener('input', function () { lastKey = Date.now(); }, true);
+  function late() {
+    clearTimeout(lateT); var a = document.activeElement, typing = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox';
+    if (comp || $('#modalRoot').innerHTML || state.edit || RV.editDay || (typing && (Date.now() - lastKey < 1500 || !/^(v2No|v2Tt|v2Fb|v2Amt|sndQ|csQ|t3Q|pkQ|t3fb|t3text)$/.test(a.id)))) { lateT = setTimeout(late, 700); return; }
+    var p = typing && a.selectionStart; render(); var n = typing && document.getElementById(a.id); if (n && p != null) { try { n.setSelectionRange(p, p); } catch (e) {} }
+  }
+  UNI.onChange(function () { PKC = null; RV.manual = D.manual; late(); });
+  setInterval(function () { var n = seoulToday(); if (n !== TODAY && !UNI.waiting() && !state.form.tt && !state.form.fb) { if (state.date === TODAY) { try { sessionStorage.removeItem('dut_fake_d'); } catch (e) {} } location.reload(); } }, 30000);
+  window.__DUT_READY__ = true;''')
+rep("'dut_fake_d'","UNI.zone + 'uni_d'",0)
+open(R+'/unified/index.html','w',encoding='utf-8').write(S)
+open(R+'/unified/manifest.webmanifest','w',encoding='utf-8').write('{"name":"드림통합","short_name":"드림통합","start_url":"./","scope":"./","display":"standalone","background_color":"#F3FBF9","theme_color":"#0F9D8A","icons":[{"src":"../live-icon-192.png","sizes":"192x192","type":"image/png"},{"src":"../live-icon-512.png","sizes":"512x512","type":"image/png"}]}')
+print(len(S))
