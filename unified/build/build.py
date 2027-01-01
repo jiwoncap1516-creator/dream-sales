@@ -4,6 +4,7 @@
 import re,sys,os
 H=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(H+'/../..')
 _a=[x for x in sys.argv[1:] if x[:2]!='--']; DEL=_a[0] if _a else '/home/claude/jiwoncap1516-creator/dream-delivery'
+IDX='<script>/* 앱마다 담당 주소를 따로 갖게 : 폴더 주소로 열어도 index.html 로 맞춘다 (새로 불러오지 않음) */if(/\\/$/.test(location.pathname))try{history.replaceState(history.state,"",location.pathname+"index.html"+location.search+location.hash)}catch(e){}</script>'
 import hashlib; VER=hashlib.md5(open(H+'/../engine-next.js','rb').read()).hexdigest()[:8]
 S=open(R+'/claude-test/index.html',encoding='utf-8').read(); DS=open(R+'/ds2.js',encoding='utf-8').read(); DD=open(DEL+'/index.html',encoding='utf-8').read()
 def rep(a,b,n=1,mn=1):
@@ -28,7 +29,7 @@ rx(r'<script>window\.TMIGRATE=.*?</script>\n?','')
 rx(r'<script>window\.__DREAM_SEED__=.*?</script>\n?','')
 rx(r'<title>.*?</title>','<title>드림통합</title>')
 rx(r'<meta name="claude:search"[^>]*>\n?','')
-rx(r'<meta name="description"[^>]*>','<meta name="description" content="드림통합 — 정산 · 아침포장 · 택배입력 · CS · 매출"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">')
+rx(r'<meta name="description"[^>]*>','<meta name="description" content="드림통합 — 정산 · 아침포장 · 택배입력 · CS · 매출">'+IDX+'<link rel="manifest" href="./manifest.webmanifest?v=app1"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">')
 rx(r'<meta name="apple-mobile-web-app-title"[^>]*>','<meta name="apple-mobile-web-app-title" content="드림통합">')
 rep("url('fonts/","url('../claude-test/fonts/",0)
 rep('</style>\n</head>','''
@@ -160,10 +161,11 @@ rep("  window.__DUT_READY__ = true;",'''  var lateT = 0, lastKey = 0, comp = fal
 rep("'dut_fake_d'","UNI.zone + 'uni_d'",0)
 # next.html = 테스트판 (같은 실제 장부). 고칠 때는 next 만 만들고(기본), 확인받은 뒤 `--live` 로 정식까지 만든다
 T=S.replace('<title>드림통합</title>','<title>드림통합 · 테스트</title>',1).replace('<h1 class="brand">드림통합</h1>','<h1 class="brand">드림통합 <span style="font-size:12px;font-weight:800;background:#FFB400;color:#3A2600;border-radius:7px;padding:2px 7px;vertical-align:middle">🧪 테스트</span></h1>')
-T=re.sub(r'<link rel="manifest"[^>]*>','<meta name="robots" content="noindex">',T,count=1)
+T=re.sub(r'<link rel="manifest"[^>]*>','<meta name="robots" content="noindex"><link rel="manifest" href="./next.webmanifest?v=app1">',T,count=1)
+T=T.replace('"./icon-180.png"','"./test-icon-180.png"').replace('"./icon-48.png"','"./test-icon-192.png"').replace('"./icon-192.png"','"./test-icon-192.png"').replace('<meta name="apple-mobile-web-app-title" content="드림통합">','<meta name="apple-mobile-web-app-title" content="통합 테스트">')
 T=T.replace('./engine.js?v=','./engine-next.js?v=',1)   # 테스트판은 자기 엔진 파일을 쓴다 → 정식판은 --live 전까지 안 바뀐다
-assert T.count('🧪 테스트</span>')>=1 and 'rel="manifest"' not in T
+assert T.count('🧪 테스트</span>')>=1 and 'next.webmanifest' in T and '"./manifest.webmanifest' not in T
 open(R+'/unified/next.html','w',encoding='utf-8').write(T)
 if '--live' in sys.argv: import shutil; shutil.copy(H+'/../engine-next.js',H+'/../engine.js'); open(R+'/unified/index.html','w',encoding='utf-8').write(S)
-open(R+'/unified/manifest.webmanifest','w',encoding='utf-8').write('{"id":"./","name":"드림통합","short_name":"드림통합","start_url":"./","scope":"./","display":"standalone","background_color":"#F3FBF9","theme_color":"#0F9D8A","icons":[{"src":"./icon-192.png","sizes":"192x192","type":"image/png"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png"},{"src":"./icon-mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}')
+# 설치 정보는 unified/manifest.webmanifest(정식) · next.webmanifest(테스트) 파일을 직접 고친다
 print(len(S))

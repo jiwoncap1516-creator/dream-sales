@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    데이터는 기기(localStorage)에 먼저 저장되고, 공용 저장소(Firebase Firestore) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'dream-sales-v49';   /* v49: QA 치명 버그 4개+가격 검증 수정 — B1 수정 다이얼로그 · B2 부분 daylog 병합 · B3 1건짜리 daylog 금지 · B4 자정 입력일 자동 롤오버 · 음수/쉼표 가격 — v48: 오늘 날짜 필터 */
+const CACHE = 'dream-sales-v50';   /* v50: 다른 드림 앱(통합·스튜디오)과 저장 공간 분리 */   /* v49: QA 치명 버그 4개+가격 검증 수정 — B1 수정 다이얼로그 · B2 부분 daylog 병합 · B3 1건짜리 daylog 금지 · B4 자정 입력일 자동 롤오버 · 음수/쉼표 가격 — v48: 오늘 날짜 필터 */
 /* v43: CS/AI 배지 제거 · 0원 가격 확인 알약 · 📋 페북발송복사 / 🤖 AI 대행발송 / 📦 보류 · 선택 N명 일괄 AI 대행발송 */
 const ASSETS = [
   './',
@@ -45,7 +45,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('dream-sales-v') === 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -75,6 +75,9 @@ self.addEventListener('fetch', (e) => {
   }
 
   if (url.origin !== self.location.origin) return;
+  /* 같은 폴더 아래의 다른 앱은 건드리지 않는다 */
+  if (/\/dream-sales\/(unified|studio|claude-test)\//.test(url.pathname)) return;
+  const mine = /\/dream-sales\/(index\.html)?$/.test(url.pathname);
 
   if (req.mode === 'navigate') {
     /* 화면 이동: 네트워크 우선으로 그 주소를 그 주소 이름으로 캐시하고,
@@ -90,8 +93,7 @@ self.addEventListener('fetch', (e) => {
           return res;
         })
         .catch(() => caches.match(url.href)
-          .then((hit) => hit || caches.match('./index.html'))
-          .then((hit) => hit || caches.match('./')))
+          .then((hit) => hit || (mine ? caches.match('./index.html').then((h) => h || caches.match('./')) : Response.error())))
     );
     return;
   }
