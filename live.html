@@ -31,6 +31,8 @@
   .langs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:10px;border:1px solid var(--bd);flex-shrink:0;}
   .langs button{border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:700;padding:6px 9px;border-radius:7px;cursor:pointer;font-family:inherit;}
   .langs button.on{background:var(--gold);color:#14161B;}
+  .sec{margin:4px 2px 12px;font-size:16px;font-weight:800;color:var(--gold);letter-spacing:-.2px;} .sec.test{margin-top:34px;padding-top:22px;border-top:1px dashed var(--bd);color:#F6C99E;}
+  .testg .tile{padding:12px 14px;border-style:dashed;box-shadow:none;} .testg .ico{width:46px;height:46px;border-radius:12px;} .testg h2{font-size:16px;}
   .grid{display:flex;flex-direction:column;gap:14px;}
   .tile{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px 16px;display:flex;align-items:center;gap:15px;text-decoration:none;color:inherit;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:transform .12s,border-color .12s,box-shadow .12s;}
   .tile:active{transform:scale(.985);}
@@ -71,6 +73,7 @@
     </div>
   </div>
 
+  <h3 class="sec" data-k="s1">✅ 실사용 · 진짜 장부</h3>
   <div class="grid">
     <a class="tile" href="./unified/">
       <div class="ico"><img src="./live-icon-192.png" alt="Dream Unified"></div>
@@ -154,42 +157,46 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="./claude-test/">
+  </div>
+
+  <h3 class="sec test" data-k="s2">🧪 테스트 · 진짜 장부</h3>
+  <div class="grid testg">
+    <a class="tile" href="./unified/next.html">
       <div class="ico"><img src="./live-icon-192.png" alt="Claude Test"></div>
       <div class="meta">
-        <span class="badge" data-k="b9">연습용 · 가짜 손님</span>
+        <span class="badge" data-k="b9">테스트 · 진짜 장부에 저장</span>
         <h2 data-k="t9">🧪 드림 통합 · 테스트</h2>
-        <p data-k="d9">가짜 데이터로 연습 — 빠른 판매 입력 · 남은 포장만 보기 · 되돌리기</p>
+        <p data-k="d9">새로 고친 것을 먼저 써 보는 곳</p>
       </div>
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="./claude-test/karrot/">
+    <a class="tile" href="./claude-test/karrot/pick-fb.html">
       <div class="ico"><img src="./claude-test/karrot/icon-192.png" alt="karrot"></div>
       <div class="meta">
-        <span class="badge" data-k="b9">연습용 · 가짜 손님</span>
-        <h2 data-k="t20">🧪 당근·번장 출고 · 클로드 테스트</h2>
-        <p data-k="d20">당근 · 번장 · 페북 · 카톡 출고지시서 연습</p>
+        <span class="badge" data-k="b9">테스트 · 진짜 장부에 저장</span>
+        <h2 data-k="t20">🧪 출고지시서 · 테스트</h2>
+        <p data-k="d20">1탭 당근수거 · 2탭 송장</p>
       </div>
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="./claude-test/shop/">
+    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-thai-shop/renewal/">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-thai-shop/img/icon-180.png" alt="shop"></div>
       <div class="meta">
-        <span class="badge" data-k="b9">연습용 · 가짜 손님</span>
-        <h2 data-k="t21">🧪 미니샵 · 클로드 테스트</h2>
-        <p data-k="d21">장바구니 · 주문 · 품절 처리 연습</p>
+        <span class="badge" data-k="b9">테스트 · 진짜 장부에 저장</span>
+        <h2 data-k="t21">🧪 한국 미니샵 · 테스트</h2>
+        <p data-k="d21">품절 · 가격을 고치면 진짜 샵도 바뀌어요</p>
       </div>
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="./claude-test/karrot/pick.html">
+    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-karrot/pick-old.html">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-karrot/pick-icon-192.png?v=61" alt="Dream Karrot old pick"></div>
       <div class="meta">
         <span class="badge" data-k="b23">이전 버전 · 테스트</span>
         <h2 data-k="t23">🧪 드림 당근 (이전 버전 · 테스트)</h2>
-        <p data-k="d23">가짜 주문으로 연습 · 실제 장부는 안 바뀌어요</p>
+        <p data-k="d23">예전 화면 · 체크하면 진짜 목록에 저장돼요</p>
       </div>
       <div class="go">›</div>
     </a>
@@ -222,10 +229,10 @@ const I18N = {
     t8:'🇹🇭 ดรีมห้องเสื้อ 미니샵', d8:'태국 페북 브랜드 웹샵 · 품절 관리(🔒)',
     t10:'🇰🇷 드림 카톡 미니샵', d10:'한국어·원화 전용 · 카톡 1:1 주문',
     b7:'테스트 · 실제 장부 안 건드림', t7:'🧪 드림 통합 1~5 테스트', d7:'실제 장부 안 건드림 · 테스트용 — 드림정산 + 아침포장 + 택배입력 + CS + 매출·셀러 사본',
-    b22:'실제 장부에 저장', t22:'⭐ 드림 통합', d22:'정산 · 아침포장 · 택배입력 · CS · 매출을 한 앱에서',
-    t20:'🧪 당근·번장 출고 · 클로드 테스트', d20:'당근 · 번장 · 페북 · 카톡 출고지시서 연습', t21:'🧪 미니샵 · 클로드 테스트', d21:'장바구니 · 주문 · 품절 처리 연습',
-    b9:'연습용 · 가짜 손님', t9:'🧪 드림 통합 · 테스트', d9:'가짜 데이터로 연습 — 빠른 판매 입력 · 남은 포장만 보기 · 되돌리기',
-    b23:'이전 버전 · 테스트', t23:'🧪 드림 당근 (이전 버전 · 테스트)', d23:'가짜 주문으로 연습 · 실제 장부는 안 바뀌어요',
+    s1:'✅ 실사용 · 진짜 장부', s2:'🧪 테스트 · 진짜 장부', b22:'실제 장부에 저장', t22:'⭐ 드림 통합', d22:'정산 · 아침포장 · 택배입력 · CS · 매출을 한 앱에서',
+    t20:'🧪 출고지시서 · 테스트', d20:'1탭 당근수거 · 2탭 송장', t21:'🧪 한국 미니샵 · 테스트', d21:'품절 · 가격을 고치면 진짜 샵도 바뀌어요',
+    b9:'테스트 · 진짜 장부에 저장', t9:'🧪 드림 통합 · 테스트', d9:'새로 고친 것을 먼저 써 보는 곳',
+    b23:'이전 버전 · 테스트', t23:'🧪 드림 당근 (이전 버전 · 테스트)', d23:'예전 화면 · 체크하면 진짜 목록에 저장돼요',
     note:'홈 화면에 추가하면 한 번에 열려요 · Dream Studio',
     ios_title:'📲 홈 화면에 앱으로 추가',
     ios_safari:'① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요',
@@ -242,10 +249,10 @@ const I18N = {
     t8:'🇹🇭 ดรีมห้องเสื้อ มินิช็อป', d8:'เว็บช้อปแบรนด์ Facebook ไทย · จัดการสินค้าหมด (🔒)',
     t10:'🇰🇷 ดรีม มินิช็อป Kakao', d10:'เฉพาะภาษาเกาหลี·เงินวอน · สั่งซื้อแชท Kakao 1:1',
     b7:'ทดสอบ · ไม่แตะข้อมูลจริง', t7:'🧪 ทดสอบ Dream รวม 1~5', d7:'ไม่แตะข้อมูลจริง · สำหรับทดสอบ — Dream Sales + แพ็กเช้า + กรอกพัสดุ + CS + ยอดขาย·ผู้ขาย (สำเนา)',
-    b22:'บันทึกลงบัญชีจริง', t22:'⭐ Dream รวม', d22:'สรุปยอด · แพ็กเช้า · กรอกพัสดุ · CS · ยอดขาย ในแอปเดียว',
-    t20:'🧪 ใบส่งของ Karrot·Bunjang · ทดสอบ Claude', d20:'ฝึกทำใบส่งของ Karrot · Bunjang · FB · Kakao', t21:'🧪 มินิช็อป · ทดสอบ Claude', d21:'ฝึกตะกร้า · สั่งซื้อ · ปิดขายสินค้า',
-    b9:'ฝึกใช้ · ลูกค้าสมมติ', t9:'🧪 Dream รวม · ทดสอบ', d9:'ฝึกด้วยข้อมูลสมมติ — กรอกขายเร็ว · ดูเฉพาะที่ยังไม่แพ็ก · ย้อนกลับได้',
-    b23:'เวอร์ชันเก่า · ทดสอบ', t23:'🧪 Dream Karrot (เวอร์ชันเก่า · ทดสอบ)', d23:'ฝึกด้วยออเดอร์สมมติ · ไม่กระทบบัญชีจริง',
+    s1:'✅ ใช้งานจริง · บัญชีจริง', s2:'🧪 ทดสอบ · บัญชีจริง', b22:'บันทึกลงบัญชีจริง', t22:'⭐ Dream รวม', d22:'สรุปยอด · แพ็กเช้า · กรอกพัสดุ · CS · ยอดขาย ในแอปเดียว',
+    t20:'🧪 ใบหยิบ · ทดสอบ', d20:'แท็บ 1 Karrot · แท็บ 2 ติดใบปะหน้า', t21:'🧪 มินิช็อปเกาหลี · ทดสอบ', d21:'แก้ราคา · ปิดขาย มีผลกับร้านจริง',
+    b9:'ทดสอบ · บันทึกลงบัญชีจริง', t9:'🧪 Dream รวม · ทดสอบ', d9:'ลองของใหม่ก่อนใช้จริง',
+    b23:'เวอร์ชันเก่า · ทดสอบ', t23:'🧪 Dream Karrot (เวอร์ชันเก่า · ทดสอบ)', d23:'หน้าจอเดิม · เช็กแล้วบันทึกลงรายการจริง',
     note:'เพิ่มลงหน้าจอหลักเพื่อเปิดได้ในแตะเดียว · Dream Studio',
     ios_title:'📲 เพิ่มไปยังหน้าจอโฮม',
     ios_safari:'① กดปุ่มแชร์ (□↑) ด้านล่าง → ② เลือก \'เพิ่มไปยังหน้าจอโฮม\'',
@@ -262,10 +269,10 @@ const I18N = {
     t8:'🇹🇭 ดรีมห้องเสื้อ Mini Shop', d8:'Thai Facebook brand webshop · sold-out management (🔒)',
     t10:'🇰🇷 Dream Kakao Mini Shop', d10:'Korean · KRW only · KakaoTalk 1:1 order',
     b7:'TEST · does not touch live data', t7:'🧪 Dream Unified 1–5 Test', d7:'Does not touch live ledger · test only — Dream Sales + morning packing + parcel entry + CS + sales·sellers copy',
-    b22:'Saves to the live ledger', t22:'⭐ Dream Unified', d22:'Sales · packing · parcels · CS · revenue in one app',
-    t20:'🧪 Karrot·Bunjang Dispatch · Claude Test', d20:'Practice dispatch slips: Karrot · Bunjang · FB · Kakao', t21:'🧪 Mini Shop · Claude Test', d21:'Practice cart · orders · sold-out',
-    b9:'Practice · fake customers', t9:'🧪 Dream Unified · Test', d9:'Practice with fake data — quick sale entry · to-pack filter · undo',
-    b23:'Old version · test', t23:'🧪 Dream Karrot (old version · test)', d23:'Practice with fake orders · live ledger untouched',
+    s1:'✅ Live · real ledger', s2:'🧪 Test · real ledger', b22:'Saves to the live ledger', t22:'⭐ Dream Unified', d22:'Sales · packing · parcels · CS · revenue in one app',
+    t20:'🧪 Dispatch slip · Test', d20:'Tab 1 Karrot pickup · Tab 2 labels', t21:'🧪 Korean mini shop · Test', d21:'Price and sold-out edits change the real shop',
+    b9:'Test · saves to the live ledger', t9:'🧪 Dream Unified · Test', d9:'Try new changes here first',
+    b23:'Old version · test', t23:'🧪 Dream Karrot (old version · test)', d23:'Old screen · checks save to the real list',
     note:'Add to Home Screen for one-tap access · Dream Studio',
     ios_title:"📲 Add to Home Screen",
     ios_safari:"① Tap the Share button (□↑) below → ② choose 'Add to Home Screen'",

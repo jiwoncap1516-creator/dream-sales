@@ -293,6 +293,8 @@
     }).then(function () { return F.getDoc(F.doc(db, 'shops', SA, 'config', 'main')); }).then(function (s) {
       cfg = s.exists() ? (s.data() || {}) : {};
       if (!cfg.pinHash) throw new Error('no-pin');
+      /* 사장님 번호를 한 번도 안 바꿨으면 드림 정산(ds2.js)과 같은 처음 번호로 연다 */
+      if (!cfg.ownerPinHash) cfg.ownerPinHash = 'a348196c430801dd3b2734f51b863ff6a372b18369a5485c1521c315f220429f';
       var h = lg('ok'), other = ''; try { other = zone ? '' : localStorage.getItem('ds_pin_ok') || ''; } catch (e) {}
       if ((h && (h === cfg.pinHash || h === cfg.ownerPinHash)) || (other && other === cfg.pinHash)) return;
       return askPin();

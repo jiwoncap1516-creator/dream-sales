@@ -3,7 +3,7 @@
 화면을 고칠 때는 claude-test 를 먼저 고치고 이 파일을 다시 돌린다.  사용: python3 unified/build/build.py [dream-delivery 폴더]"""
 import re,sys,os
 H=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(H+'/../..')
-DEL=sys.argv[1] if len(sys.argv)>1 else '/home/claude/jiwoncap1516-creator/dream-delivery'
+_a=[x for x in sys.argv[1:] if x[:2]!='--']; DEL=_a[0] if _a else '/home/claude/jiwoncap1516-creator/dream-delivery'
 import hashlib; VER=hashlib.md5(open(H+'/../engine.js','rb').read()).hexdigest()[:8]
 S=open(R+'/claude-test/index.html',encoding='utf-8').read(); DS=open(R+'/ds2.js',encoding='utf-8').read(); DD=open(DEL+'/index.html',encoding='utf-8').read()
 def rep(a,b,n=1,mn=1):
@@ -133,6 +133,11 @@ rep("  window.__DUT_READY__ = true;",'''  var lateT = 0, lastKey = 0, comp = fal
   setInterval(function () { var n = seoulToday(); if (n !== TODAY && !UNI.waiting() && !state.form.tt && !state.form.fb) { if (state.date === TODAY) { try { sessionStorage.removeItem('dut_fake_d'); } catch (e) {} } location.reload(); } }, 30000);
   window.__DUT_READY__ = true;''')
 rep("'dut_fake_d'","UNI.zone + 'uni_d'",0)
-open(R+'/unified/index.html','w',encoding='utf-8').write(S)
+# next.html = 테스트판 (같은 실제 장부). 고칠 때는 next 만 만들고(기본), 확인받은 뒤 `--live` 로 정식까지 만든다
+T=S.replace('<title>드림통합</title>','<title>드림통합 · 테스트</title>',1).replace('<h1 class="brand">드림통합</h1>','<h1 class="brand">드림통합 <span style="font-size:12px;font-weight:800;background:#FFB400;color:#3A2600;border-radius:7px;padding:2px 7px;vertical-align:middle">🧪 테스트</span></h1>')
+T=re.sub(r'<link rel="manifest"[^>]*>','<meta name="robots" content="noindex">',T,count=1)
+assert T.count('🧪 테스트</span>')>=1 and 'rel="manifest"' not in T
+open(R+'/unified/next.html','w',encoding='utf-8').write(T)
+if '--live' in sys.argv: open(R+'/unified/index.html','w',encoding='utf-8').write(S)
 open(R+'/unified/manifest.webmanifest','w',encoding='utf-8').write('{"name":"드림통합","short_name":"드림통합","start_url":"./","scope":"./","display":"standalone","background_color":"#F3FBF9","theme_color":"#0F9D8A","icons":[{"src":"../live-icon-192.png","sizes":"192x192","type":"image/png"},{"src":"../live-icon-512.png","sizes":"512x512","type":"image/png"}]}')
 print(len(S))

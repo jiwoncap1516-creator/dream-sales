@@ -211,7 +211,7 @@ img { -webkit-user-drag:none; user-select:none; }
 </head>
 <body>
 <div class="app" id="app">
-  <div class="tstbar" id="tstBar" hidden>🧪 테스트판 · 실제 출고 목록을 읽기만 해요. 여기서 체크해도 직원 화면에는 안 보여요</div>
+  <div class="tstbar" id="tstBar" hidden>🧪 테스트판 · 진짜 목록이에요. 체크하면 직원 화면에도 바로 보여요</div>
   <header class="hdr">
     <div class="brand">ใบหยิบ · 출고</div>
     <div class="hsp"></div>
@@ -590,7 +590,7 @@ function getCard(it) {
    · 품번은 no 와 name 에 적힌 것을 모두 모은다 ('C053 + B068' → 두 줄)
    · 사진·브랜드·사이즈는 미니샵 상품표(dream-thai-shop/data/products.json)에서 품번으로 찾는다
    · 한 벌 체크는 pick_check/{날짜}.parts.{주문id}.{품번} 에 더한다 (기존 done 은 그대로 쓴다) */
-const TEST = /\/claude-test\//.test(location.pathname);
+const TEST = /\/claude-test\//.test(location.pathname), SAMPLE = TEST && new URLSearchParams(location.search).get('sample') === '1';
 const SHOP = '/dream-thai-shop/';
 const FB_RE = /^\s*(?:페북|페이스북|facebook|fb)(?=$|[\s:·\-_])[\s:·\-_]*/i;
 S.parts = {}; S.prod = {}; S.kind = '';
@@ -674,7 +674,7 @@ function saveShip(it, cur, fin) {
   const id = it.id, old = { p: S.parts[id], d: S.doneMap[id] }, date = S.date;
   S.parts[id] = cur; if (fin) S.doneMap[id] = fin; else delete S.doneMap[id];
   paintAll();
-  if (TEST) { saveLocal(); return; }
+  if (SAMPLE) { saveLocal(); return; }
   const pp = {}; fbCodes(it).forEach((c) => { pp[c] = cur[c] || deleteField(); });
   setDoc(doc(db, 'shops', 'dream', 'pick_check', date), { done: { [id]: fin || deleteField() }, parts: { [id]: pp }, updatedAt: Date.now() }, { merge: true }).catch(() => {
     if (date === S.date) { if (old.p) S.parts[id] = old.p; else delete S.parts[id]; if (old.d) S.doneMap[id] = old.d; else delete S.doneMap[id]; paintAll(); } toast('บันทึกไม่สำเร็จ · ลองอีกครั้ง');
@@ -815,7 +815,7 @@ function subCheck() {
   if (unsubCheck) { try { unsubCheck(); } catch (e) {} unsubCheck = null; }
   checkFor = S.date;
   S.doneMap = {}; S.parts = {};
-  if (TEST) { loadLocal(); paintAll(); return; }
+  if (SAMPLE) { loadLocal(); paintAll(); return; }
   if (!db || !S.date) return;
   const date = S.date;
   unsubCheck = onSnapshot(doc(db, 'shops', 'dream', 'pick_check', date), (snap) => {
@@ -828,7 +828,7 @@ function subCheck() {
 }
 
 function toggleItem(id) {
-  if (!id || !S.date || (!db && !TEST)) return;
+  if (!id || !S.date || (!db && !SAMPLE)) return;
   const date = S.date;
   const cur = S.doneMap[id];
   const next = !cur;
@@ -836,7 +836,7 @@ function toggleItem(id) {
   if (next) S.doneMap[id] = now; else delete S.doneMap[id];
   paintAll();
 
-  if (TEST) { saveLocal(); return; }
+  if (SAMPLE) { saveLocal(); return; }
   const ref = doc(db, 'shops', 'dream', 'pick_check', date);
   const donePatch = {};
   donePatch[id] = next ? now : deleteField();
@@ -1011,7 +1011,7 @@ S.date = parseIso(new URLSearchParams(location.search).get('d')) || todayIso();
 updateDateBtn();
 if (TEST) $('tstBar').hidden = false;
 paintAll();
-const SAMPLE = TEST && new URLSearchParams(location.search).get('sample') === '1';
+
 if (SAMPLE) {
   const t0 = Date.now(), mkIt = (id, collect, no, name, x) => Object.assign({ id: id, collect: collect, no: no, name: name, kst: 1, kdate: S.date, createdAt: t0, updatedAt: t0 }, x || {});
   $('tstBar').textContent = '🧪 견본 · 가짜 주문이에요';
