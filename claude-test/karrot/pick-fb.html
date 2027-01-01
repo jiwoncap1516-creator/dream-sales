@@ -703,7 +703,9 @@ function bossBar(n) {
   const d = h('div', 'bossbar'), t = h('div'); t.appendChild(h('b', null, '사장님 · 송장 뽑을 때')); t.append('CJ 품목명 칸에 넣을 글이에요'); d.appendChild(t);
   const b = h('button', null, n + '명 복사'); b.type = 'button'; b.setAttribute('data-act', 'copy'); d.appendChild(b); return d;
 }
-fetch(SHOP + 'data/products.json').then((r) => r.json()).then((a) => { (a.products || a).forEach((p) => { S.prod[p.code] = p; }); paintAll(); }).catch(() => {});
+/* 드림당근 앱이 폰에 넣어 둔 옛 상품표를 먼저 지운다 (안 지우면 새 상품의 사진·영문 이름이 안 나온다) */
+const PJ = new URL(SHOP + 'data/products.json', location.href).href;
+(window.caches ? caches.keys().then((ks) => Promise.all(ks.filter((k) => /^dream-karrot-/.test(k)).map((k) => caches.open(k).then((c) => c.delete(PJ))))) : Promise.resolve()).catch(() => {}).then(() => fetch(PJ, { cache: 'no-cache' })).then((r) => r.json()).then((a) => { (a.products || a).forEach((p) => { S.prod[p.code] = p; }); paintAll(); }).catch(() => {});
 
 /* ── render ── */
 function paintAll() {
