@@ -20,4 +20,18 @@ if (/[?&]server=1/.test(location.search)) (async function () {
     list(s, m);
   } catch (e) { s.textContent = '못 쟀습니다: ' + (e.code || e.message); }
 })();
+/* ?use=1 : 택배 · 당근을 폰 몇 대가 언제 썼는지. 시각과 개수만 보여 준다(이름 · 내용 안 보여 줌). 읽기만 한다 */
+if (/[?&]use=1/.test(location.search)) (async function () {
+  var V = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-', s = document.getElementById('s'); s.textContent = '쓴 기록 보는 중';
+  function kst(t, n) { return new Date(t + 324e5).toISOString().slice(5, n).replace('T', ' '); }
+  try {
+    var src = await (await fetch('./index.html')).text(), conf = Function('return ' + src.match(/(\{\s*apiKey: '[^}]+\})/)[1])();
+    var A = await import(V + 'app.js'), U = await import(V + 'auth.js'), F = await import(V + 'firestore.js'), app = A.initializeApp(conf); await U.signInAnonymously(U.getAuth(app)); var db = F.getFirestore(app), now = Date.now(); s.textContent = '';
+    for (var c of [['드림 택배', [['dream-delivery', 'items'], ['dream-delivery', 'kv'], ['dream-delivery', 'cs'], ['dream-delivery', 'daylog']]], ['드림 당근', [['dream', 'items']]]]) {
+      var m = {}, tot = 0; for (var x of c[1]) (await F.getDocs(F.collection(db, 'shops', x[0], x[1]))).forEach(function (d) { var o = d.data(), t = 0; tot++; Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'number' && v > 17e11 && v <= now + 6e4 && v > t) t = v; }); var w = o.by || o.uid || '?', g = m[w] = m[w] || { l: 0, d: {} }; if (t > g.l) g.l = t; if (t) { var y = kst(t, 10); g.d[y] = (g.d[y] || 0) + 1; } });
+      var ks = Object.keys(m).sort(function (a, b) { return m[b].l - m[a].l; }), li = document.createElement('li'); li.textContent = c[0] + ' · 기록 ' + tot + '개 · 기기 ' + ks.length + '대'; s.appendChild(li);
+      ks.slice(0, 12).forEach(function (k, i) { var z = document.createElement('small'); z.textContent = (i + 1) + '번 기기 · 마지막 ' + (m[k].l ? kst(m[k].l, 16) : '모름') + ' · ' + Object.keys(m[k].d).sort().reverse().slice(0, 5).map(function (y) { return y + ' ' + m[k].d[y] + '개'; }).join(', '); s.appendChild(z); });
+    }
+  } catch (e) { s.textContent = '못 봤습니다: ' + (e.code || e.message); }
+})();
 </script></body></html>
