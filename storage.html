@@ -4,7 +4,7 @@
 <body><main><h1>이 폰의 저장 공간</h1><small>드림 앱들이 같이 쓰는 작은 칸입니다. 크기만 재고 내용은 보지 않습니다.</small><div id="o"></div><ul id="l"></ul><ul id="s"></ul></main>
 <script>
 /* 앱들이 같이 쓰는 저장 칸(약 500만 글자)을 누가 얼마나 쓰는지 본다. 읽기만 한다. ?server=1 은 서버 사본 크기(새 폰이 받게 될 양) */
-var G = [[/^fbcs_daylog_2/, '드림 택배 · 지난 날짜 기록'], [/^fbcs_item_/, '드림 택배 · 고객'], [/^fbcs_cs_/, '드림 택배 · CS'], [/^fbcs_cj_arch/, '드림 택배 · 저장한 송장'], [/^(fbcs_|dd_|ddt_|del_)/, '드림 택배 · 그 밖'], [/^dkpw_items/, '드림 당근 · 상품'], [/^(dkpw_|dkonly_|dk_)/, '드림 당근 · 그 밖'], [/^sb_sale/, '드림 정산 · 판매'], [/^(sb_|ds_ui|ds_)/, '드림 정산 · 그 밖'], [/^(nh_|naesu|dn_|duck)/, '내수 계산기'], [/^(dts_|dls_)/, '미니샵'], [/test|fake|claude/, '연습용']], MAX = 5242880;
+var G = [[/^fbcs_daylog_2/, '드림 택배 · 지난 날짜 기록'], [/^fbcs_item_/, '드림 택배 · 고객'], [/^fbcs_cs_/, '드림 택배 · CS'], [/^fbcs_cj_arch/, '드림 택배 · 저장한 송장'], [/^(fbcs_|dd_|ddt_|del_)/, '드림 택배 · 그 밖'], [/^dkpw_items/, '드림 당근 · 상품'], [/^(dkpw_|dkonly_|dk_)/, '드림 당근 · 그 밖'], [/^sb_sale/, '드림 정산 · 판매'], [/^(sb_|ds_)/, '드림 정산 · 그 밖'], [/^uni_/, '드림 통합'], [/^(nh_|naesu|dn_|duck)/, '내수 계산기'], [/^(dts_|dls_)/, '미니샵'], [/test|fake|claude/, '연습용']], MAX = 5242880;
 function grp(k) { for (var i = 0; i < G.length; i++) if (G[i][0].test(k)) return G[i][1]; return '이름 모름 (' + k.slice(0, 10) + ')'; }
 function kb(n) { return n > 1e6 ? (n / 1048576).toFixed(2) + 'MB' : Math.round(n / 1024) + 'KB'; }
 function add(m, k, n, ph) { var g = m[k] = m[k] || { n: 0, c: 0, p: 0 }; g.n += n; g.c++; g.p += ph || 0; }
@@ -16,7 +16,7 @@ if (/[?&]server=1/.test(location.search)) (async function () {
   try {
     var src = await (await fetch('./index.html')).text(), conf = Function('return ' + src.match(/(\{\s*apiKey: '[^}]+\})/)[1])();
     var A = await import(V + 'app.js'), U = await import(V + 'auth.js'), F = await import(V + 'firestore.js'), app = A.initializeApp(conf); await U.signInAnonymously(U.getAuth(app)); var db = F.getFirestore(app);
-    for (var c of [['dream-delivery', 'daylog'], ['dream-delivery', 'items'], ['dream-delivery', 'cs'], ['dream-delivery', 'kv'], ['dream', 'items']]) { var q = await F.getDocs(F.collection(db, 'shops', c[0], c[1])); q.forEach(function (d) { var o = d.data(), v = typeof o.d === 'string' ? o.d : typeof o.v === 'string' ? o.v : JSON.stringify(o), l = v.replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+/g, ''); add(m, '서버 ' + c.join('/') + (c[1] === 'kv' ? ' ' + String(o.k || d.id).replace(/[|\d].*$/, '') : ''), l.length, v.length - l.length); }); }
+    for (var c of [['dream-delivery', 'daylog'], ['dream-delivery', 'items'], ['dream-delivery', 'cs'], ['dream-delivery', 'kv'], ['dream', 'items'], ['dream-sales', 'kv'], ['dream-sales', 'sales']]) { var q = await F.getDocs(F.collection(db, 'shops', c[0], c[1])); q.forEach(function (d) { var o = d.data(), v = typeof o.d === 'string' ? o.d : typeof o.v === 'string' ? o.v : JSON.stringify(o), l = v.replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+/g, ''); add(m, '서버 ' + c.join('/') + (c[1] === 'kv' ? ' ' + String(o.k || decodeURIComponent(d.id)).replace(/[|\d].*$/, '').replace(/^(sb_[a-z]+_?[a-z]*)_?.*$/i, '$1') : ''), l.length, v.length - l.length); }); }
     list(s, m);
   } catch (e) { s.textContent = '못 쟀습니다: ' + (e.code || e.message); }
 })();
