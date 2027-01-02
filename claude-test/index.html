@@ -1636,8 +1636,8 @@ button.snd-seg:focus-visible { outline: 2px solid var(--mint); outline-offset: -
   function calbarHTML() {
     return '<div class="calbar">'
       + '<button class="calbox" data-act="cal" aria-label="날짜 선택"><span class="cal-ic">📅</span><span class="dalk">' + t('calw') + '</span><b class="caldate">' + fullLabel(state.date) + '</b><span class="caret">▾</span></button>'
-      + '<button class="ybtn" data-act="yday">' + t('yesterday') + '</button>'
-      + '<button class="tbtn" data-act="today">' + t('today') + '</button></div>';
+      + '<button class="' + (state.date === shiftDate(TODAY, -1) ? 'ybtn' : 'tbtn') + '" data-act="yday">' + t('yesterday') + '</button>'
+      + '<button class="' + (state.date === TODAY ? 'ybtn' : 'tbtn') + '" data-act="today">' + t('today') + '</button></div>';   /* 색 = 지금 보는 날 */
   }
   function maskName(s) {
     s = String(s || '');
