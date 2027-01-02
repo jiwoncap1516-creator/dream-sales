@@ -7,8 +7,8 @@ var DREAM_APPS = {
   naesu: { name: '내수 계산기', url: '/dream-naesu/index.html', manifest: '/dream-naesu/manifest.webmanifest?v=app1', icon: '/dream-naesu/icon-180.png', id: '/dream-naesu/' },
   duck: { name: '오리털 계산기', url: '/dream-naesu/duck/', manifest: '/dream-naesu/duck/manifest.webmanifest?v=app1', icon: '/dream-naesu/duck/icon-180.png', id: '/dream-naesu/duck/' },
   studio: { name: '드림 스튜디오', url: '/dream-sales/studio/', manifest: '/dream-sales/studio/manifest.json?v=app1', icon: '/dream-sales/studio/icon-180.png', id: '/dream-sales/studio/' },
-  shopth: { name: 'ดรีมห้องเสื้อ', url: '/dream-thai-shop/index.html', manifest: '/dream-thai-shop/shop-th/manifest.json?v=app1', icon: '/dream-thai-shop/shop-th/img/icon-180.png', id: '/dream-thai-shop/' },
-  shopkr: { name: '드림스튜디오', url: '/dream-thai-shop/kr.html?lang=ko&mode=kr', manifest: '/dream-thai-shop/shop-kr/manifest.json?v=app1', icon: '/dream-thai-shop/shop-kr/img/icon-180.png', id: '/dream-thai-shop/?shop=kr' },
+  shopth: { name: 'ดรีมห้องเสื้อ', url: 'https://dreamstudiovintage.pages.dev/', out: 'https://dreamstudiovintage.pages.dev/install?app=shopth', manifest: '', icon: 'https://dreamstudiovintage.pages.dev/shop-th/img/icon-180.png' },
+  shopkr: { name: '드림스튜디오', url: 'https://dreamstudiovintage.pages.dev/kr?lang=ko&mode=kr', out: 'https://dreamstudiovintage.pages.dev/install?app=shopkr', manifest: '', icon: 'https://dreamstudiovintage.pages.dev/shop-kr/img/icon-180.png' },
   hub: { name: '드림 매장', url: '/dream-sales/live.html', manifest: '/dream-sales/live.webmanifest?v=app1', icon: '/dream-sales/live-icon-180.png', id: '/live.html' }
 };
 /* 카톡·라인 안이나 설치한 허브 안에서 크롬(사파리)으로 내보내는 주소 */

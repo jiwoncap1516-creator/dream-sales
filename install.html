@@ -8,10 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>앱 설치</title>
-<script src="./install-apps.js?v=1"></script>
+<script src="./install-apps.js?v=2"></script>
 <script>
 /* 이 화면은 고른 앱의 설치 정보(manifest)만 달고 있는 빈 화면이다. 앱 화면을 열지 않고 바로 설치할 수 있다 */
 var KEY = new URLSearchParams(location.search).get('app') || 'unified', APP = DREAM_APPS[KEY] || DREAM_APPS.unified, EV = null;
+if (APP.out) location.replace(APP.out);
 if (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches && document.referrer.indexOf('live.html') < 0)) location.replace(APP.url);
 document.title = APP.name;
 document.write('<link rel="manifest" href="' + APP.manifest + '"><link rel="apple-touch-icon" href="' + APP.icon + '"><link rel="icon" href="' + APP.icon + '"><meta name="apple-mobile-web-app-title" content="' + APP.name + '">');

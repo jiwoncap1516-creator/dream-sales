@@ -143,7 +143,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" data-app="shopth" href="https://jiwoncap1516-creator.github.io/dream-thai-shop/index.html">
+    <a class="tile" data-app="shopth" href="https://dreamstudiovintage.pages.dev/">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-thai-shop/img/icon-512.png" alt="ดรีมห้องเสื้อ"></div>
       <div class="meta">
         <h2 data-k="t8">🇹🇭 ดรีมห้องเสื้อ 미니샵</h2>
@@ -152,7 +152,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" data-app="shopkr" href="https://jiwoncap1516-creator.github.io/dream-thai-shop/kr.html?lang=ko&amp;mode=kr">
+    <a class="tile" data-app="shopkr" href="https://dreamstudiovintage.pages.dev/kr?lang=ko&amp;mode=kr">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-thai-shop/img/icon-512.png" alt="드림 카톡 미니샵"></div>
       <div class="meta">
         <h2 data-k="t10">🇰🇷 드림 카톡 미니샵</h2>
@@ -210,7 +210,7 @@
   <button type="button" class="ih-x" id="iosAddClose" aria-label="닫기">✕</button>
 </div>
 
-<script src="./install-apps.js?v=1"></script>
+<script src="./install-apps.js?v=2"></script>
 <script>
 /* ── 허브에서 바로 설치 : 타일마다 설치 버튼 ── */
 /* 허브의 설치 정보(manifest)를 누른 앱 것으로 잠깐 바꾸면 크롬이 그 앱의 설치 신호를 준다 → 바로 설치 창을 띄우고 허브 것으로 되돌린다.
@@ -222,7 +222,8 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (want) wan
 function install(k, a, b) {
   const word = w => (I18N[document.documentElement.lang] || I18N.ko)[w], page = new URL('./install.html?app=' + k, location.href).href, sa = matchMedia('(display-mode: standalone)').matches, ua = navigator.userAgent;
   const next = () => { location.href = (sa && /Android/.test(ua)) ? dreamOutside(page) : page; };   /* 아이폰 · 카톡 안 · 이미 설치한 앱 : 안내 화면으로 */
-  if (b.disabled) return; if (sa || /iPad|iPhone|iPod|KAKAOTALK|FBAN|FBAV|Line\//.test(ua) || !('onbeforeinstallprompt' in window)) { next(); return; }
+  if (b.disabled) return; if (a.out) { location.href = (sa && /Android/.test(ua)) ? dreamOutside(a.out) : a.out; return; }   /* 다른 주소에 있는 앱(미니샵) : 그 주소의 설치 화면으로 */
+  if (sa || /iPad|iPhone|iPod|KAKAOTALK|FBAN|FBAV|Line\//.test(ua) || !('onbeforeinstallprompt' in window)) { next(); return; }
   document.querySelectorAll('.inst').forEach(x => { x.disabled = true; }); b.textContent = '…';
   const end = (w, ok) => { clearTimeout(t); want = null; setM(HUBM); document.querySelectorAll('.inst').forEach(x => { x.disabled = false; }); b.dataset.k = w; b.textContent = word(w); b.classList.toggle('ok', !!ok); };
   const t = setTimeout(() => { end('inst'); next(); }, 4500);
