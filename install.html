@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14161B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>앱 설치</title>
+<script src="./install-apps.js?v=1"></script>
+<script>
+/* 이 화면은 고른 앱의 설치 정보(manifest)만 달고 있는 빈 화면이다. 앱 화면을 열지 않고 바로 설치할 수 있다 */
+var KEY = new URLSearchParams(location.search).get('app') || 'unified', APP = DREAM_APPS[KEY] || DREAM_APPS.unified, EV = null;
+if (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches && document.referrer.indexOf('live.html') < 0)) location.replace(APP.url);
+document.title = APP.name;
+document.write('<link rel="manifest" href="' + APP.manifest + '"><link rel="apple-touch-icon" href="' + APP.icon + '"><link rel="icon" href="' + APP.icon + '"><meta name="apple-mobile-web-app-title" content="' + APP.name + '">');
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); EV = e; if (window.ready) ready(); });
+addEventListener('appinstalled', function () { if (window.done) done(); });
+</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{min-height:100vh;min-height:100dvh;background:#14161B;color:#F3F4F6;font:500 17px/1.5 -apple-system,BlinkMacSystemFont,'Noto Sans KR','Noto Sans Thai',Roboto,sans-serif;display:flex;justify-content:center;word-break:keep-all}
+main{width:100%;max-width:440px;padding:calc(34px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));text-align:center}
+#ic{width:132px;height:132px;border-radius:30px;box-shadow:0 14px 34px rgba(0,0,0,.5)}h1{font-size:30px;line-height:1.2;margin:18px 0 4px}#st{min-height:3em;margin:8px 0 18px;color:#C9CDD5}
+button,a.b{display:grid;place-content:center;width:100%;min-height:64px;border:0;border-radius:20px;background:#E6C27A;color:#14161B;font-size:21px;font-weight:800;line-height:1.2;font-family:inherit;text-decoration:none;cursor:pointer;margin-top:12px}button:disabled{opacity:.45}
+.s{background:#262A33!important;color:#F3F4F6!important;font-size:17px!important;min-height:54px!important}
+ol{list-style:none;margin:0 0 6px;padding:0;text-align:left;counter-reset:n}ol li{counter-increment:n;background:#1E2129;border:1px solid #2E3340;border-radius:16px;padding:14px 16px 14px 54px;position:relative;margin-top:10px;font-weight:700}ol li:before{content:counter(n);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:#E6C27A;color:#14161B;display:grid;place-content:center;font-weight:800}ol small{display:block;color:#AEB4BF;font-weight:500;font-size:15px}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<img id="ic" alt=""><h1 id="nm"></h1><p id="st" role="status"></p>
+<ol id="how" hidden></ol>
+<button id="go" disabled>설치 · ติดตั้ง</button>
+<a class="b s" id="op">설치하지 않고 열기 · เปิดเลย</a>
+<a class="b s" href="./live.html">허브로 돌아가기 · กลับ</a>
+</main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, ua = navigator.userAgent, IOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), AND = /Android/.test(ua), INAPP = /KAKAOTALK|FBAN|FBAV|FB_IAB|Line\/|Instagram|NAVER|; wv\)/i.test(ua);
+  $('ic').src = APP.icon; $('nm').textContent = APP.name; $('op').href = APP.url;
+  function st(t) { $('st').innerHTML = t; }
+  function how(a) { $('how').innerHTML = a.map(function (x) { return '<li>' + x[0] + '<small>' + x[1] + '</small></li>'; }).join(''); $('how').hidden = false; }
+  window.ready = function () { $('go').disabled = false; $('go').hidden = false; $('how').hidden = true; st('아래 버튼을 누르고 <b>설치</b>를 한 번 더 눌러 주세요<br>กดปุ่ม แล้วกด ติดตั้ง อีกครั้ง'); };
+  window.done = function () { $('go').hidden = true; $('how').hidden = true; $('op').textContent = '앱 열기 · เปิดแอป'; st('✅ 설치했어요. 홈 화면에서 찾아보세요<br>ติดตั้งแล้ว'); };
+  $('go').onclick = function () { if (!EV) return; var e = EV; EV = null; $('go').disabled = true; e.prompt(); e.userChoice.then(function (r) { if (r.outcome === 'accepted') done(); else { st('설치를 취소했어요. 다시 하려면 새로고침해 주세요<br>ยกเลิกแล้ว'); } }); };
+  if (INAPP) { st('카톡·라인 안에서는 설치할 수 없어요. 먼저 크롬이나 사파리로 열어 주세요<br>เปิดใน Chrome / Safari ก่อน'); var b = $('go'); b.disabled = false; b.textContent = '크롬·사파리로 열기 · เปิดเบราว์เซอร์'; b.onclick = function () { location.href = dreamOutside(location.href); }; return; }
+  if (IOS) { $('go').hidden = true; st('아이폰은 애플 규칙 때문에 이렇게 직접 추가해야 해요<br>บน iPhone ทำตามนี้'); how([['아래쪽 공유 버튼 (□↑)', 'กดปุ่มแชร์ (□↑) ด้านล่าง'], ['홈 화면에 추가', 'เพิ่มไปยังหน้าจอโฮม'], ['오른쪽 위 추가', 'กด เพิ่ม มุมขวาบน']]); return; }
+  st('설치 준비 중… · กำลังเตรียม');
+  if (EV) { ready(); return; }
+  setTimeout(function () { if (EV || !$('go').disabled || $('go').hidden) return; $('go').hidden = true; st('이미 설치돼 있거나, 이 화면에서는 버튼으로 설치할 수 없어요<br>อาจติดตั้งแล้ว'); how(AND ? [['크롬 오른쪽 위 ⋮', 'กด ⋮ มุมขวาบน'], ['홈 화면에 추가 → 설치', 'เพิ่มลงในหน้าจอหลัก → ติดตั้ง']] : [['주소창 오른쪽의 설치 아이콘', 'กดไอคอนติดตั้งที่แถบที่อยู่'], ['없으면 ⋮ → 전송, 저장, 공유 → 페이지를 앱으로 설치', '⋮ → ติดตั้งหน้านี้เป็นแอป']]); }, 5000);
+})();
+</script>
+</body>
+</html>

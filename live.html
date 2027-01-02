@@ -54,6 +54,10 @@
   .ih-tx span{font-size:11px;line-height:1.5;color:var(--sub);}
   .ih-tx span[hidden]{display:none;}
   .ih-x{border:none;background:transparent;color:var(--sub);font-size:13px;padding:2px 4px;cursor:pointer;flex:0 0 auto;line-height:1.3;}
+  .tbox{position:relative;} .tbox .tile{padding-right:98px;} .tbox .go{display:none;}
+  .inst{position:absolute;right:14px;top:50%;transform:translateY(-50%);min-width:72px;min-height:48px;border:0;border-radius:15px;background:var(--gold);color:#14161B;font-size:16px;font-weight:800;line-height:1;font-family:inherit;cursor:pointer;padding:0 12px;}
+  .inst:focus-visible{outline:3px solid #fff;outline-offset:2px;} .inst.ok{background:#2E3340;color:#CFF3DD;}
+  @media(max-width:380px){.tbox .tile{padding-right:86px;gap:11px;} .inst{right:10px;min-width:64px;font-size:15px;}}
 </style>
 </head>
 <body>
@@ -75,7 +79,7 @@
 
   <h3 class="sec" data-k="s1">✅ 실사용 · 진짜 장부</h3>
   <div class="grid">
-    <a class="tile" href="./unified/index.html">
+    <a class="tile" data-app="unified" href="./unified/index.html">
       <div class="ico"><img src="./unified/icon-192.png" alt="Dream Unified"></div>
       <div class="meta">
         <span class="badge" data-k="b22">실제 장부에 저장</span>
@@ -85,7 +89,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="./index.html">
+    <a class="tile" data-app="sales" href="./index.html">
       <div class="ico"><img src="./icon-192.png" alt="Dream Sales"></div>
       <div class="meta">
         <h2 data-k="t1">📊 드림 정산 (Sales)</h2>
@@ -94,7 +98,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-delivery/">
+    <a class="tile" data-app="delivery" href="https://jiwoncap1516-creator.github.io/dream-delivery/">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-delivery/icon-192.png" alt="Dream Delivery"></div>
       <div class="meta">
         <h2 data-k="t2">📦 드림 택배·CS (Delivery)</h2>
@@ -103,7 +107,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-karrot/pick.html">
+    <a class="tile" data-app="karrot" href="https://jiwoncap1516-creator.github.io/dream-karrot/pick.html">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-karrot/pick-icon-192.png?v=61" alt="Dream Karrot pick"></div>
       <div class="meta">
         <h2 data-k="t3">🥕 당근 · 번장 (Karrot)</h2>
@@ -112,7 +116,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-naesu/index.html">
+    <a class="tile" data-app="naesu" href="https://jiwoncap1516-creator.github.io/dream-naesu/index.html">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-naesu/icon-192.png" alt="Dream Naesu"></div>
       <div class="meta">
         <h2 data-k="t4">⚖️ 헌옷 내수 계산기 (Naesu)</h2>
@@ -121,7 +125,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-naesu/duck/">
+    <a class="tile" data-app="duck" href="https://jiwoncap1516-creator.github.io/dream-naesu/duck/">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-naesu/duck/icon-192.png" alt="Dream Duck"></div>
       <div class="meta">
         <h2 data-k="t6">🦆 오리털 계산기 (Duck)</h2>
@@ -130,7 +134,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="./studio/">
+    <a class="tile" data-app="studio" href="./studio/">
       <div class="ico"><img src="./studio/icon-192.png" alt="Dream Studio"></div>
       <div class="meta">
         <h2 data-k="t5">🎬 드림 스튜디오 (Studio)</h2>
@@ -139,7 +143,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-thai-shop/index.html">
+    <a class="tile" data-app="shopth" href="https://jiwoncap1516-creator.github.io/dream-thai-shop/index.html">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-thai-shop/img/icon-512.png" alt="ดรีมห้องเสื้อ"></div>
       <div class="meta">
         <h2 data-k="t8">🇹🇭 ดรีมห้องเสื้อ 미니샵</h2>
@@ -148,7 +152,7 @@
       <div class="go">›</div>
     </a>
 
-    <a class="tile" href="https://jiwoncap1516-creator.github.io/dream-thai-shop/kr.html?lang=ko&amp;mode=kr">
+    <a class="tile" data-app="shopkr" href="https://jiwoncap1516-creator.github.io/dream-thai-shop/kr.html?lang=ko&amp;mode=kr">
       <div class="ico"><img src="https://jiwoncap1516-creator.github.io/dream-thai-shop/img/icon-512.png" alt="드림 카톡 미니샵"></div>
       <div class="meta">
         <h2 data-k="t10">🇰🇷 드림 카톡 미니샵</h2>
@@ -192,7 +196,7 @@
     </a>
   </div>
 
-  <div class="note"><span data-k="note">홈 화면에 추가하면 한 번에 열려요 · Dream Studio</span></div>
+  <div class="note"><span data-k="note">설치를 누르면 홈 화면에 앱이 생겨요 · Dream Studio</span></div>
 </div>
 
 <!-- 📲 아이폰 홈 화면 추가 안내 (#14128 — iOS 사파리·인앱 브라우저에서만 · 홈 화면 앱이면 숨김) -->
@@ -206,7 +210,30 @@
   <button type="button" class="ih-x" id="iosAddClose" aria-label="닫기">✕</button>
 </div>
 
+<script src="./install-apps.js?v=1"></script>
 <script>
+/* ── 허브에서 바로 설치 : 타일마다 설치 버튼 ── */
+/* 허브의 설치 정보(manifest)를 누른 앱 것으로 잠깐 바꾸면 크롬이 그 앱의 설치 신호를 준다 → 바로 설치 창을 띄우고 허브 것으로 되돌린다.
+   (navigator.install 은 두 번째 앱부터 아이콘이 빠지는 크롬 버그가 있어 쓰지 않는다) */
+const HUBM = document.querySelector('link[rel=manifest]').getAttribute('href');
+let want = null;
+function setM(h) { document.querySelectorAll('link[rel=manifest]').forEach(x => x.remove()); const l = document.createElement('link'); l.rel = 'manifest'; l.href = h; document.head.append(l); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (want) want(e); });
+function install(k, a, b) {
+  const word = w => (I18N[document.documentElement.lang] || I18N.ko)[w], page = new URL('./install.html?app=' + k, location.href).href, sa = matchMedia('(display-mode: standalone)').matches, ua = navigator.userAgent;
+  const next = () => { location.href = (sa && /Android/.test(ua)) ? dreamOutside(page) : page; };   /* 아이폰 · 카톡 안 · 이미 설치한 앱 : 안내 화면으로 */
+  if (b.disabled) return; if (sa || /iPad|iPhone|iPod|KAKAOTALK|FBAN|FBAV|Line\//.test(ua) || !('onbeforeinstallprompt' in window)) { next(); return; }
+  document.querySelectorAll('.inst').forEach(x => { x.disabled = true; }); b.textContent = '…';
+  const end = (w, ok) => { clearTimeout(t); want = null; setM(HUBM); document.querySelectorAll('.inst').forEach(x => { x.disabled = false; }); b.dataset.k = w; b.textContent = word(w); b.classList.toggle('ok', !!ok); };
+  const t = setTimeout(() => { end('inst'); next(); }, 4500);
+  want = async e => { clearTimeout(t); want = null; try { await e.prompt(); const r = await e.userChoice; end(r.outcome === 'accepted' ? 'insted' : 'inst', r.outcome === 'accepted'); } catch (x) { end('inst'); next(); } };
+  setM(a.manifest);
+}
+document.querySelectorAll('.tile[data-app]').forEach(t => {
+  const k = t.dataset.app, a = DREAM_APPS[k], box = document.createElement('div'), b = document.createElement('button');
+  box.className = 'tbox'; t.replaceWith(box); box.append(t, b); b.type = 'button'; b.className = 'inst'; b.dataset.k = 'inst'; b.textContent = '설치'; b.setAttribute('aria-label', a.name + ' 설치');
+  b.onclick = () => install(k, a, b);
+});
 const I18N = {
   ko: {
     title:'🏢 드림 실제 매장 허브', sub:'직원 · 사장님 실사용 전용',
@@ -222,7 +249,7 @@ const I18N = {
     s1:'✅ 실사용 · 진짜 장부', s2:'🧪 테스트 · 진짜 장부', b22:'실제 장부에 저장', t22:'⭐ 드림 통합', d22:'정산 · 아침포장 · 택배입력 · CS · 매출을 한 앱에서',
     t20:'🧪 드림당근 · 테스트', d20:'새로 고친 것을 먼저 써 보는 곳', t21:'🧪 한국 미니샵 · 테스트', d21:'품절 · 가격을 고치면 진짜 샵도 바뀌어요',
     b9:'테스트 · 진짜 장부에 저장', t9:'🧪 드림 통합 · 테스트', d9:'새로 고친 것을 먼저 써 보는 곳',
-    note:'홈 화면에 추가하면 한 번에 열려요 · Dream Studio',
+    note:'설치를 누르면 홈 화면에 앱이 생겨요 · Dream Studio', inst:'설치', insted:'설치함',
     ios_title:'📲 홈 화면에 앱으로 추가',
     ios_safari:'① 아래 공유 버튼 (□↑) → ② 「홈 화면에 추가」를 누르세요',
     ios_inapp:'카톡·라인 등 앱 안에서 열었어요 — 먼저 오른쪽 위/아래 「Safari로 열기」를 눌러 주세요'
@@ -241,7 +268,7 @@ const I18N = {
     s1:'✅ ใช้งานจริง · บัญชีจริง', s2:'🧪 ทดสอบ · บัญชีจริง', b22:'บันทึกลงบัญชีจริง', t22:'⭐ Dream รวม', d22:'สรุปยอด · แพ็กเช้า · กรอกพัสดุ · CS · ยอดขาย ในแอปเดียว',
     t20:'🧪 ใบหยิบ · ทดสอบ', d20:'แท็บ 1 Karrot · แท็บ 2 ติดใบปะหน้า', t21:'🧪 มินิช็อปเกาหลี · ทดสอบ', d21:'แก้ราคา · ปิดขาย มีผลกับร้านจริง',
     b9:'ทดสอบ · บันทึกลงบัญชีจริง', t9:'🧪 Dream รวม · ทดสอบ', d9:'ลองของใหม่ก่อนใช้จริง',
-    note:'เพิ่มลงหน้าจอหลักเพื่อเปิดได้ในแตะเดียว · Dream Studio',
+    note:'กด ติดตั้ง แล้วแอปจะอยู่ที่หน้าจอหลัก · Dream Studio', inst:'ติดตั้ง', insted:'ติดตั้งแล้ว',
     ios_title:'📲 เพิ่มไปยังหน้าจอโฮม',
     ios_safari:'① กดปุ่มแชร์ (□↑) ด้านล่าง → ② เลือก \'เพิ่มไปยังหน้าจอโฮม\'',
     ios_inapp:'เปิดจากแอปอื่น (คาคาอาว · ไลน์) — กด \'เปิดด้วย Safari\' ก่อนนะคะ'
@@ -260,7 +287,7 @@ const I18N = {
     s1:'✅ Live · real ledger', s2:'🧪 Test · real ledger', b22:'Saves to the live ledger', t22:'⭐ Dream Unified', d22:'Sales · packing · parcels · CS · revenue in one app',
     t20:'🧪 Dispatch slip · Test', d20:'Tab 1 Karrot pickup · Tab 2 labels', t21:'🧪 Korean mini shop · Test', d21:'Price and sold-out edits change the real shop',
     b9:'Test · saves to the live ledger', t9:'🧪 Dream Unified · Test', d9:'Try new changes here first',
-    note:'Add to Home Screen for one-tap access · Dream Studio',
+    note:'Tap Install to put the app on your home screen · Dream Studio', inst:'Install', insted:'Installed',
     ios_title:"📲 Add to Home Screen",
     ios_safari:"① Tap the Share button (□↑) below → ② choose 'Add to Home Screen'",
     ios_inapp:"Opened inside another app (KakaoTalk · LINE) — please tap 'Open in Safari' first"
