@@ -127,6 +127,12 @@ rep("  window.__DUT_READY__ = true;","""  /* PC : 카드 목록을 바둑판으�
   function pcSoon() { cancelAnimationFrame(pcT); pcT = requestAnimationFrame(pcMason); }
   new MutationObserver(pcSoon).observe($('#screen'), { childList: true, subtree: true, characterData: true }); window.addEventListener('resize', pcSoon); $('#screen').addEventListener('load', pcSoon, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pcSoon); pcSoon();
   window.__DUT_READY__ = true;""")
+# ── 뒤로 가기에 앱이 꺼지지 않게 · 창이 떠 있으면 창만 닫기 ──
+i=S.rindex('</body>'); S=S[:i]+open(H+'/back.html',encoding='utf-8').read()+S[i:]
+rep("window.addEventListener('hashchange', function () { syncFromHash(); render(); });","""var dgSkip = false;
+  function dgShut() { var z = document.querySelector('.t3zx'); if (z) { z.remove(); return true; } if ($('#modalRoot').innerHTML) { closeModal(); render(); return true; } return false; }
+  window.dgShut = dgShut;
+  window.addEventListener('hashchange', function () { if (dgSkip) { dgSkip = false; return; } if (dgShut()) { dgSkip = true; history.forward(); return; } syncFromHash(); render(); });""")
 # ── 사장님 비밀번호 ──
 a=S.index("    if (v === OWNER_PIN) {"); b=S.index("  function openSettings() {"); S=S[:a]+'''    if (!/^\\d{4}$/.test(v)) { var e0 = $('#pinErr'); if (e0) e0.textContent = '4자리를 입력해 주세요'; return; }
     UNI.ownerOk(v).then(function (ok) {
