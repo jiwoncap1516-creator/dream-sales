@@ -109,6 +109,7 @@ rep('</head>','<style>.t3pk{display:flex;flex-direction:column;gap:6px;align-ite
 rep("case 'excel': openExcelT3(); break;","case 'excel': T3.sheet(); break;")
 rep('<h1 class="brand">드림택배</h1>','<h1 class="brand">드림통합</h1>')
 rep("D.dkv.csdone[cid] = cur ? 0 : Date.now(); save('dkv');","UNI.csDone(cid, !cur);")
+rep("    html += '<div style=\"height:64px\"></div><div class=\"botbar has-fix\"><button class=\"bb-main bb-dark\" data-act=\"shipdone\">'","    html += T3.side();\n    html += '<div style=\"height:64px\"></div><div class=\"botbar has-fix\"><button class=\"bb-main bb-dark\" data-act=\"shipdone\">'")
 # ── PC 화면 : 왼쪽에 1~5 메뉴, 넓은 배치 (폰에서는 안 보인다) ──
 rep('var CXT = {','var CXT = {"직원 모드":["โหมดพนักงาน","Staff mode"],"— 정산서 · 최근 내역 · 실시간 매출을 볼 수 있어요":["— ดูใบสรุป · รายการล่าสุด · ยอดขายสดได้","— settlements, recent and live sales"],"셀러 정산 · 매출 탭은 사장님만":["สรุปเซลเลอร์ · แท็บยอดขาย เฉพาะเจ้าของ","Seller settlement and sales: owner only"],"사장님 모드":["โหมดเจ้าของ","Owner mode"],"— 매출 · 셀러 실적까지 보여요":["— ดูยอดขายและผลงานเซลเลอร์ได้","— includes sales and sellers"],')
 rep('</head>','<style>'+open(H+'/pc.css',encoding='utf-8').read()+'</style>\n</head>')

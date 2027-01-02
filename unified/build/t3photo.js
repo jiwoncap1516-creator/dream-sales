@@ -60,10 +60,10 @@
     function small(c, act, l) {  return '<div class="t3sm"><span><b>' + esc(c.fb || c.name || '-') + '</b><br>' + esc([c.name, c.address].filter(Boolean).join(' · ')) + '</span>' + (act ? '<button type="button" data-t3="' + act + '" data-id="' + esc(c.id) + '">' + l + '</button>' : '') + '</div>'; }
     /* ── 🤖 AI 엑셀 만들기 : 사장 확인 → 송장 대상 → CJ 엑셀 (드림 택배와 같은 32칸 · 같은 파일 이름 · 같은 보관함) ── */
     function fold(k, l, a) { return '<details class="v2card"' + (OL === k ? ' open' : '') + '><summary data-t3l="' + k + '">' + l + '</summary>' + a + '</details>'; }
-    function body() {
-      var w = wait(), s = ship(), h = held(), g = UNI.shipLog(state.date), o = SET.owner, x = '<div id="t3Sheet">';
+    function body(side) {
+      var w = wait(), s = ship(), h = held(), g = UNI.shipLog(state.date), o = SET.owner, x = '<div id="' + (side ? 't3Side' : 't3Sheet') + '">';
       if (o) x += '<div class="t3oh"><b>👀 사장 확인</b><span>' + (w.length ? w.length + '명 남음' : '다 봤어요 ✅') + '</span></div>' + w.map(ocard).join('');
-      else if (w.length) x += '<div class="t3st w">' + TH('사장님 확인을 기다리는 손님 ' + w.length + '명', 'รอเจ้าของตรวจ ' + w.length + ' คน') + '</div>';
+      else if (w.length) x += '<div class="t3st w">' + TH('사장님 확인을 기다리는 손님 ' + w.length + '명', 'รอเจ้าของตรวจ ' + w.length + ' คน') + '</div>' + (side ? w.map(function (c) { return small(c); }).join('') : '');
       if (s.length) x += fold('s', '🚚 ' + TH('송장 대상 ', 'รายการส่ง ') + s.length + TH('명', ' คน'), s.map(function (c) { return o ? small(c, 'oback', '↩ 되돌리기') : small(c); }).join('')) + '<button type="button" class="bigbtn" data-t3="xls">📄 ' + TH('송장 엑셀 받기 · ' + s.length + '명', 'รับไฟล์ใบส่ง · ' + s.length + ' คน') + '</button>';
       else x += '<div class="v2card t3st">' + mdLabel(state.date) + ' · ' + TH('지금 뽑을 송장이 없어요', 'ยังไม่มีใบส่ง') + '</div>';
       if (g.length) x += fold('g', '📂 ' + mdShort(state.date) + ' ' + TH('뽑은 송장 ', 'ออกใบแล้ว ') + g.length + TH('명', ' คน'), g.map(function (c) { var n = o && UNI.item(c.id); return n && !n.approved && !n.hold ? small(c, 'oredo', '↩ 다시 넣기') : small(c); }).join('') + '<button type="button" class="t3ln" data-t3="xlsre">📄 ' + TH('이 날 엑셀 다시 받기', 'รับไฟล์อีกครั้ง') + '</button>');
@@ -71,7 +71,9 @@
       return x + '</div>';
     }
     function sheet() { openSheet('🤖 AI 엑셀 만들기', body()); }
-    function sync(f) { var e = document.getElementById('t3Sheet'), a = document.activeElement; if (!e || (!f && a && e.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName))) return; var b = e.closest('.sh-b'), q = b && b.scrollTop, v = e.closest('.sheet'), y = v && v.scrollTop; e.outerHTML = body(); if (b) b.scrollTop = q; if (v) v.scrollTop = y; }
+    /* 열린 창(t3Sheet)과 PC 오른쪽 칸(t3Side)을 같이 새로 그린다. 글을 치는 중인 쪽은 건드리지 않는다 */
+    function sync(f) { ['t3Sheet', 't3Side'].forEach(function (id) { var e = document.getElementById(id), a = document.activeElement; if (!e || (!f && a && e.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName))) return; var P = [e.closest('.sh-b'), e.closest('.sheet'), e.closest('.pcside')].filter(Boolean), Y = P.map(function (b) { return b.scrollTop; }); e.outerHTML = body(id === 't3Side'); P.forEach(function (b, i) { b.scrollTop = Y[i]; }); }); }
+    function side() { return window.matchMedia('(min-width:1000px)').matches ? '<aside class="pcside" aria-label="송장 현황"><h3>📄 ' + mdLabel(state.date) + ' ' + TH('송장 현황', 'ใบส่ง') + '</h3>' + body(1) + '</aside>' : ''; }
     function excel(list, re) {
       var R0 = UNI_HELP.cj.build(list); if (!R0 || !R0.files.length) { toast('엑셀을 만들지 못했어요. 다시 눌러 주세요'); return; }
       var done = function () { var n = re ? 0 : UNI.shipped(list.map(function (c) { return c.id; })); if (n) { render(); sync(1); } toast('📄 ' + list.length + TH('명', ' คน') + (R0.noRoadN ? ' · 도로명없음 ' + R0.noRoadN + '명은 따로' : '') + (n ? ' · ' + TH('보관함에 넣었어요', 'เก็บแล้ว') : '')); };
@@ -104,5 +106,5 @@
     }
     document.addEventListener('input', function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute('data-t3o'), o = k && OE[e.target.getAttribute('data-id')]; if (o) o[k] = e.target.value; });
     document.addEventListener('click', function (e) { var m = e.target && e.target.closest && e.target.closest('[data-t3l]'); if (m) { var v = m.getAttribute('data-t3l'); OL = OL === v ? null : v; } });
-    return { html: html, add: add, sheet: sheet, sync: sync, pics: pics, count: function () { return P.length; }, busy: function () { return work > 0; } };
+    return { html: html, add: add, sheet: sheet, sync: sync, side: side, pics: pics, count: function () { return P.length; }, busy: function () { return work > 0; } };
   })();
