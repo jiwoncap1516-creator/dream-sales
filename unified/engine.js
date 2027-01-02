@@ -167,12 +167,19 @@
   /* 송장 엑셀을 뽑은 뒤 : 드림 택배 archiveShipped 와 같은 일 — 오늘 보관함에 합치기 → 되돌리기용 백업 → 송장 대상에서 빼기 */
   function shipLog(d) { var r = J((R.daylog['fbcs_daylog_' + d] || {}).d, null); return r && Array.isArray(r.items) ? r.items : []; }
   function boxes(c) { var n = Number(c.boxCount); return isFinite(n) && n >= 1 ? Math.min(99, Math.round(n)) : 1; }
-  function shipped(ids) {
-    var d = today(), L = ids.map(itemNow).filter(Boolean), m = [], has = {}; if (!L.length) return 0;
+  /* 오늘 보관함에 합치기 : 드림 택배 saveDaylog 와 같은 일 ('오늘 송장 등록 완료' · 송장 엑셀이 함께 쓴다) */
+  function daySave(L) {
+    var d = today(), m = [], has = {};
     L.map(function (c) { var a = c.amount == null || c.amount === '' ? null : Number(c.amount); return { id: c.id, manual: !!c.manual, kind: c.kind || 'addr', name: c.name || '', fb: c.fb || '', phone: c.phone || '', zip: c.zip || '', address: c.address || '', msg: c.msg || '', boxCount: boxes(c), amount: isFinite(a) ? a : null }; }).concat(shipLog(d)).forEach(function (x) { if (x && x.id && !has[x.id]) { has[x.id] = 1; m.push(x); } });
     docPut('daylog', 'fbcs_daylog_', d, { date: d, savedAt: nowIso(), items: m, cases: m.length, boxes: m.reduce(function (a, x) { return a + boxes(x); }, 0), amount: m.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) });
     R.dday[d] = { date: d, savedAt: nowIso(), count: m.length };
     var ix = J(R.dkv.fbcs_daylog_index, []); if (!Array.isArray(ix)) ix = []; if (ix.indexOf(d) < 0) { ix.push(d); ix.sort().reverse(); dkvPut('fbcs_daylog_index', JSON.stringify(ix)); }
+  }
+  /* ✅ 오늘 송장 등록 완료 : 지금 송장 대상(사장 확인됨 · 보류 아님)을 보관함에 남긴다. 송장 대상에서 빼지는 않는다 */
+  function closeDay() { var L = D.items.filter(function (c) { return c.approved && !c.hold; }); if (L.length) { daySave(L); build(); } return L.length; }
+  function shipped(ids) {
+    var d = today(), L = ids.map(itemNow).filter(Boolean); if (!L.length) return 0;
+    daySave(L);
     var b = J(R.dkv.fbcs_cj_backup, null), keep = b && Array.isArray(b.ids) && b.at && new Date(Date.parse(b.at) + 32400000).toISOString().slice(0, 10) === d ? b.ids.slice() : [];
     L.forEach(function (c) { if (keep.indexOf(c.id) < 0) keep.push(c.id); }); dkvPut('fbcs_cj_backup', JSON.stringify({ at: nowIso(), ids: keep }));
     L.forEach(function (c) { docPut('items', 'fbcs_item_', c.id, Object.assign(c, { approved: false, ownerAt: c.ownerAt || nowIso() })); });
@@ -362,7 +369,7 @@
   }
   var UNI = window.UNI = {
     D: D, zone: zone, lang: 'ko', ownerIn: false, PHONE: '', krDraft: function () { return ''; },
-    commit: commit, manual: manual, aiSend: aiSend, csDone: csDone, parcel: parcel, parcelEdit: parcelEdit, readAddr: readAddr, shipped: shipped, shipLog: shipLog, item: itemNow, ownerOk: ownerOk, today: today,
+    commit: commit, manual: manual, aiSend: aiSend, csDone: csDone, parcel: parcel, parcelEdit: parcelEdit, readAddr: readAddr, shipped: shipped, closeDay: closeDay, shipLog: shipLog, item: itemNow, ownerOk: ownerOk, today: today,
     isOwner: function () { var h = lg('owner'); return !!h && h === cfg.ownerPinHash; }, ownerOut: function () { ls('owner', null); },
     settings: function (v) { if (v === undefined) return J(lg('settings'), null); ls('settings', JSON.stringify(v)); UNI.lang = v.lang || 'ko'; paint(); },
     onChange: function (f) { onChange = f; }, waiting: function () { return Object.keys(out).length; }, count: function () { return { sales: Object.keys(R.sales).length, keep: D.keep.length, items: D.items.length, cs: D.cs.length }; }
