@@ -2543,6 +2543,13 @@
     return hits[0];
   }
 
+  /* 자동으로 채운 칸을 바로 눌렀으면 통째로 고른다 — 그대로 이름을 쳐도 'Anna TAnna Testest' 처럼 섞이지 않게 (2027-01-03) */
+  function pickAll(el, v) {
+    [0, 90].forEach(function (ms) {
+      setTimeout(function () { try { if (document.activeElement === el && el.value === v) el.select(); } catch (e) {} }, ms);
+    });
+  }
+
   /* 한 칸만 넣으면 나머지 한 칸을 빈 자리에 자동으로 채운다 */
   function linkTtFb(which) {
     var ttEl = byId('v2Tt'), fbEl = byId('v2Fb');
@@ -2552,11 +2559,11 @@
     if (which === 'tt') {
       if (!ttEl.value.trim() || fbEl.value.trim()) return;
       var h = nameLookup(map, 'tt', ttEl.value);
-      if (h && h.fb) fbEl.value = h.fb;
+      if (h && h.fb) { fbEl.value = h.fb; pickAll(fbEl, h.fb); }
     } else if (which === 'fb') {
       if (!fbEl.value.trim() || ttEl.value.trim()) return;
       var h2 = nameLookup(map, 'fb', fbEl.value);
-      if (h2 && h2.tt) ttEl.value = h2.tt;
+      if (h2 && h2.tt) { ttEl.value = h2.tt; pickAll(ttEl, h2.tt); }
     }
   }
 
